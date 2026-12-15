@@ -1,0 +1,5500 @@
+/* =====================================================
+   MODULE 0
+   VARIABLES • RESET • THÈME • BASE
+   ===================================================== */
+
+/* =========================
+   Variables
+========================= */
+
+:root{
+
+    /* Couleurs principales */
+
+    --blue:#2563eb;
+    --blue-dark:#1d4ed8;
+    --blue-light:#dbeafe;
+
+    --gold:#d4af37;
+    --green:#22c55e;
+    --orange:#f59e0b;
+    --red:#ef4444;
+
+    /* Couleurs de l'interface */
+
+    --background:#f5f7fb;
+    --bg:#f5f7fb;
+    --surface:#ffffff;
+    --surface-alt:#f8fafc;
+
+    --text:#1f2937;
+    --text-light:#6b7280;
+
+    --border:#e5e7eb;
+
+    /* Ombres */
+
+    --shadow-sm:0 2px 8px rgba(0,0,0,.08);
+    --shadow:0 10px 25px rgba(0,0,0,.12);
+    --shadow-lg:0 20px 45px rgba(0,0,0,.18);
+
+    /* Arrondis */
+
+    --radius-sm:10px;
+    --radius:16px;
+    --radius-lg:24px;
+
+    /* Animations */
+
+    --transition:.30s ease;
+
+}
+
+/* =========================
+   Mode sombre
+========================= */
+
+body.dark-mode{
+
+    --background:#0f172a;
+    --bg:#0f172a;
+
+    --surface:#1e293b;
+    --surface-alt:#273549;
+
+    --text:#f8fafc;
+    --text-light:#cbd5e1;
+
+    --border:#334155;
+
+    --shadow-sm:0 2px 8px rgba(0,0,0,.35);
+    --shadow:0 10px 25px rgba(0,0,0,.45);
+    --shadow-lg:0 20px 45px rgba(0,0,0,.60);
+
+}
+
+/* =========================
+   Reset
+========================= */
+
+*,
+*::before,
+*::after{
+
+    margin:0;
+    padding:0;
+
+    box-sizing:border-box;
+
+}
+
+/* =========================
+   HTML
+========================= */
+
+html{
+
+    scroll-behavior:smooth;
+
+}
+
+/* =========================
+   Body
+========================= */
+
+body{
+
+    font-family:
+        "Segoe UI",
+        Arial,
+        Helvetica,
+        sans-serif;
+
+    font-size:17px;
+
+    line-height:1.7;
+
+    background:var(--background);
+
+    color:var(--text);
+
+    transition:
+        background .35s ease,
+        color .35s ease;
+
+}
+
+/* =========================
+   Médias
+========================= */
+
+img{
+
+    display:block;
+
+    max-width:100%;
+
+    height:auto;
+
+}
+
+/* =========================
+   Liens
+========================= */
+
+a{
+
+    color:inherit;
+
+    text-decoration:none;
+
+}
+
+/* =========================
+   Boutons
+========================= */
+
+button{
+
+    font:inherit;
+
+    border:none;
+
+    background:none;
+
+    cursor:pointer;
+
+}
+
+/* =========================
+   Listes
+========================= */
+
+ul,
+ol{
+
+    padding-left:24px;
+
+}
+
+/* =========================
+   Tableaux
+========================= */
+
+table{
+
+    width:100%;
+
+    border-collapse:collapse;
+
+}
+
+/* =========================
+   Sélection du texte
+========================= */
+
+::selection{
+
+    background:var(--blue);
+
+    color:#fff;
+
+}
+
+/* =========================
+   Scrollbar
+========================= */
+
+::-webkit-scrollbar{
+
+    width:10px;
+
+}
+
+::-webkit-scrollbar-track{
+
+    background:var(--surface-alt);
+
+}
+
+::-webkit-scrollbar-thumb{
+
+    background:var(--blue);
+
+    border-radius:999px;
+
+}
+
+::-webkit-scrollbar-thumb:hover{
+
+    background:var(--blue-dark);
+
+}
+/* =====================================================
+   MODULE 1
+   MISE EN PAGE GÉNÉRALE
+   ===================================================== */
+
+/* =========================
+   Conteneur principal
+========================= */
+
+.container{
+
+    width:min(1200px,92%);
+
+    margin:0 auto;
+
+}
+
+/* =========================
+   Sections
+========================= */
+
+section{
+
+    margin:90px 0;
+
+}
+
+section:first-of-type{
+
+    margin-top:60px;
+
+}
+
+section:last-of-type{
+
+    margin-bottom:0;
+
+}
+
+/* =========================
+   Titres
+========================= */
+
+h1{
+
+    font-size:3.4rem;
+
+    font-weight:800;
+
+    text-align:center;
+
+    line-height:1.15;
+
+    margin-bottom:20px;
+
+}
+
+h2{
+
+    font-size:2.3rem;
+
+    font-weight:700;
+
+    text-align:center;
+
+    color:var(--blue-dark);
+
+    margin-bottom:28px;
+
+}
+
+h3{
+
+    font-size:1.55rem;
+
+    font-weight:700;
+
+    margin:28px 0 16px;
+
+    color:var(--text);
+
+}
+
+h4{
+
+    font-size:1.2rem;
+
+    font-weight:600;
+
+    margin:20px 0 12px;
+
+    color:var(--text);
+
+}
+
+/* =========================
+   Couleurs du logo
+========================= */
+
+.chess{
+
+    color:var(--blue);
+
+}
+
+.dev{
+
+    color:var(--gold);
+
+}
+
+/* =========================
+   Paragraphes
+========================= */
+
+p{
+
+    margin-bottom:18px;
+
+    color:var(--text);
+
+    text-align:justify;
+
+}
+
+/* =========================
+   Texte secondaire
+========================= */
+
+.intro,
+.intro-histoire,
+.intro-nations{
+
+    max-width:900px;
+
+    margin:0 auto 40px;
+
+    text-align:center;
+
+    color:var(--text-light);
+
+    font-size:1.08rem;
+
+}
+
+/* =========================
+   Listes
+========================= */
+
+li{
+
+    margin:10px 0;
+
+}
+
+/* =========================
+   Texte important
+========================= */
+
+strong{
+
+    color:var(--blue-dark);
+
+    font-weight:700;
+
+}
+
+em{
+
+    font-style:italic;
+
+}
+
+/* =========================
+   Séparateurs
+========================= */
+
+hr{
+
+    border:none;
+
+    height:1px;
+
+    background:var(--border);
+
+    margin:45px 0;
+
+}
+
+/* =========================
+   Citations
+========================= */
+
+blockquote{
+
+    margin:30px auto;
+
+    padding:25px;
+
+    max-width:850px;
+
+    border-left:5px solid var(--gold);
+
+    background:var(--surface-alt);
+
+    border-radius:var(--radius);
+
+    font-style:italic;
+
+    color:var(--text);
+
+}
+
+/* =========================
+   Ancres
+========================= */
+
+[id]{
+
+    scroll-margin-top:90px;
+
+}
+/* =====================================================
+   MODULE 2
+   HEADER • HERO • CITATION
+   ===================================================== */
+
+/* =========================
+   Hero
+========================= */
+
+header{
+
+    padding:70px 20px 50px;
+
+    text-align:center;
+
+}
+
+/* =========================
+   Titre principal
+========================= */
+
+#accueil{
+
+    cursor:pointer;
+
+    animation:heroAppear 1s ease;
+
+}
+
+#accueil::after{
+
+    content:"";
+
+    display:block;
+
+    width:140px;
+
+    height:5px;
+
+    margin:25px auto 0;
+
+    border-radius:999px;
+
+    background:linear-gradient(
+        90deg,
+        var(--gold),
+        var(--blue)
+    );
+
+}
+
+/* =========================
+   Sous-titre
+========================= */
+
+.hero-subtitle{
+
+    max-width:900px;
+
+    margin:25px auto 0;
+
+    font-size:1.15rem;
+
+    color:var(--text-light);
+
+    text-align:center;
+
+    line-height:1.8;
+
+}
+
+/* =========================
+   Citation du jour
+========================= */
+
+#quote-box{
+
+    max-width:850px;
+
+    margin:35px auto 50px;
+
+    padding:28px;
+
+    text-align:center;
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius-lg);
+
+    box-shadow:var(--shadow-sm);
+
+    animation:fadeQuote 1.2s ease;
+
+}
+
+#quote{
+
+    font-size:1.25rem;
+
+    font-style:italic;
+
+    line-height:1.7;
+
+    color:var(--text);
+
+}
+
+#author{
+
+    display:block;
+
+    margin-top:18px;
+
+    font-weight:700;
+
+    color:var(--blue);
+
+}
+
+/* =========================
+   Animation Hero
+========================= */
+
+@keyframes heroAppear{
+
+    from{
+
+        opacity:0;
+
+        transform:translateY(-30px);
+
+    }
+
+    to{
+
+        opacity:1;
+
+        transform:translateY(0);
+
+    }
+
+}
+
+/* =========================
+   Animation Citation
+========================= */
+
+@keyframes fadeQuote{
+
+    from{
+
+        opacity:0;
+
+        transform:translateY(20px);
+
+    }
+
+    to{
+
+        opacity:1;
+
+        transform:translateY(0);
+
+    }
+
+}
+/* =====================================================
+   MODULE 3
+   NAVIGATION • SOMMAIRE • RECHERCHE
+   ===================================================== */
+
+/* =========================
+   Barre de progression
+========================= */
+
+#progress-container{
+
+    position:fixed;
+
+    top:0;
+    left:0;
+
+    width:100%;
+    height:5px;
+
+    background:transparent;
+
+    z-index:9999;
+
+}
+
+#progress-bar{
+
+    width:0;
+
+    height:100%;
+
+    background:linear-gradient(
+        90deg,
+        var(--gold),
+        var(--blue)
+    );
+
+    transition:width .15s linear;
+
+}
+
+/* =========================
+   Barre de recherche
+========================= */
+
+.search-container{
+
+    max-width:700px;
+
+    margin:40px auto;
+
+}
+
+#searchInput{
+
+    width:100%;
+
+    padding:18px 24px;
+
+    border:2px solid var(--border);
+
+    border-radius:999px;
+
+    background:var(--surface);
+
+    color:var(--text);
+
+    font-size:1rem;
+
+    box-shadow:var(--shadow-sm);
+
+    transition:var(--transition);
+
+}
+
+#searchInput::placeholder{
+
+    color:var(--text-light);
+
+}
+
+#searchInput:focus{
+
+    outline:none;
+
+    border-color:var(--blue);
+
+    box-shadow:
+        0 0 0 5px rgba(37,99,235,.12);
+
+}
+
+/* =========================
+   Sommaire
+========================= */
+
+.sommaire{
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius-lg);
+
+    padding:35px;
+
+    margin:60px 0;
+
+    box-shadow:var(--shadow);
+
+}
+
+.sommaire h2{
+
+    margin-bottom:30px;
+
+}
+
+/* =========================
+   Grille
+========================= */
+
+.sommaire ul{
+
+    list-style:none;
+
+    padding:0;
+
+    display:grid;
+
+    grid-template-columns:
+        repeat(auto-fit,minmax(180px,1fr));
+
+    gap:18px;
+
+}
+
+.sommaire li{
+
+    margin:0;
+
+}
+
+/* =========================
+   Liens
+========================= */
+
+.sommaire a{
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    text-align:center;
+
+    min-height:58px;
+
+    padding:14px;
+
+    border-radius:14px;
+
+    background:var(--blue);
+
+    color:white;
+
+    font-weight:600;
+
+    transition:var(--transition);
+
+}
+
+.sommaire a:hover{
+
+    background:var(--blue-dark);
+
+    transform:translateY(-4px);
+
+    box-shadow:var(--shadow);
+
+}
+
+.sommaire a:active{
+
+    transform:translateY(-1px);
+
+}
+
+/* =========================
+   Élément trouvé
+========================= */
+
+.search-highlight{
+
+    background:#fff4a8;
+
+    color:#111827;
+
+    padding:2px 4px;
+
+    border-radius:4px;
+
+}
+
+body.dark-mode .search-highlight{
+
+    background:#facc15;
+
+    color:#111827;
+
+}
+/* =====================================================
+   MODULE 4
+   QUICK INFO PANEL
+   ===================================================== */
+
+/* =========================
+   Panneau principal
+========================= */
+
+#info-panel{
+
+    position:fixed;
+
+    top:90px;
+    right:25px;
+
+    width:290px;
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:22px;
+
+    box-shadow:var(--shadow);
+
+    padding:24px;
+
+    z-index:1000;
+
+    transition:
+        background .3s,
+        border .3s,
+        box-shadow .3s;
+
+}
+
+/* =========================
+   Titre
+========================= */
+
+#info-panel h3{
+
+    text-align:center;
+
+    color:var(--blue);
+
+    font-size:1.5rem;
+
+    margin-bottom:24px;
+
+}
+
+/* =========================
+   Sections
+========================= */
+
+.panel-section{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:14px;
+
+    margin:18px 0;
+
+}
+
+/* =========================
+   Lignes
+========================= */
+
+.panel-section p{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    gap:12px;
+
+    margin:0;
+
+    font-size:.98rem;
+
+    color:var(--text);
+
+}
+
+/* =========================
+   Valeurs
+========================= */
+
+.panel-section strong{
+
+    color:var(--blue);
+
+    font-weight:700;
+
+    white-space:nowrap;
+
+}
+
+/* =========================
+   Séparateurs
+========================= */
+
+#info-panel hr{
+
+    border:none;
+
+    border-top:1px solid var(--border);
+
+    margin:18px 0;
+
+}
+
+/* =========================
+   Bouton Dark Mode
+========================= */
+
+#theme-toggle{
+
+    width:100%;
+
+    padding:14px;
+
+    border-radius:12px;
+
+    background:var(--blue);
+
+    color:white;
+
+    font-weight:600;
+
+    transition:var(--transition);
+
+}
+
+#theme-toggle:hover{
+
+    background:var(--blue-dark);
+
+    transform:translateY(-2px);
+
+}
+
+#lang-toggle{
+
+    width:100%;
+
+    padding:14px;
+
+    border-radius:12px;
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    color:var(--text);
+
+    font-weight:600;
+
+    font-family:inherit;
+
+    cursor:pointer;
+
+    transition:var(--transition);
+
+}
+
+#lang-toggle:hover{
+
+    border-color:var(--blue);
+
+    transform:translateY(-2px);
+
+}
+
+/* =========================
+   Responsive
+========================= */
+
+@media (max-width:1300px){
+
+    #info-panel{
+
+        position:relative;
+
+        top:auto;
+        right:auto;
+
+        width:100%;
+
+        margin:50px 0;
+
+    }
+
+}
+/* =====================================================
+   MODULE 5
+   TIMELINE
+   ===================================================== */
+
+/* =========================
+   Conteneur
+========================= */
+
+.timeline{
+
+    position:relative;
+
+    max-width:1000px;
+
+    margin:60px auto;
+
+    padding:20px 0;
+
+}
+
+/* =========================
+   Ligne centrale
+========================= */
+
+.timeline::before{
+
+    content:"";
+
+    position:absolute;
+
+    top:0;
+    bottom:0;
+
+    left:50%;
+
+    width:4px;
+
+    transform:translateX(-50%);
+
+    background:linear-gradient(
+        to bottom,
+        var(--gold),
+        var(--blue)
+    );
+
+    border-radius:999px;
+
+}
+
+/* =========================
+   Élément
+========================= */
+
+.timeline-item{
+
+    position:relative;
+
+    width:50%;
+
+    padding:20px 40px;
+
+}
+
+/* =========================
+   Côté gauche
+========================= */
+
+.timeline-item:nth-child(odd){
+
+    left:0;
+
+    text-align:right;
+
+}
+
+/* =========================
+   Côté droit
+========================= */
+
+.timeline-item:nth-child(even){
+
+    left:50%;
+
+    text-align:left;
+
+}
+
+/* =========================
+   Point
+========================= */
+
+.timeline-item::after{
+
+    content:"";
+
+    position:absolute;
+
+    top:42px;
+
+    width:18px;
+    height:18px;
+
+    background:var(--blue);
+
+    border:4px solid var(--surface);
+
+    border-radius:50%;
+
+    box-shadow:0 0 0 4px var(--blue-light);
+
+}
+
+/* Gauche */
+
+.timeline-item:nth-child(odd)::after{
+
+    right:-9px;
+
+}
+
+/* Droite */
+
+.timeline-item:nth-child(even)::after{
+
+    left:-9px;
+
+}
+
+/* =========================
+   Date
+========================= */
+
+.timeline-date{
+
+    display:inline-block;
+
+    margin-bottom:16px;
+
+    padding:8px 18px;
+
+    border-radius:999px;
+
+    background:var(--gold);
+
+    color:#fff;
+
+    font-weight:700;
+
+    font-size:.95rem;
+
+}
+
+/* =========================
+   Carte
+========================= */
+
+.timeline-content{
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:20px;
+
+    padding:24px;
+
+    box-shadow:var(--shadow);
+
+    transition:var(--transition);
+
+}
+
+.timeline-content:hover{
+
+    transform:translateY(-5px);
+
+    box-shadow:var(--shadow-lg);
+
+}
+
+/* =========================
+   Titres
+========================= */
+
+.timeline-content h3{
+
+    margin:0 0 15px;
+
+    color:var(--text);
+
+}
+
+/* =========================
+   Texte
+========================= */
+
+.timeline-content p{
+
+    margin:0;
+
+    color:var(--text);
+
+    text-align:left;
+
+}
+
+/* =========================
+   Responsive
+========================= */
+
+@media (max-width:900px){
+
+    .timeline::before{
+
+        left:25px;
+
+        transform:none;
+
+    }
+
+    .timeline-item{
+
+        width:100%;
+
+        padding:20px 20px 20px 70px;
+
+        text-align:left;
+
+    }
+
+    .timeline-item:nth-child(odd),
+    .timeline-item:nth-child(even){
+
+        left:0;
+
+    }
+
+    .timeline-item::after{
+
+        right:auto;
+
+    }
+
+    .timeline-item:nth-child(odd)::after,
+    .timeline-item:nth-child(even)::after{
+
+        left:16px;
+
+    }
+
+}
+/* =====================================================
+   MODULE 6
+   TABLEAUX
+   ===================================================== */
+
+/* =========================
+   Tableau
+========================= */
+
+table{
+
+    width:100%;
+
+    margin:40px 0;
+
+    border-collapse:collapse;
+
+    overflow:hidden;
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:20px;
+
+    box-shadow:var(--shadow);
+
+}
+
+/* =========================
+   En-tête
+========================= */
+
+thead{
+
+    background:linear-gradient(
+        90deg,
+        var(--blue),
+        var(--blue-dark)
+    );
+
+}
+
+th{
+
+    padding:18px;
+
+    color:#fff;
+
+    font-size:1rem;
+
+    font-weight:700;
+
+    text-align:center;
+
+}
+
+/* =========================
+   Cellules
+========================= */
+
+td{
+
+    padding:16px;
+
+    text-align:center;
+
+    color:var(--text);
+
+    border-bottom:1px solid var(--border);
+
+    transition:background .25s ease;
+
+}
+
+/* =========================
+   Dernière ligne
+========================= */
+
+tbody tr:last-child td{
+
+    border-bottom:none;
+
+}
+
+/* =========================
+   Lignes alternées
+========================= */
+
+tbody tr:nth-child(even){
+
+    background:var(--surface-alt);
+
+}
+
+/* =========================
+   Survol
+========================= */
+
+tbody tr:hover{
+
+    background:var(--blue-light);
+
+}
+
+/* =========================
+   Première colonne
+========================= */
+
+tbody td:first-child{
+
+    font-weight:700;
+
+}
+
+/* =========================
+   Emoji
+========================= */
+
+td .piece{
+
+    font-size:1.35rem;
+
+    margin-right:8px;
+
+}
+
+/* =========================
+   Valeurs numériques
+========================= */
+
+td strong{
+
+    color:var(--blue);
+
+}
+
+/* =========================
+   Responsive
+========================= */
+
+.table-responsive{
+
+    overflow-x:auto;
+
+    border-radius:20px;
+
+}
+/* =====================================================
+   MODULE 7
+   MODALES
+   ===================================================== */
+
+/* =========================
+   Overlay
+========================= */
+
+.modal{
+
+    display:none;
+
+    position:fixed;
+
+    inset:0;
+
+    z-index:10000;
+
+    justify-content:center;
+
+    align-items:center;
+
+    padding:30px;
+
+    background:rgba(15,23,42,.75);
+
+    backdrop-filter:blur(8px);
+
+}
+
+/* =========================
+   Modale ouverte
+========================= */
+
+.modal.active{
+
+    display:flex;
+
+}
+
+/* =========================
+   Fenêtre
+========================= */
+
+.modal-content{
+
+    position:relative;
+
+    width:min(800px,100%);
+
+    max-height:90vh;
+
+    overflow-y:auto;
+
+    background:var(--surface);
+
+    color:var(--text);
+
+    border:1px solid var(--border);
+
+    border-radius:24px;
+
+    padding:35px;
+
+    box-shadow:var(--shadow-lg);
+
+    animation:modalAppear .35s ease;
+
+}
+
+/* =========================
+   Titres
+========================= */
+
+.modal-content h2{
+
+    text-align:left;
+
+    margin-bottom:20px;
+
+}
+
+.modal-content h3{
+
+    margin:25px 0 15px;
+
+}
+
+/* =========================
+   Paragraphes
+========================= */
+
+.modal-content p{
+
+    text-align:left;
+
+    margin-bottom:18px;
+
+}
+
+/* =========================
+   Images
+========================= */
+
+.modal-content img{
+
+    width:100%;
+
+    border-radius:18px;
+
+    margin:25px 0;
+
+    object-fit:cover;
+
+    box-shadow:var(--shadow);
+
+}
+
+/* =========================
+   Bouton fermeture
+========================= */
+
+.close{
+
+    position:absolute;
+
+    top:18px;
+
+    right:22px;
+
+    width:42px;
+
+    height:42px;
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    border-radius:50%;
+
+    background:var(--surface-alt);
+
+    color:var(--text);
+
+    font-size:1.8rem;
+
+    cursor:pointer;
+
+    transition:var(--transition);
+
+}
+
+.close:hover{
+
+    background:var(--red);
+
+    color:white;
+
+    transform:rotate(90deg);
+
+}
+
+/* =========================
+   Scrollbar interne
+========================= */
+
+.modal-content::-webkit-scrollbar{
+
+    width:10px;
+
+}
+
+.modal-content::-webkit-scrollbar-thumb{
+
+    background:var(--blue);
+
+    border-radius:999px;
+
+}
+
+/* =========================
+   Animation
+========================= */
+
+@keyframes modalAppear{
+
+    from{
+
+        opacity:0;
+
+        transform:translateY(35px) scale(.97);
+
+    }
+
+    to{
+
+        opacity:1;
+
+        transform:translateY(0) scale(1);
+
+    }
+
+}
+
+/* =========================
+   Responsive
+========================= */
+
+/* =====================================================
+   MODULE 8
+   CARTES UNIVERSELLES
+   ===================================================== */
+
+/* =========================
+   Grille
+========================= */
+
+.cards-grid{
+
+    display:grid;
+
+    grid-template-columns:
+        repeat(auto-fit,minmax(300px,1fr));
+
+    gap:32px;
+
+    margin-top:40px;
+
+}
+
+/* =========================
+   Carte
+========================= */
+
+.card{
+
+    display:flex;
+
+    flex-direction:column;
+
+    overflow:hidden;
+
+    background:var(--surface);
+
+    color:var(--text);
+
+    border:1px solid var(--border);
+
+    border-radius:22px;
+
+    box-shadow:var(--shadow);
+
+    transition:
+        transform .30s ease,
+        box-shadow .30s ease;
+
+}
+
+.card:hover{
+
+    transform:translateY(-8px);
+
+    box-shadow:var(--shadow-lg);
+
+}
+
+/* =========================
+   Image
+========================= */
+
+.card img{
+
+    width:100%;
+
+    height:230px;
+
+    object-fit:cover;
+
+}
+
+/* =========================
+   Corps
+========================= */
+
+.card-body{
+
+    display:flex;
+
+    flex-direction:column;
+
+    flex:1;
+
+    padding:24px;
+
+}
+
+/* =========================
+   Titre
+========================= */
+
+.card h3{
+
+    margin:0 0 15px;
+
+    color:var(--text);
+
+}
+
+/* =========================
+   Texte
+========================= */
+
+.card p{
+
+    color:var(--text-light);
+
+    flex:1;
+
+}
+
+/* =========================
+   Badge
+========================= */
+
+.card-badge{
+
+    align-self:flex-start;
+
+    padding:7px 15px;
+
+    margin-bottom:18px;
+
+    border-radius:999px;
+
+    background:var(--gold);
+
+    color:white;
+
+    font-size:.85rem;
+
+    font-weight:700;
+
+}
+
+/* =========================
+   Bouton
+========================= */
+
+.card .btn{
+
+    margin-top:22px;
+
+    width:100%;
+
+}
+
+/* =========================
+   Footer
+========================= */
+
+.card-footer{
+
+    margin-top:22px;
+
+    padding-top:18px;
+
+    border-top:1px solid var(--border);
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    font-size:.9rem;
+
+    color:var(--text-light);
+
+}
+
+/* =========================
+   Variantes
+========================= */
+
+.card.primary{
+
+    border-top:5px solid var(--blue);
+
+}
+
+.card.gold{
+
+    border-top:5px solid var(--gold);
+
+}
+
+.card.green{
+
+    border-top:5px solid var(--green);
+
+}
+
+.card.red{
+
+    border-top:5px solid var(--red);
+
+}
+
+/* =========================
+   Responsive
+========================= */
+
+
+/* =====================================================
+   MODULE 9
+   TABLEAUX
+   ===================================================== */
+
+/* =========================
+   Conteneur responsive
+========================= */
+
+.table-responsive{
+
+    width:100%;
+
+    overflow-x:auto;
+
+    margin:35px 0;
+
+}
+
+/* =========================
+   Tableau
+========================= */
+
+.table{
+
+    width:100%;
+
+    border-collapse:collapse;
+
+    background:var(--surface);
+
+    color:var(--text);
+
+    border:1px solid var(--border);
+
+    border-radius:18px;
+
+    overflow:hidden;
+
+    box-shadow:var(--shadow);
+
+}
+
+/* =========================
+   En-tête
+========================= */
+
+.table thead{
+
+    background:linear-gradient(
+        90deg,
+        var(--blue),
+        var(--blue-dark)
+    );
+
+    color:white;
+
+}
+
+.table th{
+
+    padding:18px;
+
+    text-align:left;
+
+    font-size:1rem;
+
+    font-weight:700;
+
+}
+
+/* =========================
+   Cellules
+========================= */
+
+.table td{
+
+    padding:16px 18px;
+
+    border-top:1px solid var(--border);
+
+    vertical-align:middle;
+
+}
+
+/* =========================
+   Lignes
+========================= */
+
+.table tbody tr{
+
+    transition:var(--transition);
+
+}
+
+.table tbody tr:nth-child(even){
+
+    background:rgba(37,99,235,.04);
+
+}
+
+.table tbody tr:hover{
+
+    background:rgba(37,99,235,.10);
+
+}
+
+/* =========================
+   Alignements
+========================= */
+
+.table-center{
+
+    text-align:center;
+
+}
+
+.table-right{
+
+    text-align:right;
+
+}
+
+/* =========================
+   Badges
+========================= */
+
+.table-badge{
+
+    display:inline-block;
+
+    padding:5px 12px;
+
+    border-radius:999px;
+
+    background:var(--gold);
+
+    color:white;
+
+    font-size:.80rem;
+
+    font-weight:700;
+
+}
+
+/* =========================
+   Responsive
+========================= */
+
+
+/* =====================================================
+   MODULE 10
+   BOUTONS
+   ===================================================== */
+
+/* =========================
+   Bouton universel
+========================= */
+
+.btn{
+
+    display:inline-flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+    gap:10px;
+
+    padding:14px 24px;
+
+    border:none;
+
+    border-radius:14px;
+
+    background:var(--blue);
+
+    color:white;
+
+    font-size:1rem;
+
+    font-weight:600;
+
+    text-decoration:none;
+
+    cursor:pointer;
+
+    transition:
+        background .25s ease,
+        transform .25s ease,
+        box-shadow .25s ease;
+
+    box-shadow:var(--shadow-sm);
+
+}
+
+/* =========================
+   Hover
+========================= */
+
+.btn:hover{
+
+    background:var(--blue-dark);
+
+    transform:translateY(-3px);
+
+    box-shadow:var(--shadow);
+
+}
+
+/* =========================
+   Active
+========================= */
+
+.btn:active{
+
+    transform:scale(.98);
+
+}
+
+/* =========================
+   Focus clavier
+========================= */
+
+.btn:focus-visible{
+
+    outline:none;
+
+    box-shadow:
+        0 0 0 4px rgba(37,99,235,.25);
+
+}
+
+/* =========================
+   Bouton pleine largeur
+========================= */
+
+.btn-block{
+
+    width:100%;
+
+}
+
+/* =========================
+   Petits boutons
+========================= */
+
+.btn-small{
+
+    padding:10px 18px;
+
+    font-size:.90rem;
+
+}
+
+/* =========================
+   Gros boutons
+========================= */
+
+.btn-large{
+
+    padding:18px 34px;
+
+    font-size:1.1rem;
+
+}
+
+/* =========================
+   Variantes
+========================= */
+
+.btn-primary{
+
+    background:var(--blue);
+
+}
+
+.btn-success{
+
+    background:var(--green);
+
+}
+
+.btn-warning{
+
+    background:var(--orange);
+
+}
+
+.btn-danger{
+
+    background:var(--red);
+
+}
+
+.btn-gold{
+
+    background:var(--gold);
+
+}
+
+/* =========================
+   Hover variantes
+========================= */
+
+.btn-success:hover{
+
+    filter:brightness(.92);
+
+}
+
+.btn-warning:hover{
+
+    filter:brightness(.92);
+
+}
+
+.btn-danger:hover{
+
+    filter:brightness(.92);
+
+}
+
+.btn-gold:hover{
+
+    filter:brightness(.92);
+
+}
+
+/* =========================
+   Bouton contour
+========================= */
+
+.btn-outline{
+
+    background:transparent;
+
+    color:var(--blue);
+
+    border:2px solid var(--blue);
+
+}
+
+.btn-outline:hover{
+
+    background:var(--blue);
+
+    color:white;
+
+}
+
+/* =========================
+   Bouton désactivé
+========================= */
+
+.btn:disabled{
+
+    opacity:.55;
+
+    cursor:not-allowed;
+
+    transform:none;
+
+    box-shadow:none;
+
+}
+/* =====================================================
+   MODULE 11
+   ANIMATIONS & EFFETS
+   ===================================================== */
+
+/* =========================
+   Transitions globales
+========================= */
+
+*{
+
+    transition:
+        background-color .30s ease,
+        color .30s ease,
+        border-color .30s ease,
+        box-shadow .30s ease;
+
+}
+
+/* =========================
+   Apparition au scroll
+========================= */
+
+.fade-section{
+
+    opacity:0;
+
+    transform:translateY(40px);
+
+    transition:
+        opacity .8s ease,
+        transform .8s ease;
+
+}
+
+.fade-section.visible{
+
+    opacity:1;
+
+    transform:translateY(0);
+
+}
+
+/* =========================
+   Fade simple
+========================= */
+
+.fade{
+
+    animation:fade .8s ease;
+
+}
+
+@keyframes fade{
+
+    from{
+
+        opacity:0;
+
+    }
+
+    to{
+
+        opacity:1;
+
+    }
+
+}
+
+/* =========================
+   Slide Up
+========================= */
+
+.slide-up{
+
+    animation:slideUp .8s ease;
+
+}
+
+@keyframes slideUp{
+
+    from{
+
+        opacity:0;
+
+        transform:translateY(40px);
+
+    }
+
+    to{
+
+        opacity:1;
+
+        transform:translateY(0);
+
+    }
+
+}
+
+/* =========================
+   Zoom
+========================= */
+
+.zoom{
+
+    transition:
+        transform .30s ease,
+        box-shadow .30s ease;
+
+}
+
+.zoom:hover{
+
+    transform:scale(1.03);
+
+}
+
+/* =========================
+   Rotation légère
+========================= */
+
+.rotate:hover{
+
+    transform:rotate(2deg);
+
+}
+
+/* =========================
+   Pulse
+========================= */
+
+.pulse{
+
+    animation:pulse 2s infinite;
+
+}
+
+@keyframes pulse{
+
+    0%{
+
+        transform:scale(1);
+
+    }
+
+    50%{
+
+        transform:scale(1.04);
+
+    }
+
+    100%{
+
+        transform:scale(1);
+
+    }
+
+}
+
+/* =========================
+   Hero
+========================= */
+
+.hero-animation{
+
+    animation:heroAppear 1s ease;
+
+}
+
+@keyframes heroAppear{
+
+    from{
+
+        opacity:0;
+
+        transform:translateY(-35px);
+
+    }
+
+    to{
+
+        opacity:1;
+
+        transform:translateY(0);
+
+    }
+
+}
+
+/* =========================
+   Survol cartes
+========================= */
+
+.card:hover{
+
+    transform:translateY(-8px);
+
+    box-shadow:var(--shadow-lg);
+
+}
+
+/* =========================
+   Boutons
+========================= */
+
+.btn:hover{
+
+    transform:translateY(-3px);
+
+}
+
+.btn:active{
+
+    transform:scale(.98);
+
+}
+
+/* =========================
+   Images
+========================= */
+
+img{
+
+    transition:
+        transform .35s ease,
+        filter .35s ease;
+
+}
+
+img:hover{
+
+    transform:scale(1.02);
+
+}
+
+/* =========================
+   Sélection
+========================= */
+
+::selection{
+
+    background:var(--blue);
+
+    color:white;
+
+}
+/* =====================================================
+   MODULE 12
+   FOOTER • UTILITAIRES • RESPONSIVE • SCROLLBAR
+   ===================================================== */
+
+/* =========================
+   FOOTER
+========================= */
+
+footer{
+
+    margin-top:100px;
+
+    padding:60px 30px;
+
+    text-align:center;
+
+    background:var(--surface);
+
+    color:var(--text);
+
+    border-top:1px solid var(--border);
+
+}
+
+footer h2{
+
+    margin-bottom:20px;
+
+    color:var(--blue);
+
+}
+
+footer p{
+
+    color:var(--text-light);
+
+    line-height:1.8;
+
+}
+
+.last-updated{
+
+    margin-top:10px;
+
+    font-size:0.85em;
+
+    opacity:0.7;
+
+}
+
+.sources-note{
+
+    font-size:0.85em;
+
+    opacity:0.75;
+
+    margin-top:20px;
+
+    padding-top:15px;
+
+    border-top:1px solid var(--border);
+
+}
+
+.sources-note a,
+.internal-links a{
+
+    color:var(--blue);
+
+    text-decoration:underline;
+
+}
+
+.internal-links{
+
+    margin-top:20px;
+
+    padding:15px;
+
+    background:var(--surface);
+
+    border-radius:10px;
+
+    border-left:3px solid var(--blue);
+
+}
+
+/* =========================
+   QUIZ TACTIQUE
+========================= */
+
+.quiz-conteneur{
+
+    margin-top:20px;
+
+    padding:30px;
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:16px;
+
+}
+
+.quiz-progression{
+
+    font-size:0.85em;
+
+    opacity:0.7;
+
+    margin-bottom:10px;
+
+}
+
+.quiz-question{
+
+    margin-bottom:20px;
+
+    color:var(--text);
+
+}
+
+.quiz-reponses{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:10px;
+
+}
+
+.quiz-reponse-btn{
+
+    padding:14px 18px;
+
+    text-align:left;
+
+    background:var(--bg);
+
+    border:1px solid var(--border);
+
+    border-radius:10px;
+
+    color:var(--text);
+
+    font-size:0.95em;
+
+    cursor:pointer;
+
+    font-family:inherit;
+
+    transition:background 0.2s ease,border-color 0.2s ease;
+
+}
+
+.quiz-reponse-btn:hover:not(:disabled){
+
+    border-color:var(--blue);
+
+}
+
+.quiz-reponse-btn:disabled{
+
+    cursor:default;
+
+}
+
+.quiz-reponse-btn.quiz-correcte{
+
+    background:rgba(34,197,94,0.15);
+
+    border-color:#22c55e;
+
+}
+
+.quiz-reponse-btn.quiz-incorrecte{
+
+    background:rgba(239,68,68,0.15);
+
+    border-color:#ef4444;
+
+}
+
+.quiz-resultat{
+
+    text-align:center;
+
+}
+
+.quiz-resultat h3{
+
+    margin-bottom:10px;
+
+    color:var(--blue);
+
+}
+
+.quiz-bouton-recommencer{
+
+    margin-top:15px;
+
+    padding:12px 24px;
+
+    background:var(--blue);
+
+    color:#fff;
+
+    border:none;
+
+    border-radius:10px;
+
+    cursor:pointer;
+
+    font-family:inherit;
+
+    font-size:0.95em;
+
+}
+
+/* =========================
+   SCROLLBAR
+========================= */
+
+::-webkit-scrollbar{
+
+    width:12px;
+
+    height:12px;
+
+}
+
+::-webkit-scrollbar-track{
+
+    background:var(--background);
+
+}
+
+::-webkit-scrollbar-thumb{
+
+    background:var(--blue);
+
+    border-radius:999px;
+
+}
+
+::-webkit-scrollbar-thumb:hover{
+
+    background:var(--blue-dark);
+
+}
+
+/* Firefox */
+
+*{
+
+    scrollbar-width:thin;
+
+    scrollbar-color:var(--blue) var(--background);
+
+}
+
+/* =========================
+   UTILITAIRES
+========================= */
+
+.text-center{
+
+    text-align:center;
+
+}
+
+.text-right{
+
+    text-align:right;
+
+}
+
+.text-left{
+
+    text-align:left;
+
+}
+
+.mt-1{margin-top:10px;}
+.mt-2{margin-top:20px;}
+.mt-3{margin-top:30px;}
+.mt-4{margin-top:40px;}
+
+.mb-1{margin-bottom:10px;}
+.mb-2{margin-bottom:20px;}
+.mb-3{margin-bottom:30px;}
+.mb-4{margin-bottom:40px;}
+
+.hidden{
+
+    display:none;
+
+}
+
+.flex{
+
+    display:flex;
+
+}
+
+.flex-center{
+
+    display:flex;
+
+    justify-content:center;
+
+    align-items:center;
+
+}
+
+.grid{
+
+    display:grid;
+
+}
+
+.w-100{
+
+    width:100%;
+
+}
+
+.expo{
+
+    font-size:.45em;
+
+    vertical-align:super;
+
+    font-weight:700;
+
+}
+
+/* =========================
+   RESPONSIVE
+========================= */
+
+@media(max-width:992px){
+
+    h1{
+
+        font-size:2.7rem;
+
+    }
+
+    h2{
+
+        font-size:2rem;
+
+    }
+
+}
+
+
+
+@media(max-width:480px){
+
+    h1{
+
+        font-size:1.9rem;
+
+    }
+
+    h2{
+
+        font-size:1.5rem;
+
+    }
+
+    footer{
+
+        padding:40px 20px;
+
+    }
+
+}
+/* =====================================================
+   MODULE 13
+   LIEN D'ÉVITEMENT (ACCESSIBILITÉ)
+   ===================================================== */
+
+.skip-link{
+
+    position:absolute;
+
+    top:-60px;
+    left:12px;
+
+    z-index:10050;
+
+    padding:12px 20px;
+
+    background:var(--blue);
+    color:#fff;
+
+    border-radius:0 0 10px 10px;
+
+    font-weight:700;
+
+    transition:top .2s ease;
+
+}
+
+.skip-link:focus{
+
+    top:0;
+
+}
+
+/* =====================================================
+   MODULE 14
+   BARRE DE NAVIGATION FIXE
+   ===================================================== */
+
+body{
+
+    padding-top:68px;
+
+}
+
+.site-nav{
+
+    position:fixed;
+
+    top:5px;
+    left:0;
+
+    width:100%;
+
+    z-index:9990;
+
+    background:var(--surface);
+
+    border-bottom:1px solid var(--border);
+
+    box-shadow:var(--shadow-sm);
+
+}
+
+.site-nav-inner{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    gap:20px;
+
+    height:63px;
+
+}
+
+.site-nav-logo{
+
+    font-size:1.3rem;
+
+    font-weight:800;
+
+    white-space:nowrap;
+
+}
+
+.site-nav-logo span{
+
+    color:var(--gold);
+
+}
+
+.nav-toggle{
+
+    display:none;
+
+    font-size:1.6rem;
+
+    line-height:1;
+
+    padding:6px 10px;
+
+    border-radius:10px;
+
+    color:var(--text);
+
+}
+
+.nav-toggle:hover{
+
+    background:var(--surface-alt);
+
+}
+
+.nav-menu ul{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:6px;
+
+    list-style:none;
+
+    padding:0;
+
+    margin:0;
+
+}
+
+.nav-link{
+
+    display:inline-block;
+
+    padding:10px 14px;
+
+    border-radius:10px;
+
+    font-weight:600;
+
+    font-size:.94rem;
+
+    color:var(--text-light);
+
+    white-space:nowrap;
+
+    transition:var(--transition);
+
+}
+
+.nav-link:hover{
+
+    background:var(--surface-alt);
+
+    color:var(--text);
+
+}
+
+.nav-link.active{
+
+    background:var(--blue);
+
+    color:#fff;
+
+}
+
+@media(max-width:900px){
+
+    body{
+
+        padding-top:60px;
+
+    }
+
+    .nav-toggle{
+
+        display:inline-flex;
+
+        align-items:center;
+
+    }
+
+    .nav-menu{
+
+        position:fixed;
+
+        top:60px;
+
+        left:0;
+
+        width:100%;
+
+        max-height:0;
+
+        overflow:hidden;
+
+        background:var(--surface);
+
+        border-bottom:1px solid var(--border);
+
+        box-shadow:var(--shadow);
+
+        transition:max-height .3s ease;
+
+    }
+
+    .nav-menu.open{
+
+        max-height:420px;
+
+    }
+
+    .nav-menu ul{
+
+        flex-direction:column;
+
+        align-items:stretch;
+
+        padding:10px 16px 18px;
+
+        gap:4px;
+
+    }
+
+    .nav-link{
+
+        width:100%;
+
+        padding:14px 16px;
+
+    }
+
+}
+
+/* =====================================================
+   MODULE 15
+   BOUTON RETOUR EN HAUT
+   ===================================================== */
+
+.back-to-top{
+
+    position:fixed;
+
+    bottom:20px;
+
+    left:20px;
+
+    width:48px;
+    height:48px;
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    border-radius:50%;
+
+    background:var(--blue);
+
+    color:#fff;
+
+    font-size:1.3rem;
+
+    box-shadow:var(--shadow);
+
+    z-index:900;
+
+    opacity:0;
+
+    transform:translateY(15px);
+
+    pointer-events:none;
+
+    transition:
+        opacity .25s ease,
+        transform .25s ease,
+        background .25s ease;
+
+}
+
+.back-to-top.visible{
+
+    opacity:1;
+
+    transform:translateY(0);
+
+    pointer-events:auto;
+
+}
+
+.back-to-top:hover{
+
+    background:var(--blue-dark);
+
+}
+
+
+
+/* =====================================================
+   MODULE 16
+   STATISTIQUES (CARTES CORRIGÉES)
+   ===================================================== */
+
+.stats-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(220px,1fr));
+
+    gap:26px;
+
+    margin-top:40px;
+
+}
+
+.stat-card{
+
+    text-align:center;
+
+    padding:32px 24px;
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius-lg);
+
+    box-shadow:var(--shadow-sm);
+
+    transition:
+        transform .3s ease,
+        box-shadow .3s ease;
+
+}
+
+.stat-card:hover{
+
+    transform:translateY(-6px);
+
+    box-shadow:var(--shadow);
+
+}
+
+.stat-icon{
+
+    font-size:2.4rem;
+
+    margin-bottom:14px;
+
+}
+
+.stat-card .counter{
+
+    font-size:2.2rem;
+
+    font-weight:800;
+
+    color:var(--blue-dark);
+
+    margin-bottom:8px;
+
+}
+
+.stat-card h3{
+
+    margin:6px 0 10px;
+
+    color:var(--text);
+
+}
+
+.stat-card p{
+
+    color:var(--text-light);
+
+    text-align:center;
+
+    margin:0;
+
+}
+
+/* =====================================================
+   MODULE 17
+   VISUELS DE CARTE (remplacent les images manquantes)
+   ===================================================== */
+
+.card-visual{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    height:190px;
+
+    font-size:3.6rem;
+
+    color:#fff;
+
+    text-shadow:0 4px 14px rgba(0,0,0,.25);
+
+}
+
+img.card-visual{
+
+    width:100%;
+
+    height:190px;
+
+    object-fit:cover;
+
+    display:block;
+
+    background:var(--surface-alt);
+
+}
+
+.card-visual.tone-1{ background:linear-gradient(135deg,#2563eb,#1d4ed8); }
+.card-visual.tone-2{ background:linear-gradient(135deg,#d4af37,#b8860b); }
+.card-visual.tone-3{ background:linear-gradient(135deg,#22c55e,#15803d); }
+.card-visual.tone-4{ background:linear-gradient(135deg,#f59e0b,#c2410c); }
+.card-visual.tone-5{ background:linear-gradient(135deg,#0f172a,#334155); }
+.card-visual.tone-6{ background:linear-gradient(135deg,#ef4444,#991b1b); }
+
+/* =====================================================
+   MODULE 18
+   OUVERTURES (CARTES CORRIGÉES)
+   ===================================================== */
+
+.galerie-ouvertures{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(280px,1fr));
+
+    gap:30px;
+
+    margin-top:40px;
+
+}
+
+.carte-ouverture{
+
+    overflow:hidden;
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius-lg);
+
+    box-shadow:var(--shadow);
+
+    transition:
+        transform .3s ease,
+        box-shadow .3s ease;
+
+}
+
+.carte-ouverture:hover{
+
+    transform:translateY(-6px);
+
+    box-shadow:var(--shadow-lg);
+
+}
+
+.carte-ouverture h3{
+
+    margin:20px 24px 8px;
+
+    color:var(--text);
+
+}
+
+.carte-ouverture p{
+
+    margin:0 24px 24px;
+
+    color:var(--text-light);
+
+    text-align:left;
+
+}
+
+/* =====================================================
+   MODULE 19
+   CHAMPIONS (CARTES CORRIGÉES)
+   ===================================================== */
+
+.champions-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+
+    gap:30px;
+
+    margin-top:40px;
+
+}
+
+.champion-card{
+
+    text-align:center;
+
+    overflow:hidden;
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius-lg);
+
+    box-shadow:var(--shadow);
+
+    transition:
+        transform .3s ease,
+        box-shadow .3s ease;
+
+}
+
+.champion-card:hover{
+
+    transform:translateY(-6px);
+
+    box-shadow:var(--shadow-lg);
+
+}
+
+.champion-card h3{
+
+    margin:20px 0 10px;
+
+}
+
+.champion-card .badge{
+
+    display:inline-block;
+
+    padding:6px 16px;
+
+    border-radius:999px;
+
+    background:var(--blue-light);
+
+    color:var(--blue-dark);
+
+    font-weight:700;
+
+    font-size:.85rem;
+
+}
+
+.champion-card p{
+
+    margin:16px 24px 24px;
+
+    color:var(--text-light);
+
+    text-align:left;
+
+}
+
+body.dark-mode .champion-card .badge{
+
+    background:rgba(37,99,235,.25);
+
+    color:#dbeafe;
+
+}
+
+/* =====================================================
+   MODULE 20
+   BIBLIOGRAPHIE (CARTES CORRIGÉES)
+   ===================================================== */
+
+.nations-grid{
+
+    display:grid;
+
+    grid-template-columns:repeat(auto-fit,minmax(260px,1fr));
+
+    gap:30px;
+
+    margin-top:40px;
+
+}
+
+.nation-card{
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:var(--radius-lg);
+
+    box-shadow:var(--shadow-sm);
+
+    padding:28px;
+
+    transition:
+        transform .3s ease,
+        box-shadow .3s ease;
+
+}
+
+.nation-card:hover{
+
+    transform:translateY(-6px);
+
+    box-shadow:var(--shadow);
+
+}
+
+.nation-card h3{
+
+    margin-top:0;
+
+}
+
+.nation-card ul{
+
+    padding-left:20px;
+
+}
+
+.nation-card li{
+
+    color:var(--text-light);
+
+}
+
+/* =====================================================
+   MODULE 21
+   ACCESSIBILITÉ • FOCUS • MOUVEMENT RÉDUIT
+   ===================================================== */
+
+a:focus-visible,
+button:focus-visible,
+input:focus-visible{
+
+    outline:3px solid var(--blue);
+
+    outline-offset:2px;
+
+}
+
+.echiquier-case:focus-visible{
+
+    outline:3px solid var(--blue);
+
+    outline-offset:-3px;
+
+    z-index:1;
+
+}
+
+@media (prefers-reduced-motion: reduce){
+
+    *,
+    *::before,
+    *::after{
+
+        animation-duration:.001ms !important;
+
+        animation-iteration-count:1 !important;
+
+        transition-duration:.001ms !important;
+
+        scroll-behavior:auto !important;
+
+    }
+
+}
+/* =========================
+   ÉCHIQUIER INTERACTIF
+========================= */
+
+.echiquier-widget{
+
+    margin-top:20px;
+
+    padding:24px;
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:16px;
+
+}
+
+.echiquier-selecteur{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:8px;
+
+    margin-bottom:24px;
+
+}
+
+.echiquier-onglet{
+
+    padding:8px 16px;
+
+    background:var(--bg);
+
+    border:1px solid var(--border);
+
+    border-radius:20px;
+
+    color:var(--text);
+
+    font-size:0.85em;
+
+    font-family:inherit;
+
+    cursor:pointer;
+
+    transition:background 0.2s ease,color 0.2s ease,border-color 0.2s ease;
+
+}
+
+.echiquier-onglet:hover{
+
+    border-color:var(--blue);
+
+}
+
+.echiquier-onglet.active{
+
+    background:var(--blue);
+
+    color:#fff;
+
+    border-color:var(--blue);
+
+}
+
+.echiquier-corps{
+
+    display:flex;
+
+    flex-wrap:wrap;
+
+    gap:30px;
+
+    align-items:flex-start;
+
+    justify-content:center;
+
+}
+
+.echiquier-plateau{
+
+    display:grid;
+
+    grid-template-columns:repeat(8,1fr);
+
+    grid-template-rows:repeat(8,1fr);
+
+    width:min(400px,80vw);
+
+    height:min(400px,80vw);
+
+    border:3px solid var(--text);
+
+    border-radius:6px;
+
+    overflow:hidden;
+
+    flex-shrink:0;
+
+}
+
+.echiquier-case{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:center;
+
+    font-size:min(7.5vw,32px);
+
+    line-height:1;
+
+    user-select:none;
+
+    position:relative;
+
+}
+
+.echiquier-case.claire{
+
+    background:#f0d9b5;
+
+}
+
+.echiquier-case.sombre{
+
+    background:#b58863;
+
+}
+
+.echiquier-case.derniere-de{
+
+    box-shadow:inset 0 0 0 3px rgba(37,99,235,0.55);
+
+}
+
+.echiquier-case.derniere-a{
+
+    box-shadow:inset 0 0 0 3px rgba(37,99,235,0.9);
+}
+
+.piece-blanche{
+
+    color:#fdfdfd;
+
+    text-shadow:0 0 2px #000,0 1px 1px #000;
+
+}
+
+.piece-noire{
+
+    color:#111;
+
+    text-shadow:0 0 2px #fff;
+
+}
+
+.echiquier-panneau{
+
+    min-width:220px;
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:14px;
+
+}
+
+.echiquier-titre{
+
+    font-weight:700;
+
+    color:var(--blue);
+
+    font-size:1.05em;
+
+}
+
+.echiquier-notation{
+
+    color:var(--text-light);
+
+    line-height:1.7;
+
+    min-height:60px;
+
+}
+
+.echiquier-controles{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    gap:10px;
+
+}
+
+.echiquier-btn{
+
+    padding:10px 16px;
+
+    background:var(--bg);
+
+    border:1px solid var(--border);
+
+    border-radius:10px;
+
+    color:var(--text);
+
+    font-family:inherit;
+
+    font-size:0.9em;
+
+    cursor:pointer;
+
+    transition:border-color 0.2s ease;
+
+}
+
+.echiquier-btn:hover:not(:disabled){
+
+    border-color:var(--blue);
+
+}
+
+.echiquier-btn:disabled{
+
+    opacity:0.4;
+
+    cursor:default;
+
+}
+
+.echiquier-compteur{
+
+    font-size:0.85em;
+
+    opacity:0.7;
+
+    white-space:nowrap;
+
+}
+
+.echiquier-btn-reset{
+
+    align-self:flex-start;
+
+}
+
+/* =========================
+   ANALYSE DE PARTIE
+========================= */
+
+.analyse-entrees{
+
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:20px;
+
+    margin-top:20px;
+
+}
+
+.analyse-bloc{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:8px;
+
+}
+
+.analyse-bloc label{
+
+    font-size:0.9em;
+
+    font-weight:600;
+
+    color:var(--text);
+
+}
+
+.analyse-fen-ligne{
+
+    display:flex;
+
+    gap:8px;
+
+}
+
+#analyse-fen-input,
+#analyse-pgn-input{
+
+    flex:1;
+
+    padding:12px 14px;
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:10px;
+
+    color:var(--text);
+
+    font-family:monospace;
+
+    font-size:0.85em;
+
+    resize:vertical;
+
+}
+
+#analyse-fen-input:focus,
+#analyse-pgn-input:focus{
+
+    outline:none;
+
+    border-color:var(--blue);
+
+}
+
+.analyse-pgn-actions{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    flex-wrap:wrap;
+
+}
+
+#analyse-pgn-fichier{
+
+    font-size:0.8em;
+
+    color:var(--text-light);
+
+}
+
+.analyse-btn{
+
+    padding:12px 18px;
+
+    background:var(--blue);
+
+    color:#fff;
+
+    border:none;
+
+    border-radius:10px;
+
+    cursor:pointer;
+
+    font-family:inherit;
+
+    font-size:0.9em;
+
+    font-weight:600;
+
+    white-space:nowrap;
+
+}
+
+.analyse-erreur{
+
+    margin-top:14px;
+
+    padding:12px 16px;
+
+    background:rgba(239,68,68,0.12);
+
+    border:1px solid #ef4444;
+
+    border-radius:10px;
+
+    color:#ef4444;
+
+    font-size:0.9em;
+
+}
+
+.analyse-stockfish{
+
+    margin-top:10px;
+
+    padding-top:16px;
+
+    border-top:1px solid var(--border);
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:10px;
+
+}
+
+.analyse-stockfish-resultat{
+
+    font-size:0.9em;
+
+    color:var(--text-light);
+
+    line-height:1.7;
+
+    min-height:20px;
+
+}
+
+.analyse-stockfish-resultat .eval-positive{
+
+    color:#22c55e;
+
+    font-weight:700;
+
+}
+
+.analyse-stockfish-resultat .eval-negative{
+
+    color:#ef4444;
+
+    font-weight:700;
+
+}
+
+@media (max-width:700px){
+
+    .analyse-entrees{
+
+        grid-template-columns:1fr;
+
+    }
+
+}
+
+/* =========================
+   ÉCHIQUIER JOUABLE (sélection / coups légaux / promotion)
+========================= */
+
+.echiquier-case{
+
+    cursor:default;
+
+}
+
+.echiquier-plateau.jouable .echiquier-case{
+
+    cursor:pointer;
+
+}
+
+.echiquier-case.case-selectionnee{
+
+    box-shadow:inset 0 0 0 4px rgba(37,99,235,0.85);
+
+}
+
+.echiquier-case.coup-possible::after{
+
+    content:"";
+
+    position:absolute;
+
+    width:28%;
+
+    height:28%;
+
+    border-radius:50%;
+
+    background:rgba(37,99,235,0.55);
+
+    pointer-events:none;
+
+}
+
+.echiquier-case.coup-possible.coup-capture::after{
+
+    width:80%;
+
+    height:80%;
+
+    background:transparent;
+
+    border:4px solid rgba(239,68,68,0.65);
+
+    border-radius:50%;
+
+}
+
+.promotion-selecteur{
+
+    margin-top:14px;
+
+    padding:14px;
+
+    background:var(--surface);
+
+    border:1px solid var(--blue);
+
+    border-radius:12px;
+
+    display:flex;
+
+    align-items:center;
+
+    gap:10px;
+
+    flex-wrap:wrap;
+
+}
+
+.promotion-selecteur p{
+
+    font-size:0.85em;
+
+    font-weight:600;
+
+    margin:0;
+
+    color:var(--text);
+
+}
+
+.promotion-selecteur button{
+
+    font-size:1.6em;
+
+    padding:6px 12px;
+
+    background:var(--bg);
+
+    border:1px solid var(--border);
+
+    border-radius:8px;
+
+    cursor:pointer;
+
+}
+
+.promotion-selecteur button:hover{
+
+    border-color:var(--blue);
+
+}
+
+/* =========================
+   PUZZLES TACTIQUES
+========================= */
+
+.puzzle-widget{
+
+    margin-top:20px;
+
+    padding:24px;
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:16px;
+
+}
+
+.puzzle-entete{
+
+    display:flex;
+
+    justify-content:space-between;
+
+    align-items:center;
+
+    flex-wrap:wrap;
+
+    gap:10px;
+
+    margin-bottom:18px;
+
+}
+
+.puzzle-theme{
+
+    font-weight:700;
+
+    color:var(--blue);
+
+}
+
+.puzzle-compteur{
+
+    font-size:0.85em;
+
+    opacity:0.7;
+
+}
+
+.puzzle-message{
+
+    margin-top:14px;
+
+    min-height:24px;
+
+    font-weight:600;
+
+}
+
+.puzzle-message.succes{
+
+    color:#22c55e;
+
+}
+
+.puzzle-message.erreur{
+
+    color:#ef4444;
+
+}
+
+.puzzle-controles{
+
+    margin-top:16px;
+
+    display:flex;
+
+    gap:10px;
+
+    flex-wrap:wrap;
+
+}
+
+.analyse-astuce{
+
+    margin-top:14px;
+
+    font-size:0.85em;
+
+    opacity:0.75;
+
+}
+
+/* =====================================================
+   MODULE 22
+   AMÉLIORATIONS RESPONSIVE MOBILE (échiquiers, analyse,
+   puzzles, quiz, cartes) — ajouté après coup pour couvrir
+   tous les composants construits depuis le lancement
+===================================================== */
+
+html, body{
+
+    overflow-x:hidden;
+
+}
+
+@media (max-width:600px){
+
+    .echiquier-corps{
+
+        gap:20px;
+
+        justify-content:stretch;
+
+    }
+
+    .echiquier-plateau{
+
+        width:min(340px,88vw);
+
+        height:min(340px,88vw);
+
+        margin:0 auto;
+
+    }
+
+    .echiquier-panneau{
+
+        min-width:0;
+
+        width:100%;
+
+    }
+
+    .echiquier-widget,
+    .puzzle-widget{
+
+        padding:16px;
+
+    }
+
+    .echiquier-controles{
+
+        flex-wrap:wrap;
+
+        justify-content:center;
+
+    }
+
+    .echiquier-btn{
+
+        flex:1 1 auto;
+
+        min-height:44px;
+
+    }
+
+    .echiquier-selecteur{
+
+        justify-content:center;
+
+    }
+
+    .echiquier-onglet{
+
+        min-height:40px;
+
+    }
+
+    .quiz-reponse-btn{
+
+        min-height:48px;
+
+    }
+
+    .analyse-fen-ligne{
+
+        flex-direction:column;
+
+    }
+
+    .analyse-fen-ligne .analyse-btn{
+
+        width:100%;
+
+    }
+
+    .promotion-selecteur{
+
+        justify-content:center;
+
+    }
+
+    .promotion-selecteur button{
+
+        min-width:48px;
+
+        min-height:48px;
+
+    }
+
+    .puzzle-entete{
+
+        justify-content:center;
+
+        text-align:center;
+
+    }
+
+    .puzzle-controles{
+
+        justify-content:center;
+
+    }
+
+    .puzzle-controles .echiquier-btn{
+
+        flex:1 1 auto;
+
+        min-height:44px;
+
+    }
+
+}
+
+@media (max-width:420px){
+
+    .cards-grid{
+
+        grid-template-columns:1fr;
+
+    }
+
+    .stats-grid{
+
+        grid-template-columns:1fr 1fr;
+
+    }
+
+    .nav-link,
+    .nav-menu a{
+
+        min-height:44px;
+
+        display:flex;
+
+        align-items:center;
+
+    }
+
+    #theme-toggle,
+    #lang-toggle{
+
+        min-height:48px;
+
+    }
+
+}
+
+/* =====================================================
+   MODULE 23
+   IDENTITÉ VISUELLE ÉCHECS — commune bureau + mobile
+   (typographie, hero, micro-interactions)
+===================================================== */
+
+/* --- Typographie : serif de caractère pour les titres,
+       évoque les vieux ouvrages d'échecs --- */
+
+h1, h2, h3{
+
+    font-family:"Fraunces", Georgia, serif;
+
+    font-optical-sizing:auto;
+
+}
+
+h2{
+
+    font-weight:600;
+
+}
+
+#accueil{
+
+    text-align:center;
+
+    position:relative;
+
+    padding-top:8px;
+
+}
+
+#accueil h1{
+
+    font-weight:700;
+
+    letter-spacing:-0.01em;
+
+    position:relative;
+
+    display:inline-block;
+
+    padding-bottom:20px;
+
+}
+
+#accueil h1::after{
+
+    content:"";
+
+    position:absolute;
+
+    left:50%;
+
+    bottom:0;
+
+    transform:translateX(-50%);
+
+    width:72px;
+
+    height:4px;
+
+    background:var(--gold);
+
+    border-radius:2px;
+
+}
+
+/* Motif damier discret, en filigrane derrière le hero */
+
+#accueil::before{
+
+    content:"";
+
+    position:absolute;
+
+    top:-10px;
+
+    right:0;
+
+    width:120px;
+
+    height:120px;
+
+    opacity:0.06;
+
+    pointer-events:none;
+
+    background-image:
+        linear-gradient(45deg, var(--text) 25%, transparent 25%),
+        linear-gradient(-45deg, var(--text) 25%, transparent 25%),
+        linear-gradient(45deg, transparent 75%, var(--text) 75%),
+        linear-gradient(-45deg, transparent 75%, var(--text) 75%);
+
+    background-size:24px 24px;
+
+    background-position:0 0, 0 12px, 12px -12px, -12px 0px;
+
+}
+
+/* --- Micro-interactions tactiles (utiles aussi en clic souris) --- */
+
+.echiquier-btn:active,
+.analyse-btn:active,
+.quiz-reponse-btn:active,
+.echiquier-onglet:active,
+#theme-toggle:active,
+#lang-toggle:active{
+
+    transform:scale(0.96);
+
+}
+
+.stat-card,
+.opening-card,
+.champion-card{
+
+    transition:transform 0.15s ease;
+
+}
+
+.stat-card:active,
+.opening-card:active,
+.champion-card:active{
+
+    transform:scale(0.98);
+
+}
+
+/* =====================================================
+   MODULE 24
+   INTERFACE MOBILE — identité visuelle échecs
+   (barre de nav basse, ajustements de taille)
+===================================================== */
+
+
+
+/* --- Barre de navigation basse (mobile uniquement) --- */
+
+.mobile-tabbar{
+
+    display:none;
+
+}
+
+/* =====================================================
+   RESPONSIVE — MOBILE (≤768px), bloc consolidé
+   (fusion de 7 blocs @media(max-width:768px) dispersés ;
+   ordre interne conservé à l'identique pour ne pas changer
+   la cascade sur les sélecteurs en conflit)
+===================================================== */
+@media (max-width:768px){
+    .modal{
+
+        padding:15px;
+
+    }
+
+    .modal-content{
+
+        padding:25px;
+
+        border-radius:18px;
+
+    }
+
+    .cards-grid{
+
+        grid-template-columns:1fr;
+
+    }
+
+    .table{
+
+        min-width:650px;
+
+    }
+
+    body{
+
+        font-size:16px;
+
+    }
+
+    h1{
+
+        font-size:2.2rem;
+
+    }
+
+    h2{
+
+        font-size:1.7rem;
+
+    }
+
+    h3{
+
+        font-size:1.3rem;
+
+    }
+
+    .container{
+
+        width:95%;
+
+    }
+
+    img{
+
+        height:auto;
+
+    }
+
+    .back-to-top{
+
+        bottom:12px;
+
+        left:12px;
+
+        width:44px;
+
+        height:44px;
+
+    }
+
+    #accueil h1{
+
+        font-size:2.6em;
+
+        padding-bottom:14px;
+
+    }
+
+    #accueil h1::after{
+
+        width:56px;
+
+        height:3px;
+
+    }
+
+    #accueil::before{
+
+        top:-10px;
+
+        right:6px;
+
+        width:64px;
+
+        height:64px;
+
+        opacity:0.08;
+
+        background-size:16px 16px;
+
+        background-position:0 0, 0 8px, 8px -8px, -8px 0px;
+
+    }
+
+    /* Motif damier discret, en filigrane derrière le hero — voir la
+       déclaration principale ci-dessus (MODULE 23), ceci ne fait
+       que réajuster la taille pour mobile */
+
+    /* --- Espace pour ne pas passer sous la barre basse --- */
+
+    body{
+
+        padding-bottom:calc(64px + env(safe-area-inset-bottom));
+
+    }
+
+    .mobile-tabbar{
+
+        display:flex;
+
+        position:fixed;
+
+        left:0;
+
+        right:0;
+
+        bottom:0;
+
+        z-index:900;
+
+        background:var(--surface);
+
+        border-top:1px solid var(--border);
+
+        padding:6px 4px calc(6px + env(safe-area-inset-bottom));
+
+        box-shadow:0 -4px 16px rgba(0,0,0,0.08);
+
+    }
+
+    .mobile-tab{
+
+        flex:1;
+
+        display:flex;
+
+        flex-direction:column;
+
+        align-items:center;
+
+        justify-content:center;
+
+        gap:2px;
+
+        padding:6px 2px;
+
+        border:none;
+
+        background:none;
+
+        color:var(--text-light);
+
+        text-decoration:none;
+
+        font-family:inherit;
+
+        cursor:pointer;
+
+        border-radius:10px;
+
+        transition:color 0.2s ease, background 0.2s ease;
+
+    }
+
+    .mobile-tab-icone{
+
+        font-size:1.3em;
+
+        line-height:1;
+
+    }
+
+    .mobile-tab-label{
+
+        font-size:0.62em;
+
+        font-weight:600;
+
+        letter-spacing:0.02em;
+
+    }
+
+    .mobile-tab:active{
+
+        transform:scale(0.94);
+
+    }
+
+    .mobile-tab.active{
+
+        color:var(--gold);
+
+    }
+
+    .mobile-tab.active .mobile-tab-icone{
+
+        transform:translateY(-1px);
+
+    }
+
+    /* Le bouton retour-en-haut remonte au-dessus de la tabbar */
+
+    .back-to-top{
+
+        bottom:calc(76px + env(safe-area-inset-bottom));
+
+    }
+}
+
+
+/* =====================================================
+   MODULE 25
+   ANALYSE — retournement, export
+===================================================== */
+
+.echiquier-plateau.retourne{
+
+    transform:rotate(180deg);
+
+}
+
+.echiquier-plateau.retourne .echiquier-case{
+
+    transform:rotate(180deg);
+
+}
+
+.analyse-copie-confirmation{
+
+    margin-top:8px;
+
+    padding:10px 14px;
+
+    background:rgba(34,197,94,0.12);
+
+    border:1px solid #22c55e;
+
+    border-radius:10px;
+
+    color:#16a34a;
+
+    font-size:0.85em;
+
+    word-break:break-all;
+
+}
+
+/* =====================================================
+   MODULE 26
+   IMPRESSION
+===================================================== */
+
+@media print{
+
+    #nav-toggle,
+    #searchInput,
+    .search-container,
+    aside#info-panel,
+    .mobile-tabbar,
+    .back-to-top,
+    #theme-toggle,
+    #lang-toggle,
+    header nav,
+    .echiquier-widget,
+    .puzzle-widget,
+    .analyse-entrees,
+    .analyse-stockfish,
+    .quiz-conteneur,
+    footer,
+    .fade-section:not(.visible){
+
+        display:none !important;
+
+    }
+
+    body{
+
+        background:#fff !important;
+
+        color:#000 !important;
+
+        font-size:12pt;
+
+        padding-bottom:0 !important;
+
+    }
+
+    a{
+
+        color:#000 !important;
+
+        text-decoration:underline;
+
+    }
+
+    a[href^="http"]::after{
+
+        content:" (" attr(href) ")";
+
+        font-size:0.8em;
+
+        color:#555;
+
+    }
+
+    h1, h2, h3{
+
+        color:#000 !important;
+
+        break-after:avoid;
+
+        font-family:Georgia, serif;
+
+    }
+
+    section{
+
+        break-inside:avoid-page;
+
+        opacity:1 !important;
+
+        transform:none !important;
+
+    }
+
+    table{
+
+        border:1px solid #000;
+
+    }
+
+    th, td{
+
+        border:1px solid #999;
+
+    }
+}
+
+/* =====================================================
+   MODULE 27
+   HORLOGE D'ÉCHECS
+===================================================== */
+
+.horloge-widget{
+
+    margin-top:20px;
+
+    padding:24px;
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:16px;
+
+}
+
+.horloge-reglages{
+
+    display:flex;
+
+    align-items:center;
+
+    gap:12px;
+
+    flex-wrap:wrap;
+
+    margin-bottom:24px;
+
+    padding-bottom:20px;
+
+    border-bottom:1px solid var(--border);
+
+}
+
+.horloge-reglages label{
+
+    font-size:0.85em;
+
+    font-weight:600;
+
+    color:var(--text);
+
+}
+
+.horloge-reglages select{
+
+    padding:8px 12px;
+
+    background:var(--bg);
+
+    border:1px solid var(--border);
+
+    border-radius:8px;
+
+    color:var(--text);
+
+    font-family:inherit;
+
+    font-size:0.9em;
+
+}
+
+.horloge-pendules{
+
+    display:grid;
+
+    grid-template-columns:1fr 1fr;
+
+    gap:16px;
+
+}
+
+.horloge-pendule{
+
+    padding:24px 12px;
+
+    background:var(--bg);
+
+    border:2px solid var(--border);
+
+    border-radius:14px;
+
+    cursor:pointer;
+
+    display:flex;
+
+    flex-direction:column;
+
+    align-items:center;
+
+    gap:10px;
+
+    font-family:inherit;
+
+    transition:border-color 0.2s ease, background 0.2s ease, transform 0.15s ease;
+
+}
+
+.horloge-pendule:disabled{
+
+    cursor:not-allowed;
+
+    opacity:0.6;
+
+}
+
+.horloge-pendule:active:not(:disabled){
+
+    transform:scale(0.97);
+
+}
+
+.horloge-pendule.actif{
+
+    border-color:var(--gold);
+
+    background:rgba(212,175,55,0.1);
+
+}
+
+.horloge-pendule.expire{
+
+    border-color:#ef4444;
+
+    background:rgba(239,68,68,0.1);
+
+}
+
+.horloge-nom{
+
+    font-size:0.85em;
+
+    font-weight:600;
+
+    color:var(--text-light);
+
+    text-transform:uppercase;
+
+    letter-spacing:0.03em;
+
+}
+
+.horloge-temps{
+
+    font-family:"Courier New", monospace;
+
+    font-size:2.2em;
+
+    font-weight:700;
+
+    color:var(--text);
+
+    font-variant-numeric:tabular-nums;
+
+}
+
+.horloge-pendule.actif .horloge-temps{
+
+    color:var(--gold);
+
+}
+
+.horloge-controles{
+
+    margin-top:20px;
+
+    display:flex;
+
+    gap:10px;
+
+    flex-wrap:wrap;
+
+    justify-content:center;
+
+}
+
+@media (max-width:480px){
+
+    .horloge-pendules{
+
+        grid-template-columns:1fr;
+
+    }
+
+    .horloge-temps{
+
+        font-size:1.8em;
+
+    }
+
+}
+
+/* =====================================================
+   MODULE 28
+   TUTORIEL INTERACTIF
+===================================================== */
+
+.tutoriel-content{
+
+    text-align:center;
+
+    max-width:480px;
+
+    position:relative;
+
+}
+
+.tutoriel-fermer{
+
+    position:absolute;
+
+    top:16px;
+
+    right:16px;
+
+    width:32px;
+
+    height:32px;
+
+    border:none;
+
+    background:var(--surface-alt);
+
+    color:var(--text-light);
+
+    border-radius:50%;
+
+    cursor:pointer;
+
+    font-size:1em;
+
+    line-height:1;
+
+}
+
+.tutoriel-fermer:hover{
+
+    background:var(--border);
+
+}
+
+.tutoriel-etape-icone{
+
+    font-size:3em;
+
+    margin-bottom:10px;
+
+}
+
+.tutoriel-content h2{
+
+    text-align:center;
+
+    font-size:1.4em;
+
+}
+
+.tutoriel-content p{
+
+    color:var(--text-light);
+
+    line-height:1.7;
+
+}
+
+.tutoriel-points{
+
+    display:flex;
+
+    justify-content:center;
+
+    gap:8px;
+
+    margin:20px 0;
+
+}
+
+.tutoriel-point{
+
+    width:8px;
+
+    height:8px;
+
+    border-radius:50%;
+
+    background:var(--border);
+
+    transition:background 0.2s ease, transform 0.2s ease;
+
+}
+
+.tutoriel-point.actif{
+
+    background:var(--gold);
+
+    transform:scale(1.3);
+
+}
+
+.tutoriel-controles{
+
+    display:flex;
+
+    gap:10px;
+
+    justify-content:center;
+
+}
+
+.tutoriel-controles #tutoriel-precedent{
+
+    flex:0 0 60px;
+
+}
+
+.tutoriel-controles #tutoriel-suivant{
+
+    flex:1;
+
+    background:var(--blue);
+
+    color:#fff;
+
+    border-color:var(--blue);
+
+}
+
+.footer-lien-tutoriel{
+
+    margin-top:14px;
+
+    padding:10px 18px;
+
+    background:none;
+
+    border:1px solid var(--border);
+
+    border-radius:20px;
+
+    color:var(--text-light);
+
+    cursor:pointer;
+
+    font-family:inherit;
+
+    font-size:0.85em;
+
+}
+
+.footer-lien-tutoriel:hover{
+
+    border-color:var(--blue);
+
+    color:var(--blue);
+
+}
+
+/* =====================================================
+   MODULE 29
+   ANIMATIONS RAFFINÉES
+===================================================== */
+
+@keyframes secousse{
+
+    0%, 100%{ transform:translateX(0); }
+    20%{ transform:translateX(-6px); }
+    40%{ transform:translateX(5px); }
+    60%{ transform:translateX(-4px); }
+    80%{ transform:translateX(3px); }
+
+}
+
+@keyframes popCorrect{
+
+    0%{ transform:scale(1); }
+    40%{ transform:scale(1.05); }
+    100%{ transform:scale(1); }
+
+}
+
+@keyframes traitApparait{
+
+    from{ width:0; opacity:0; }
+    to{ width:72px; opacity:1; }
+
+}
+
+.quiz-reponse-btn.quiz-incorrecte{
+
+    animation:secousse 0.4s ease;
+
+}
+
+.quiz-reponse-btn.quiz-correcte{
+
+    animation:popCorrect 0.4s ease;
+
+}
+
+.puzzle-message.erreur{
+
+    animation:secousse 0.4s ease;
+
+}
+
+.puzzle-message.succes{
+
+    animation:popCorrect 0.45s ease;
+
+}
+
+#accueil h1::after{
+
+    animation:traitApparait 0.8s ease 0.3s backwards;
+
+}
+
+/* Survol des cartes plus vivant (bureau uniquement) */
+
+@media (hover:hover){
+
+    .stat-card,
+    .opening-card,
+    .champion-card{
+
+        transition:transform 0.25s ease, box-shadow 0.25s ease;
+
+    }
+
+    .stat-card:hover,
+    .opening-card:hover,
+    .champion-card:hover{
+
+        transform:translateY(-6px);
+
+        box-shadow:var(--shadow);
+
+    }
+
+    .echiquier-onglet,
+    .mobile-tab{
+
+        transition:transform 0.2s ease, color 0.2s ease, background 0.2s ease;
+
+    }
+
+}
+
+/* Icône active de la barre mobile : léger ressort */
+
+.mobile-tab.active .mobile-tab-icone{
+
+    animation:popCorrect 0.35s ease;
+
+}
+
+@media (prefers-reduced-motion: reduce){
+
+    #accueil h1::after,
+    .quiz-reponse-btn.quiz-incorrecte,
+    .quiz-reponse-btn.quiz-correcte,
+    .puzzle-message.erreur,
+    .puzzle-message.succes,
+    .mobile-tab.active .mobile-tab-icone{
+
+        animation:none !important;
+
+    }
+
+}
+
+/* =====================================================
+   MODULE 30
+   HISTORIQUE DE PARTIES
+===================================================== */
+
+.historique-widget{
+
+    margin-top:24px;
+
+    padding:24px;
+
+    background:var(--surface);
+
+    border:1px solid var(--border);
+
+    border-radius:16px;
+
+}
+
+.historique-widget h3{
+
+    margin-bottom:16px;
+
+}
+
+.historique-sauvegarde{
+
+    display:flex;
+
+    gap:10px;
+
+    flex-wrap:wrap;
+
+    margin-bottom:20px;
+
+}
+
+.historique-sauvegarde input{
+
+    flex:1;
+
+    min-width:180px;
+
+    padding:12px 14px;
+
+    background:var(--bg);
+
+    border:1px solid var(--border);
+
+    border-radius:10px;
+
+    color:var(--text);
+
+    font-family:inherit;
+
+    font-size:0.9em;
+
+}
+
+.historique-sauvegarde input:focus{
+
+    outline:none;
+
+    border-color:var(--blue);
+
+}
+
+.historique-liste{
+
+    list-style:none;
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:10px;
+
+}
+
+.historique-item{
+
+    display:flex;
+
+    align-items:center;
+
+    justify-content:space-between;
+
+    gap:12px;
+
+    padding:14px 16px;
+
+    background:var(--bg);
+
+    border:1px solid var(--border);
+
+    border-radius:12px;
+
+    flex-wrap:wrap;
+
+}
+
+.historique-item-info{
+
+    display:flex;
+
+    flex-direction:column;
+
+    gap:2px;
+
+}
+
+.historique-item-nom{
+
+    font-weight:600;
+
+    color:var(--text);
+
+}
+
+.historique-item-details{
+
+    font-size:0.8em;
+
+    color:var(--text-light);
+
+}
+
+.historique-item-actions{
+
+    display:flex;
+
+    gap:8px;
+
+}
+
+.historique-item-actions button{
+
+    padding:8px 14px;
+
+    border-radius:8px;
+
+    border:1px solid var(--border);
+
+    background:var(--surface);
+
+    color:var(--text);
+
+    cursor:pointer;
+
+    font-family:inherit;
+
+    font-size:0.85em;
+
+}
+
+.historique-item-actions button:hover{
+
+    border-color:var(--blue);
+
+}
+
+.historique-item-actions .historique-supprimer:hover{
+
+    border-color:#ef4444;
+
+    color:#ef4444;
+
+}
+
+.historique-vide{
+
+    color:var(--text-light);
+
+    font-size:0.9em;
+
+    font-style:italic;
+
+}
