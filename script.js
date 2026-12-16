@@ -893,7 +893,7 @@ function initialiserEchiquier(){
 
     const boutonReset = document.getElementById("echiquier-reset");
 
-    const onglets = document.querySelectorAll(".echiquier-onglet");
+    const onglets = document.querySelectorAll(".echiquier-onglet[data-ouverture]");
 
     if(boutonSuivant){
 

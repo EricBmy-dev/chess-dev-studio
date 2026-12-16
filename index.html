@@ -41,9 +41,8 @@
     <meta name="apple-mobile-web-app-title" content="Chess.dev">
 
     <!-- ===================== TYPOGRAPHIE ===================== -->
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&display=swap" rel="stylesheet">
+    <link rel="preload" href="fonts/archivo-normal-latin.woff2" as="font" type="font/woff2" crossorigin>
+    <link rel="stylesheet" href="fonts/fonts.css">
 
     <link rel="stylesheet" href="style.css">
 
@@ -209,9 +208,15 @@
                 <p class="tag daily-theme" id="daily-theme"></p>
                 <p class="daily-hint">Les blancs jouent et matent en un coup. Cliquez une pièce blanche, puis sa case d'arrivée.</p>
                 <p class="daily-status" id="daily-status" aria-live="polite"></p>
+                <div class="daily-streak" id="daily-streak">
+                    <span class="daily-streak-count" id="daily-streak-count"></span>
+                    <ol class="daily-week" id="daily-week"></ol>
+                    <span class="daily-streak-best" id="daily-streak-best"></span>
+                </div>
                 <div class="btn-row">
                     <button type="button" class="echiquier-btn" id="daily-reset" data-i18n="puzzle-reset">Recommencer</button>
                     <button type="button" class="echiquier-btn" id="daily-solution" data-i18n="v7-daily-solution" hidden>Voir la solution</button>
+                    <button type="button" class="echiquier-btn" id="daily-share" data-i18n="v8-daily-share" hidden>Partager mon résultat</button>
                     <a href="#/jouer/puzzles" class="btn btn-primary"><span data-i18n="v7-daily-more">Plus de puzzles</span> <span class="arrow" aria-hidden="true">↗</span></a>
                 </div>
             </div>
@@ -224,9 +229,9 @@
         <section class="home-portals" aria-label="Choisir un espace">
             <a href="#/jouer" class="portal portal--play">
                 <span class="portal-num">01</span>
-                <span class="portal-eyebrow eyebrow"><span data-i18n="v7-portal-play-eyebrow">Outils interactifs</span> · <span data-i18n="v7-portal-play-count">5 outils</span></span>
+                <span class="portal-eyebrow eyebrow"><span data-i18n="v7-portal-play-eyebrow">Outils interactifs</span> · <span data-i18n="v7-portal-play-count">7 outils</span></span>
                 <span class="portal-title" data-i18n="v7-portal-play-title">Jouer</span>
-                <span class="portal-list" data-i18n="v7-portal-play-list">Puzzles · Analyse · Ouvertures · Quiz · Pendule</span>
+                <span class="portal-list" data-i18n="v7-portal-play-list">Partie · Puzzles · Rush · Analyse · Quiz</span>
                 <span class="portal-go" aria-hidden="true">↗</span>
                 <svg class="portal-piece piece-sticker" viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-q"/></svg>
             </a>
@@ -300,7 +305,9 @@
         <nav class="subnav" aria-label="Outils">
             <div class="subnav-track">
                 <a href="#/jouer" class="subnav-link" data-tool-link="hub" data-i18n="v7-tools-all">Tous les outils</a>
+                <a href="#/jouer/partie" class="subnav-link" data-tool-link="partie" data-i18n="v8-tool-partie">Partie</a>
                 <a href="#/jouer/puzzles" class="subnav-link" data-tool-link="puzzles" data-i18n="nav-puzzles">Puzzles</a>
+                <a href="#/jouer/rush" class="subnav-link" data-tool-link="rush">Rush</a>
                 <a href="#/jouer/analyse" class="subnav-link" data-tool-link="analyse" data-i18n="nav-analyse">Analyse</a>
                 <a href="#/jouer/ouvertures" class="subnav-link" data-tool-link="ouvertures" data-i18n="nav-ouvertures">Ouvertures</a>
                 <a href="#/jouer/quiz" class="subnav-link" data-tool-link="quiz">Quiz</a>
@@ -316,7 +323,7 @@
                     <span class="line" data-i18n="v7-play-title1">Jouer</span>
                     <span class="line line--outline" data-i18n="v7-play-title2">S'entraîner</span>
                 </h1>
-                <p class="lead" data-i18n="v7-play-lead">Cinq outils, zéro installation. Choisissez une carte et lancez-vous.</p>
+                <p class="lead" data-i18n="v7-play-lead">Sept outils, zéro installation. Choisissez une carte et lancez-vous.</p>
                 <div class="play-floaters" aria-hidden="true">
                     <svg class="floater floater--a piece-sticker" viewBox="0 0 45 45"><use href="#pc-n"/></svg>
                     <svg class="floater floater--b piece-sticker piece-sticker--dark" viewBox="0 0 45 45"><use href="#pc-k"/></svg>
@@ -356,6 +363,21 @@
                     <span class="bento-title" data-i18n="v7-tool-pendule">Pendule</span>
                     <span class="bento-clock" aria-hidden="true">05:00</span>
                     <span class="bento-text" data-i18n="v7-bento-pendule">Pour jouer à deux sur un vrai échiquier.</span>
+                    <span class="bento-go" aria-hidden="true">↗</span>
+                </a>
+                <a href="#/jouer/partie" class="bento-card bento-card--partie">
+                    <span class="bento-num">06</span>
+                    <span class="bento-title" data-i18n="v8-bento-partie-title">Contre l'ordi</span>
+                    <span class="bento-text" data-i18n="v8-bento-partie">Une vraie partie face à Stockfish, du niveau débutant au niveau maître.</span>
+                    <span class="bento-levels" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i></span>
+                    <svg class="bento-sticker piece-sticker" viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-k"/></svg>
+                    <span class="bento-go" aria-hidden="true">↗</span>
+                </a>
+                <a href="#/jouer/rush" class="bento-card bento-card--rush">
+                    <span class="bento-num">07</span>
+                    <span class="bento-title">Rush</span>
+                    <span class="bento-clock" aria-hidden="true">3:00</span>
+                    <span class="bento-text" data-i18n="v8-bento-rush">Un maximum de mats en 3 minutes. Trois erreurs et c'est fini.</span>
                     <span class="bento-go" aria-hidden="true">↗</span>
                 </a>
             </div>
@@ -404,6 +426,100 @@
                             <button id="puzzle-reset" class="echiquier-btn" data-i18n="puzzle-reset">Recommencer</button>
                             <button id="puzzle-suivant" class="echiquier-btn btn-next" data-i18n="puzzle-suivant">Suivant</button>
                         </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- OUTIL : PARTIE CONTRE L'ORDINATEUR -->
+        <section class="tool-panel" data-tool="partie" id="partie" aria-labelledby="partie-titre" hidden>
+            <header class="tool-head">
+                <span class="tool-num">06</span>
+                <h1 id="partie-titre" class="tool-title" data-i18n="v8-partie-title">Contre l'ordinateur</h1>
+                <p class="tool-lead" data-i18n="v8-partie-intro">Choisissez un niveau et une couleur, puis jouez une partie complète contre Stockfish. La partie est gardée sur cet appareil.</p>
+            </header>
+            <div class="tool-window">
+                <div class="board-layout partie-widget">
+                    <div class="board-col">
+                        <div id="partie-plateau" class="echiquier-plateau jouable" aria-label="Échiquier de la partie" data-i18n-aria="v8-partie-board"></div>
+                    </div>
+                    <div class="side-col">
+                        <div class="turn-card">
+                            <svg id="partie-tour-piece" class="turn-piece piece piece-blanche" viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-k"/></svg>
+                            <div>
+                                <p class="turn-title" id="partie-tour">À vous de jouer</p>
+                                <p class="turn-hint" id="partie-message" aria-live="polite"></p>
+                            </div>
+                        </div>
+                        <fieldset class="partie-reglage">
+                            <legend class="field-label" data-i18n="v8-partie-niveau">Niveau</legend>
+                            <div class="segmented partie-niveaux" role="group">
+                                <button type="button" class="echiquier-onglet" data-niveau="1" aria-pressed="false">1</button>
+                                <button type="button" class="echiquier-onglet" data-niveau="2" aria-pressed="false">2</button>
+                                <button type="button" class="echiquier-onglet" data-niveau="3" aria-pressed="true">3</button>
+                                <button type="button" class="echiquier-onglet" data-niveau="4" aria-pressed="false">4</button>
+                                <button type="button" class="echiquier-onglet" data-niveau="5" aria-pressed="false">5</button>
+                            </div>
+                            <p class="partie-niveau-nom" id="partie-niveau-nom"></p>
+                        </fieldset>
+                        <fieldset class="partie-reglage">
+                            <legend class="field-label" data-i18n="v8-partie-couleur">Vous jouez</legend>
+                            <div class="segmented partie-couleurs" role="group">
+                                <button type="button" class="echiquier-onglet" data-couleur="w" aria-pressed="true" data-i18n="v8-partie-blancs">Les blancs</button>
+                                <button type="button" class="echiquier-onglet" data-couleur="b" aria-pressed="false" data-i18n="v8-partie-noirs">Les noirs</button>
+                                <button type="button" class="echiquier-onglet" data-couleur="x" aria-pressed="false" data-i18n="v8-partie-hasard">Au hasard</button>
+                            </div>
+                        </fieldset>
+                        <button type="button" id="partie-nouvelle" class="btn btn-primary btn-block" data-i18n="v8-partie-nouvelle">Nouvelle partie</button>
+                        <div id="partie-promotion" class="promotion-selecteur" hidden>
+                            <p data-i18n="promotion-label">Promotion :</p>
+                            <button data-piece="Q">♛</button>
+                            <button data-piece="R">♜</button>
+                            <button data-piece="B">♝</button>
+                            <button data-piece="N">♞</button>
+                        </div>
+                        <ol id="partie-coups" class="partie-coups" aria-label="Coups joués" data-i18n-aria="v8-partie-coups"></ol>
+                        <div class="control-row control-row--wrap">
+                            <button type="button" id="partie-annuler" class="echiquier-btn" data-i18n="v8-partie-annuler">Annuler le coup</button>
+                            <button type="button" id="partie-abandon" class="echiquier-btn" data-i18n="v8-partie-abandon">Abandonner</button>
+                            <button type="button" id="partie-analyser" class="echiquier-btn" data-i18n="v8-partie-analyser">Analyser la partie</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- OUTIL : PUZZLE RUSH -->
+        <section class="tool-panel" data-tool="rush" id="rush" aria-labelledby="rush-titre" hidden>
+            <header class="tool-head">
+                <span class="tool-num">07</span>
+                <h1 id="rush-titre" class="tool-title">Puzzle Rush</h1>
+                <p class="tool-lead" data-i18n="v8-rush-intro">Trois minutes pour trouver un maximum de mats en un coup. Trois erreurs et la série s'arrête.</p>
+            </header>
+            <div class="tool-window">
+                <div class="board-layout rush-widget">
+                    <div class="board-col">
+                        <div id="rush-plateau" class="echiquier-plateau jouable" aria-label="Échiquier du Rush" data-i18n-aria="v8-rush-board"></div>
+                    </div>
+                    <div class="side-col">
+                        <div class="rush-tableau">
+                            <div class="rush-stat rush-stat--temps">
+                                <span class="rush-label" data-i18n="v8-rush-temps">Temps</span>
+                                <span id="rush-temps" class="rush-valeur" role="timer" aria-live="off">3:00</span>
+                            </div>
+                            <div class="rush-stat">
+                                <span class="rush-label" data-i18n="v8-rush-score">Score</span>
+                                <span id="rush-score" class="rush-valeur">0</span>
+                            </div>
+                            <div class="rush-stat">
+                                <span class="rush-label" data-i18n="v8-rush-record">Record</span>
+                                <span id="rush-record" class="rush-valeur">0</span>
+                            </div>
+                        </div>
+                        <div class="rush-vies" id="rush-vies" aria-label="Erreurs restantes : 3" ><i></i><i></i><i></i></div>
+                        <p id="rush-message" class="puzzle-message" aria-live="polite"></p>
+                        <button type="button" id="rush-demarrer" class="btn btn-primary btn-block" data-i18n="v8-rush-demarrer">Lancer le Rush</button>
+                        <button type="button" id="rush-arreter" class="echiquier-btn" data-i18n="v8-rush-arreter" hidden>Arrêter</button>
                     </div>
                 </div>
             </div>
@@ -918,7 +1034,9 @@
             <nav class="footer-cols" aria-label="Plan du site">
                 <div>
                     <p class="eyebrow" data-i18n="v7-nav-jouer">Jouer</p>
+                    <a href="#/jouer/partie" data-i18n="v8-bento-partie-title">Contre l'ordi</a>
                     <a href="#/jouer/puzzles" data-i18n="nav-puzzles">Puzzles</a>
+                    <a href="#/jouer/rush">Puzzle Rush</a>
                     <a href="#/jouer/analyse" data-i18n="nav-analyse">Analyse</a>
                     <a href="#/jouer/ouvertures" data-i18n="nav-ouvertures">Ouvertures</a>
                     <a href="#/jouer/quiz">Quiz</a>
@@ -965,6 +1083,7 @@
     <script src="vendor/gsap.min.js"></script>
     <script src="vendor/ScrollTrigger.min.js"></script>
     <script src="script.js"></script>
+    <script src="jeu.js"></script>
     <script src="app.js"></script>
 </body>
 </html>

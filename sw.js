@@ -3,7 +3,11 @@
    Stratégie : réseau en priorité, cache en secours (hors-ligne)
 ===================================================== */
 
-const NOM_CACHE = "chessdev-cache-v5";
+const NOM_CACHE = "chessdev-cache-v6";
+
+// Le moteur (≈ 7 Mo) a son propre cache, conservé d'une version à l'autre :
+// il est enregistré à sa première utilisation, puis servi hors ligne.
+const NOM_CACHE_MOTEUR = "chessdev-moteur-v1";
 
 const RESSOURCES_ESSENTIELLES = [
     "./",
@@ -11,6 +15,10 @@ const RESSOURCES_ESSENTIELLES = [
     "./style.css",
     "./script.js",
     "./app.js",
+    "./jeu.js",
+    "./fonts/fonts.css",
+    "./fonts/archivo-normal-latin.woff2",
+    "./fonts/fraunces-italic-latin.woff2",
     "./vendor/gsap.min.js",
     "./vendor/ScrollTrigger.min.js",
     "./manifest.json",
@@ -35,7 +43,7 @@ self.addEventListener("activate", (evenement) => {
         caches.keys().then((noms) =>
             Promise.all(
                 noms
-                    .filter((nom) => nom !== NOM_CACHE)
+                    .filter((nom) => nom !== NOM_CACHE && nom !== NOM_CACHE_MOTEUR)
                     .map((nom) => caches.delete(nom))
             )
         )
@@ -51,9 +59,23 @@ self.addEventListener("fetch", (evenement) => {
 
     if (requete.method !== "GET") return;
 
-    // Le moteur Stockfish (fichiers volumineux) n'est pas géré par ce cache :
-    // on laisse le cache HTTP normal du navigateur s'en occuper.
-    if (requete.url.includes("/stockfish/")) return;
+    // Moteur Stockfish : cache d'abord (fichiers lourds et stables), réseau sinon
+    if (requete.url.includes("/stockfish/")) {
+
+        evenement.respondWith(
+            caches.open(NOM_CACHE_MOTEUR).then((cache) =>
+                cache.match(requete).then((enCache) =>
+                    enCache || fetch(requete).then((reponse) => {
+                        if (reponse.ok) cache.put(requete, reponse.clone());
+                        return reponse;
+                    })
+                )
+            )
+        );
+
+        return;
+
+    }
 
     evenement.respondWith(
         fetch(requete)

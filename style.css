@@ -4203,3 +4203,340 @@ body.dark-mode .home-daily{
         display:block !important;
     }
 }
+
+/* =====================================================
+   V8 — PARTIE CONTRE L'ORDINATEUR, PUZZLE RUSH,
+   SÉRIE DU PUZZLE DU JOUR
+===================================================== */
+
+/* ---------- Cartes du hub ---------- */
+.bento-card--partie{
+    grid-column:span 7;
+    background:var(--blue-deep);
+    color:var(--white);
+    box-shadow:6px 6px 0 var(--ink);
+}
+
+.bento-card--partie .bento-go{
+    background:var(--yellow);
+    color:var(--ink);
+}
+
+.bento-card--partie .bento-text{
+    max-width:30ch;
+}
+
+.bento-levels{
+    display:flex;
+    align-items:flex-end;
+    gap:6px;
+    margin-top:auto;
+    height:40px;
+}
+
+.bento-levels i{
+    width:14px;
+    border:2px solid var(--white);
+    border-radius:4px;
+    background:var(--yellow);
+}
+
+.bento-levels i:nth-child(1){ height:20%; }
+.bento-levels i:nth-child(2){ height:40%; }
+.bento-levels i:nth-child(3){ height:60%; }
+.bento-levels i:nth-child(4){ height:80%; }
+.bento-levels i:nth-child(5){ height:100%; background:transparent; }
+
+.bento-sticker{
+    position:absolute;
+    right:clamp(1rem, 4vw, 3rem);
+    bottom:-12%;
+    width:clamp(110px, 14vw, 180px);
+    height:auto;
+    transform:rotate(10deg);
+    transition:transform .6s var(--ease-out);
+}
+
+.bento-card--partie:hover .bento-sticker{
+    transform:rotate(0deg) translateY(-12px);
+}
+
+.bento-card--rush{
+    grid-column:span 5;
+    background:var(--yellow);
+}
+
+.bento-card--rush .bento-clock{
+    color:var(--ink);
+}
+
+@media (max-width:899px){
+
+    .bento-card--partie,
+    .bento-card--rush{
+        grid-column:auto;
+        min-height:210px;
+    }
+
+    .bento-card--partie .bento-text{
+        max-width:60%;
+    }
+
+}
+
+/* ---------- Échiquiers : états communs ---------- */
+.echiquier-case.case-echec{
+    box-shadow:inset 0 0 0 100vmax rgba(230,57,30,.55);
+}
+
+.echiquier-case:focus-visible{
+    outline:3px solid var(--ink);
+    outline-offset:-3px;
+    box-shadow:inset 0 0 0 6px var(--yellow);
+    z-index:1;
+}
+
+.echiquier-plateau.is-thinking .echiquier-case{
+    cursor:progress;
+}
+
+/* ---------- Partie ---------- */
+.partie-reglage{
+    margin:0;
+    padding:0;
+    border:0;
+    min-width:0;
+}
+
+.partie-reglage .field-label{
+    padding:0;
+    margin-bottom:.4rem;
+}
+
+.partie-reglage .segmented{
+    margin-bottom:.3rem;
+}
+
+.partie-niveaux .echiquier-onglet{
+    min-width:44px;
+    padding-inline:.9rem;
+}
+
+.echiquier-onglet[aria-pressed="true"]{
+    background:var(--ink);
+    color:var(--yellow);
+}
+
+body.dark-mode .echiquier-onglet[aria-pressed="true"]{
+    background:var(--yellow);
+    color:var(--ink);
+}
+
+.partie-niveau-nom{
+    margin:0;
+    font-size:.85rem;
+    font-weight:700;
+    opacity:.75;
+}
+
+.partie-coups{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(118px, 1fr));
+    gap:.15rem .8rem;
+    max-height:9.5rem;
+    margin:0;
+    padding:.7rem .9rem;
+    overflow-y:auto;
+    border:2px solid currentColor;
+    border-radius:var(--radius-sm);
+    list-style:none;
+    font-variant-numeric:tabular-nums;
+    font-weight:600;
+    font-size:.92rem;
+}
+
+.partie-coups[hidden]{
+    display:none;
+}
+
+.partie-num{
+    display:inline-block;
+    min-width:2.2ch;
+    opacity:.55;
+}
+
+.partie-coups .is-last{
+    padding:0 .3rem;
+    border-radius:6px;
+    background:var(--yellow);
+    color:#0f0f0f;
+}
+
+.turn-card.is-win{
+    background:#c9f2b4;
+}
+
+.turn-card.is-loss{
+    background:#ffd2c4;
+}
+
+/* ---------- Rush ---------- */
+.rush-tableau{
+    display:grid;
+    grid-template-columns:1.3fr 1fr 1fr;
+    gap:.6rem;
+}
+
+.rush-stat{
+    display:grid;
+    gap:.1rem;
+    padding:.8rem 1rem;
+    border:2px solid var(--ink);
+    border-radius:var(--radius-sm);
+    background:var(--white);
+    color:#0f0f0f;
+    box-shadow:4px 4px 0 var(--ink);
+}
+
+.rush-stat--temps{
+    background:var(--yellow);
+}
+
+.rush-stat.is-urgent{
+    background:#ff6b4a;
+    color:#fff;
+}
+
+.rush-label{
+    font-size:.75rem;
+    font-weight:800;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+}
+
+.rush-valeur{
+    font-family:var(--f-display);
+    font-stretch:62%;
+    font-weight:900;
+    font-size:clamp(2rem, 4vw, 3rem);
+    line-height:1;
+    font-variant-numeric:tabular-nums;
+}
+
+.rush-vies{
+    display:flex;
+    gap:.5rem;
+}
+
+.rush-vies i{
+    width:34px;
+    height:12px;
+    border:2px solid currentColor;
+    border-radius:999px;
+    background:var(--yellow);
+    transition:background-color .3s, opacity .3s;
+}
+
+.rush-vies i.is-lost{
+    background:transparent;
+    opacity:.45;
+}
+
+.echiquier-plateau.is-idle{
+    opacity:.55;
+    filter:saturate(.6);
+}
+
+.echiquier-plateau.is-idle .echiquier-case{
+    cursor:default;
+}
+
+.echiquier-plateau.flash-ok{
+    animation:flash-ok .5s var(--ease-out);
+}
+
+.echiquier-plateau.flash-ko{
+    animation:flash-ko .5s var(--ease-out);
+}
+
+@keyframes flash-ok{
+    0%{ box-shadow:0 0 0 0 rgba(80,200,60,.9); }
+    100%{ box-shadow:0 0 0 18px rgba(80,200,60,0); }
+}
+
+@keyframes flash-ko{
+    0%, 100%{ translate:0; }
+    25%{ translate:-8px 0; }
+    75%{ translate:8px 0; }
+}
+
+/* ---------- Série du puzzle du jour ---------- */
+.daily-streak{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:.6rem 1rem;
+    margin:0 0 1rem;
+}
+
+.daily-streak-count{
+    display:inline-flex;
+    align-items:baseline;
+    gap:.35rem;
+    padding:.35rem .8rem;
+    border-radius:999px;
+    background:var(--yellow);
+    color:#0f0f0f;
+    font-weight:800;
+    font-size:.9rem;
+}
+
+.daily-streak-count strong{
+    font-family:var(--f-display);
+    font-stretch:62%;
+    font-weight:900;
+    font-size:1.35rem;
+    line-height:1;
+}
+
+.daily-week{
+    display:flex;
+    gap:5px;
+    margin:0;
+    padding:0;
+    list-style:none;
+}
+
+.daily-week li{
+    display:grid;
+    place-items:center;
+    width:26px;
+    height:26px;
+    border:2px solid rgba(243,239,230,.45);
+    border-radius:6px;
+    font-size:.68rem;
+    font-weight:800;
+    color:rgba(243,239,230,.8);
+}
+
+.daily-week li.is-done{
+    border-color:var(--yellow);
+    background:var(--yellow);
+    color:#0f0f0f;
+}
+
+.daily-week li.is-today{
+    outline:2px solid #f3efe6;
+    outline-offset:2px;
+}
+
+.daily-streak-best{
+    font-size:.82rem;
+    font-weight:700;
+    opacity:.75;
+}
+
+@media (prefers-reduced-motion: reduce){
+    .echiquier-plateau.flash-ok,
+    .echiquier-plateau.flash-ko{ animation:none; }
+}

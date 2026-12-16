@@ -5,7 +5,7 @@
 
    Routes :
      #/                         Accueil
-     #/jouer[/outil]            Espace Jouer  (puzzles, analyse, ouvertures, quiz, pendule)
+     #/jouer[/outil]            Espace Jouer  (partie, puzzles, rush, analyse, ouvertures, quiz, pendule)
      #/apprendre[/chapitre]     Espace Apprendre (bases, histoire, ouvertures, champions, ia, bienfaits, ressources)
 ===================================================== */
 
@@ -20,6 +20,7 @@ if(typeof traductionsEN !== "undefined"){
 
     Object.assign(traductionsEN, {
         "v7-skip": "Skip to main content",
+        "v8-daily-share": "Share my result",
         "v7-nav-jouer": "Play",
         "v7-nav-apprendre": "Learn",
         "v7-cta-puzzle": "Solve a puzzle",
@@ -34,7 +35,7 @@ if(typeof traductionsEN !== "undefined"){
         "v7-daily-more": "More puzzles",
         "v7-daily-solution": "Show solution",
         "v7-daily-sticker": "1 move",
-        "v7-portal-play-count": "5 tools",
+        "v7-portal-play-count": "7 tools",
         "v7-portal-learn-count": "7 chapters",
         "v7-hero-cta1": "Start playing",
         "v7-hero-cta2": "Puzzle of the day",
@@ -42,7 +43,7 @@ if(typeof traductionsEN !== "undefined"){
         "v7-manifesto": "Here you dissect {N} openings, solve {Q} puzzles, put {R} Stockfish to work and revisit {K} fifteen centuries of history. No account. Nothing to install.",
         "v7-portal-play-eyebrow": "Interactive tools",
         "v7-portal-play-title": "Play",
-        "v7-portal-play-list": "Puzzles · Analysis · Openings · Quiz · Clock",
+        "v7-portal-play-list": "Game · Puzzles · Rush · Analysis · Quiz",
         "v7-portal-learn-eyebrow": "The guide",
         "v7-portal-learn-title": "Learn",
         "v7-portal-learn-list": "Rules · History · Openings · Champions · AI",
@@ -52,7 +53,7 @@ if(typeof traductionsEN !== "undefined"){
         "v7-play-eyebrow": "Training space",
         "v7-play-title1": "Play",
         "v7-play-title2": "Train",
-        "v7-play-lead": "Five tools, nothing to install. Pick a card and dive in.",
+        "v7-play-lead": "Seven tools, nothing to install. Pick a card and dive in.",
         "v7-turn-white": "White to play",
         "v7-turn-hint": "Click a piece, then its destination square. Dots show the legal moves.",
         "v7-bento-puzzles": "Mate in 1, mate in 2, and tactics verified by Stockfish.",
@@ -106,7 +107,7 @@ const ChessApp = (() => {
 
     const VIEWS = { home: "view-home", play: "view-play", learn: "view-learn" };
 
-    const TOOLS = ["hub","puzzles","analyse","ouvertures","quiz","pendule"];
+    const TOOLS = ["hub","partie","puzzles","rush","analyse","ouvertures","quiz","pendule"];
 
     const CHAPTERS = ["bases","histoire","ouvertures","champions","ia","bienfaits","ressources"];
 
@@ -1285,7 +1286,15 @@ const ChessApp = (() => {
             pick: "Choisissez une pièce blanche.",
             reply: "Bien vu. Les noirs répondent…",
             finish: "À vous : donnez le mat !",
-            solution: line => `Solution : ${line}`
+            solution: line => `Solution : ${line}`,
+            deja: "Déjà résolu aujourd'hui. Rejouez-le ou partagez votre résultat.",
+            copie: "Résultat copié : collez-le où vous voulez.",
+            serie: n => n > 1 ? `<strong>${n}</strong> jours d'affilée` : n === 1 ? `<strong>1</strong> jour de série` : "Pas encore de série",
+            record: n => `Record : ${n} jour${n > 1 ? "s" : ""}`,
+            semaine: (n) => `7 derniers jours : ${n} résolu${n > 1 ? "s" : ""}`,
+            jours: ["D", "L", "M", "M", "J", "V", "S"],
+            partage: (date, n, res, serie) => `Chess.dev Studio · Puzzle du ${date}\nMat en ${n} : ${res}${serie > 1 ? `\nSérie : ${serie} jours d'affilée` : ""}`,
+            res: (essais, sol) => sol ? "👀 avec la solution" : essais === 0 ? "✅ trouvé du premier coup" : `✅ trouvé en ${essais + 1} essais`
         },
         en: {
             title: n => `Mate in ${n}`,
@@ -1298,9 +1307,138 @@ const ChessApp = (() => {
             pick: "Pick a white piece.",
             reply: "Nice. Black replies…",
             finish: "Your turn: deliver mate!",
-            solution: line => `Solution: ${line}`
+            solution: line => `Solution: ${line}`,
+            deja: "Already solved today. Play it again or share your result.",
+            copie: "Result copied: paste it anywhere.",
+            serie: n => n > 1 ? `<strong>${n}</strong> days in a row` : n === 1 ? `<strong>1</strong> day streak` : "No streak yet",
+            record: n => `Best: ${n} day${n > 1 ? "s" : ""}`,
+            semaine: (n) => `Last 7 days: ${n} solved`,
+            jours: ["S", "M", "T", "W", "T", "F", "S"],
+            partage: (date, n, res, serie) => `Chess.dev Studio · Puzzle of ${date}\nMate in ${n}: ${res}${serie > 1 ? `\nStreak: ${serie} days in a row` : ""}`,
+            res: (essais, sol) => sol ? "👀 with the solution" : essais === 0 ? "✅ solved on the first try" : `✅ solved in ${essais + 1} tries`
         }
     };
+
+    /* -------- Série : jours résolus, gardés sur l'appareil -------- */
+
+    const CLE_SERIE = "chessdev-daily";
+
+    const URL_SITE = "https://ericbmy-dev.github.io/chess-dev-studio/";
+
+    function cleJour(d){
+        return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+    }
+
+    function lireSerie(){
+        try{ const v = JSON.parse(localStorage.getItem(CLE_SERIE)); if(v && v.jours) return v; }catch(e){}
+        return { jours: {}, record: 0 };
+    }
+
+    function ecrireSerie(s){
+        try{ localStorage.setItem(CLE_SERIE, JSON.stringify(s)); }catch(e){}
+    }
+
+    function jourDuJour(s){
+        const k = cleJour(new Date());
+        if(!s.jours[k]) s.jours[k] = { ok: false, essais: 0, solution: false };
+        return s.jours[k];
+    }
+
+    // Jours consécutifs résolus, jusqu'à aujourd'hui (ou hier si pas encore joué)
+    function serieActuelle(s){
+        const d = new Date();
+        if(!(s.jours[cleJour(d)] || {}).ok) d.setDate(d.getDate() - 1);
+        let n = 0;
+        while((s.jours[cleJour(d)] || {}).ok){ n++; d.setDate(d.getDate() - 1); }
+        return n;
+    }
+
+    function noterSerie(maj){
+        const s = lireSerie();
+        maj(jourDuJour(s));
+        s.record = Math.max(s.record || 0, serieActuelle(s));
+        ecrireSerie(s);
+        rendreSerie();
+    }
+
+    function rendreSerie(){
+
+        const s = lireSerie();
+        const T = DAILY_TXT[langDaily()];
+        const n = serieActuelle(s);
+        const auj = s.jours[cleJour(new Date())] || {};
+
+        const compte = $("#daily-streak-count");
+        if(compte) compte.innerHTML = T.serie(n);
+
+        const best = $("#daily-streak-best");
+        if(best){ best.textContent = T.record(Math.max(s.record || 0, n)); best.hidden = !(s.record > 0); }
+
+        const semaine = $("#daily-week");
+
+        if(semaine){
+
+            let html = "", resolus = 0;
+            const d = new Date();
+            d.setDate(d.getDate() - 6);
+
+            for(let i = 0; i < 7; i++){
+                const ok = (s.jours[cleJour(d)] || {}).ok;
+                if(ok) resolus++;
+                html += `<li class="${ok ? "is-done" : ""}${i === 6 ? " is-today" : ""}">${T.jours[d.getDay()]}</li>`;
+                d.setDate(d.getDate() + 1);
+            }
+
+            semaine.innerHTML = html;
+            semaine.setAttribute("aria-label", T.semaine(resolus));
+
+        }
+
+        const partager = $("#daily-share");
+        if(partager) partager.hidden = !auj.ok;
+
+    }
+
+    function partagerDaily(){
+
+        const s = lireSerie();
+        const auj = s.jours[cleJour(new Date())];
+
+        if(!auj || !auj.ok) return;
+
+        const T = DAILY_TXT[langDaily()];
+        const date = new Date().toLocaleDateString(langDaily() === "en" ? "en-GB" : "fr-FR", { day: "numeric", month: "long" });
+        const texte = T.partage(date, daily.n, T.res(auj.essais, auj.solution), serieActuelle(s));
+
+        const copier = () => {
+            const fini = () => statusDaily("copie");
+            if(navigator.clipboard && window.isSecureContext){
+                navigator.clipboard.writeText(texte + "\n" + URL_SITE).then(fini, secours);
+            }else{
+                secours();
+            }
+            function secours(){
+                const zone = document.createElement("textarea");
+                zone.value = texte + "\n" + URL_SITE;
+                zone.setAttribute("readonly", "");
+                zone.style.position = "fixed";
+                zone.style.opacity = "0";
+                document.body.appendChild(zone);
+                zone.select();
+                try{ document.execCommand("copy"); }catch(e){}
+                zone.remove();
+                fini();
+            }
+        };
+
+        // Partage natif sur mobile, copie ailleurs
+        if(navigator.share && matchMedia("(pointer: coarse)").matches){
+            navigator.share({ text: texte, url: URL_SITE }).catch(err => { if(err && err.name !== "AbortError") copier(); });
+        }else{
+            copier();
+        }
+
+    }
 
     function langDaily(){ return (typeof langueActuelle !== "undefined" && langueActuelle === "en") ? "en" : "fr"; }
 
@@ -1361,9 +1499,17 @@ const ChessApp = (() => {
 
         if(sol) sol.addEventListener("click", montrerSolution);
 
+        const share = $("#daily-share");
+
+        if(share) share.addEventListener("click", partagerDaily);
+
         chargerDaily();
 
         majTexteDaily();
+
+        rendreSerie();
+
+        if((lireSerie().jours[cleJour(new Date())] || {}).ok) statusDaily("deja");
 
     }
 
@@ -1452,6 +1598,9 @@ const ChessApp = (() => {
         statusDaily("ok");
         $("#daily-board").classList.add("is-solved");
 
+        // Le premier résultat du jour est celui qui compte
+        noterSerie(j => { if(!j.ok){ j.ok = true; } });
+
         if(motionOn()){
             const cible = $(`#daily-board [data-square="${coup.to}"] svg`);
             if(cible) gsap.from(cible, { scale: 1.6, rotate: -20, duration: 0.7, ease: "back.out(2.5)" });
@@ -1464,6 +1613,8 @@ const ChessApp = (() => {
 
         daily.fini = true;
         daily.echecs++;
+
+        noterSerie(j => { if(!j.ok) j.essais++; });
 
         statusDaily("ko");
 
@@ -1566,6 +1717,8 @@ const ChessApp = (() => {
 
         chargerDaily();
 
+        noterSerie(j => { if(!j.ok) j.solution = true; });
+
         const en = langDaily() === "en";
         const ligne = [];
         let etat = daily.etat;
@@ -1642,6 +1795,8 @@ const ChessApp = (() => {
         const st = $("#daily-status");
 
         if(st && st.dataset.key) statusDaily(st.dataset.key, st.dataset.arg);
+
+        rendreSerie();
 
         rendreDaily();
 
