@@ -1802,6 +1802,108 @@ const ChessApp = (() => {
 
     }
 
+    /* =====================================================
+       STICKERS DU HERO : on les décolle, on les déplace,
+       on les recolle (double-clic : retour à leur place)
+    ===================================================== */
+
+    function initStickers(){
+
+        $$(".home-hero .sticker").forEach(st => {
+
+            let depart = null;
+
+            const centre = () => {
+                const r = st.getBoundingClientRect();
+                return { x: r.left + r.width / 2, y: r.top + r.height / 2 };
+            };
+
+            const lire = nom => parseFloat(st.style.getPropertyValue(nom)) || 0;
+
+            // Écart à l'écran -> repère du conteneur (qui peut être tourné)
+            const versLocal = (x, y) => {
+                const m = new DOMMatrixReadOnly(getComputedStyle(st.parentElement).transform);
+                const a = Math.atan2(m.b, m.a);
+                const cos = Math.cos(-a), sin = Math.sin(-a);
+                return { x: x * cos - y * sin, y: x * sin + y * cos };
+            };
+
+            let fige = false;
+
+            // Une fois décollé, le sticker ne flotte plus : il reste où on le pose
+            const figer = () => {
+                if(fige || !hasGsap) return;
+                fige = true;
+                const parent = st.parentElement;
+                gsap.killTweensOf(parent, "rotation,yPercent");
+                gsap.to(parent, { rotation: 0, yPercent: 0, duration: 0.25, ease: "power2.out" });
+            };
+
+            st.addEventListener("pointerdown", e => {
+
+                if(e.button !== 0) return;
+
+                e.preventDefault();
+                st.setPointerCapture(e.pointerId);
+
+                const c = centre();
+
+                // Point de prise sur le sticker : il reste sous le doigt
+                depart = { gx: e.clientX - c.x, gy: e.clientY - c.y, vx: e.clientX };
+
+                st.classList.remove("is-dropped");
+                st.classList.add("is-dragging");
+                st.style.setProperty("--drag-r", "0deg");
+
+                figer();
+
+            });
+
+            st.addEventListener("pointermove", e => {
+
+                if(!depart) return;
+
+                // Recalage sur le curseur : compense aussi le flottement du conteneur
+                const c = centre();
+                const d = versLocal(e.clientX - depart.gx - c.x, e.clientY - depart.gy - c.y);
+                st.style.setProperty("--dx", (lire("--dx") + d.x).toFixed(1) + "px");
+                st.style.setProperty("--dy", (lire("--dy") + d.y).toFixed(1) + "px");
+
+                // Inclinaison selon la vitesse horizontale, comme un papier qu'on tire
+                const v = Math.max(-16, Math.min(16, (e.clientX - depart.vx) * 0.6));
+                depart.vx = e.clientX;
+                st.style.setProperty("--drag-r", v.toFixed(1) + "deg");
+
+            });
+
+            const lacher = () => {
+
+                if(!depart) return;
+
+                depart = null;
+                st.classList.remove("is-dragging");
+
+                // Recollé avec une nouvelle petite inclinaison
+                st.style.setProperty("--st-r", (Math.random() * 16 - 8).toFixed(1) + "deg");
+
+                if(motionOn()){ void st.getBoundingClientRect(); st.classList.add("is-dropped"); }
+
+            };
+
+            st.addEventListener("pointerup", lacher);
+            st.addEventListener("pointercancel", lacher);
+            st.addEventListener("animationend", () => st.classList.remove("is-dropped"));
+
+            st.addEventListener("dblclick", () => {
+                st.style.removeProperty("--dx");
+                st.style.removeProperty("--dy");
+                st.style.removeProperty("--st-r");
+            });
+
+        });
+
+    }
+
     /* Barre de progression des puzzles : suit le compteur « n / total » */
     function initPuzzleProgress(){
 
@@ -1972,6 +2074,8 @@ const ChessApp = (() => {
         initFooter();
 
         initDaily();
+
+        initStickers();
 
         initMiniBoards();
 

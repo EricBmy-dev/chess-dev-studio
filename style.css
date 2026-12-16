@@ -4571,14 +4571,47 @@ body.dark-mode .echiquier-onglet[aria-pressed="true"]{
     --pc-detail:var(--st-detail);
     filter:drop-shadow(var(--st-sh) var(--st-sh) 0 var(--st-shc));
     rotate:var(--st-r);
+    translate:var(--dx, 0px) var(--dy, 0px);
     pointer-events:auto;
-    transition:rotate .16s ease, filter .16s ease, translate .16s ease;
+    cursor:grab;
+    touch-action:none;      /* le doigt déplace le sticker au lieu de faire défiler */
+    -webkit-user-select:none;
+    user-select:none;
+    transition:rotate .16s ease, filter .16s ease, translate .16s ease, scale .2s ease;
 }
 
 .sticker:hover{
     rotate:0deg;
-    translate:calc(var(--st-sh) / -2) calc(var(--st-sh) / -2);
+    translate:calc(var(--dx, 0px) - var(--st-sh) / 2) calc(var(--dy, 0px) - var(--st-sh) / 2);
     filter:drop-shadow(calc(var(--st-sh) * 2) calc(var(--st-sh) * 2) 0 var(--st-shc));
+}
+
+/* Décollé : soulevé, grande ombre, incliné dans le sens du mouvement */
+.sticker.is-dragging,
+.sticker.is-dragging:hover{
+    cursor:grabbing;
+    scale:1.12;
+    rotate:var(--drag-r, 0deg);
+    translate:var(--dx, 0px) var(--dy, 0px);
+    filter:drop-shadow(calc(var(--st-sh) * 3) calc(var(--st-sh) * 4) 0 rgba(15,15,15,.32));
+    transition:rotate .12s ease, filter .18s ease, scale .18s ease;
+    z-index:5;
+}
+
+/* Recollé : petit écrasement en se posant */
+.sticker.is-dropped{
+    animation:sticker-drop .35s cubic-bezier(.3,1.6,.5,1);
+}
+
+@keyframes sticker-drop{
+    0%{ scale:1.12; }
+    45%{ scale:.94; }
+    100%{ scale:1; }
+}
+
+.home-hero-king:has(.is-dragging),
+.home-floaters .floater:has(.is-dragging){
+    z-index:6;
 }
 
 .sticker--yellow{ --st-fill:var(--yellow); }
@@ -4604,6 +4637,10 @@ body.dark-mode .echiquier-onglet[aria-pressed="true"]{
 .home-floaters .floater--2{ width:clamp(44px, 5vw, 78px); transform:none; top:-15%; }
 .home-floaters .floater--3{ width:clamp(54px, 6.5vw, 100px); transform:none; }
 
+@media (prefers-reduced-motion: reduce){
+    .sticker.is-dropped{ animation:none; }
+}
+
 /* Mode sombre : ombre claire pour rester visible */
 body.dark-mode .sticker{ --st-shc:var(--paper); }
 body.dark-mode .sticker--ink{ --st-fill:var(--paper); --st-detail:#0f0f0f; --st-shc:rgba(243,239,230,.3); }
@@ -4615,7 +4652,7 @@ body.dark-mode .sticker--ink{ --st-fill:var(--paper); --st-detail:#0f0f0f; --st-
 @media (hover:none){
     .sticker:hover{
         rotate:var(--st-r);
-        translate:none;
+        translate:var(--dx, 0px) var(--dy, 0px);
         filter:drop-shadow(var(--st-sh) var(--st-sh) 0 var(--st-shc));
     }
 }
