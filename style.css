@@ -23,7 +23,7 @@
     --blue-soft:#c9cfff;
     --yellow:#ffd60a;
 
-    --terra:#c8532b;
+    --terra:#c24e27; /* assez sombre pour du texte blanc (AA) */
     --terra-light:#e0703f;
     --sand:#efe5d6;
     --sand-2:#e2d3bd;
@@ -1272,7 +1272,7 @@ body.topbar-hidden .subnav{
 
 .portal--learn{
     background:var(--terra);
-    color:var(--sand);
+    color:#fff;
 }
 
 .portal-num{
@@ -1545,8 +1545,11 @@ body.dark-mode .stat-num sup{
 }
 
 .play-title .line--outline{
-    color:transparent;
-    -webkit-text-stroke:2px var(--white);
+    /* Remplissage couleur du fond + contour peint dessous : masque les
+       recouvrements internes des glyphes (accent du Î) */
+    color:var(--bg);
+    -webkit-text-stroke:4px var(--white);
+    paint-order:stroke fill;
 }
 
 .play-floaters .floater{
@@ -1955,6 +1958,7 @@ body.dark-mode .echiquier-onglet.active{
     bottom:2px;
     width:1ch;
     overflow:hidden;
+    letter-spacing:1ch; /* repousse le chiffre hors de la boîte (sinon « f1 » laisse voir le 1) */
 }
 
 .piece{
@@ -2559,7 +2563,7 @@ body.dark-mode .quiz-reponse-btn{
     padding:1.3rem;
     border-radius:var(--radius-sm);
     background:var(--terra);
-    color:var(--sand);
+    color:#fff;
 }
 
 .board-drawing{
@@ -2904,7 +2908,7 @@ body.dark-mode .piece-card svg{
 
 .era:nth-child(3n+2){
     background:var(--terra);
-    color:var(--sand);
+    color:#fff;
     border-color:transparent;
 }
 
@@ -3241,7 +3245,7 @@ body.dark-mode .chapter--dark{
 
 .benefit:nth-child(2){
     background:var(--terra);
-    color:var(--sand);
+    color:#fff;
     border-color:transparent;
 }
 
@@ -4113,6 +4117,55 @@ body.dark-mode[data-universe="learn"] .site-footer{
 
     .champion-giant{ top:0; }
 
+}
+
+
+/* Contraste : pas de texte atténué sur les surfaces terracotta */
+.portal--learn .portal-eyebrow,
+.portal--learn .portal-list,
+.era:nth-child(3n+2) *,
+.benefit:nth-child(2) *{
+    opacity:1;
+}
+
+.board-drawing{ color:#fff; }
+
+/* Puzzle du jour : bloc toujours sombre, y compris en mode sombre */
+.home-daily{
+    background:#0f0f0f;
+    color:#f3efe6;
+}
+
+.home-daily .tag,
+.home-daily .echiquier-btn{
+    border-color:#f3efe6;
+    color:#f3efe6;
+}
+
+.home-daily .daily-hint{ opacity:.85; }
+
+.home-daily .daily-board{ border-color:#f3efe6; }
+
+body.dark-mode .home-daily{
+    background:#1c1c1c;
+    border:2px solid rgba(243,239,230,.14);
+}
+
+/* Mobile : la barre d'onglets s'efface pendant la lecture (défilement vers le bas) */
+@media (max-width:899px){
+    .tabbar{ transition:transform .45s var(--ease-out); }
+    body.topbar-hidden .tabbar{ transform:translate(-50%, calc(100% + 40px)); }
+}
+
+/* Champions : photos affichées près de leur taille d'origine (375 à 674 px)
+   pour éviter le flou d'agrandissement */
+@media (min-width:900px){
+    .champion-photo{
+        width:100%;
+        max-width:360px;
+        justify-self:end;
+    }
+    .champion--flip .champion-photo{ justify-self:start; }
 }
 
 @media (prefers-reduced-motion: reduce){

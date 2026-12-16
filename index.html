@@ -17,7 +17,12 @@
     <meta property="og:description" content="Jouer, s'entraîner, apprendre : l'univers des échecs dans votre navigateur.">
     <meta property="og:type" content="website">
     <meta property="og:url" content="https://chessdevstudio.github.io/chess-dev/">
+    <meta property="og:image" content="https://chessdevstudio.github.io/chess-dev/og-image.png">
+    <meta property="og:image:width" content="1200">
+    <meta property="og:image:height" content="630">
+    <meta property="og:image:alt" content="Chess.dev Studio : le mot ÉCHECS en lettres géantes avec un roi jaune.">
     <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:image" content="https://chessdevstudio.github.io/chess-dev/og-image.png">
     <meta name="twitter:title" content="Chess.dev Studio">
     <meta name="twitter:description" content="Jouer, s'entraîner, apprendre : l'univers des échecs dans votre navigateur.">
 
@@ -198,14 +203,15 @@
             <div class="daily-text">
                 <p class="eyebrow daily-eyebrow"><span data-i18n="v7-daily-eyebrow">Puzzle du jour</span> <span class="dot" aria-hidden="true"></span> <time id="daily-date"></time></p>
                 <div class="daily-title-row">
-                    <h2 id="daily-title" class="daily-title" data-i18n="v7-daily-title">Mat en 1</h2>
-                    <span class="daily-sticker" aria-hidden="true"><span data-i18n="v7-daily-sticker">1 coup</span></span>
+                    <h2 id="daily-title" class="daily-title">Mat en 1</h2>
+                    <span class="daily-sticker" aria-hidden="true"><span>1 coup</span></span>
                 </div>
                 <p class="tag daily-theme" id="daily-theme"></p>
-                <p class="daily-hint" data-i18n="v7-daily-hint">Les blancs jouent et matent en un coup. Cliquez une pièce blanche, puis sa case d'arrivée.</p>
+                <p class="daily-hint">Les blancs jouent et matent en un coup. Cliquez une pièce blanche, puis sa case d'arrivée.</p>
                 <p class="daily-status" id="daily-status" aria-live="polite"></p>
                 <div class="btn-row">
                     <button type="button" class="echiquier-btn" id="daily-reset" data-i18n="puzzle-reset">Recommencer</button>
+                    <button type="button" class="echiquier-btn" id="daily-solution" data-i18n="v7-daily-solution" hidden>Voir la solution</button>
                     <a href="#/jouer/puzzles" class="btn btn-primary"><span data-i18n="v7-daily-more">Plus de puzzles</span> <span class="arrow" aria-hidden="true">↗</span></a>
                 </div>
             </div>

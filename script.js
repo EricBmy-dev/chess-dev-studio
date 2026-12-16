@@ -2424,12 +2424,21 @@ function analyserPositionActuelle(){
 
     const fen = positions[AnalyseEtat.index].fen;
 
-    resultatEl.textContent = estAnglais ? "⏳ Analyzing…" : "⏳ Analyse en cours…";
+    const texteAnalyse = estAnglais ? "⏳ Analyzing…" : "⏳ Analyse en cours…";
+
+    // Premier lancement : le moteur (plusieurs Mo) doit d'abord se charger
+    resultatEl.textContent = stockfishPret
+        ? texteAnalyse
+        : (estAnglais ? "⏳ Loading the engine (first time only, a few seconds)…" : "⏳ Chargement du moteur (la première fois seulement, quelques secondes)…");
+
+    resultatEl.setAttribute("aria-busy", "true");
 
     if(bouton) bouton.disabled = true;
 
     initialiserStockfishWorker()
         .then(worker=>{
+
+            resultatEl.textContent = texteAnalyse;
 
             let meilleureEvaluation = "";
 
@@ -2488,6 +2497,7 @@ function analyserPositionActuelle(){
                     worker.removeEventListener("message", surMessage);
 
                     if(bouton) bouton.disabled = false;
+                    resultatEl.removeAttribute("aria-busy");
 
                     const estMat = typeof meilleureEvaluation === "string" && meilleureEvaluation.includes("Mat");
 
@@ -2513,6 +2523,7 @@ function analyserPositionActuelle(){
         .catch(()=>{
 
             if(bouton) bouton.disabled = false;
+            resultatEl.removeAttribute("aria-busy");
 
             resultatEl.innerHTML = estAnglais
                 ? "⚠️ Stockfish engine not found. Add <code>stockfish.js</code> (WASM build) inside a <code>/stockfish/</code> folder next to your site files."

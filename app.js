@@ -22,23 +22,24 @@ if(typeof traductionsEN !== "undefined"){
         "v7-skip": "Skip to main content",
         "v7-nav-jouer": "Play",
         "v7-nav-apprendre": "Learn",
-        "v7-cta-puzzle": "A puzzle",
+        "v7-cta-puzzle": "Solve a puzzle",
         "v7-hero-eyebrow": "Play · Train · Learn",
         "v7-hero-sr": "Chess.dev Studio, the world of chess",
         "v7-hero-word": "CHESS",
-        "v7-hero-lead": "The chess studio that fits in a tab: solve puzzles, analyze your games with Stockfish, explore the openings and fifteen centuries of history. No account, nothing to install.",
+        "v7-hero-lead": "The chess studio that fits in a browser tab: solve puzzles, analyze your games with Stockfish, explore openings and fifteen centuries of history. No account, nothing to install.",
         "v7-scroll": "Scroll",
         "v7-daily-eyebrow": "Puzzle of the day",
         "v7-daily-title": "Mate in 1",
         "v7-daily-hint": "White to play and mate in one move. Click a white piece, then its destination square.",
         "v7-daily-more": "More puzzles",
+        "v7-daily-solution": "Show solution",
         "v7-daily-sticker": "1 move",
         "v7-portal-play-count": "5 tools",
         "v7-portal-learn-count": "7 chapters",
         "v7-hero-cta1": "Start playing",
         "v7-hero-cta2": "Puzzle of the day",
         "v7-quote-label": "Quote of the day",
-        "v7-manifesto": "Here, you break down the {N} openings, solve {Q} puzzles, make {R} Stockfish talk and revisit {K} fifteen centuries of history. No account. Nothing to install.",
+        "v7-manifesto": "Here you dissect {N} openings, solve {Q} puzzles, put {R} Stockfish to work and revisit {K} fifteen centuries of history. No account. Nothing to install.",
         "v7-portal-play-eyebrow": "Interactive tools",
         "v7-portal-play-title": "Play",
         "v7-portal-play-list": "Puzzles · Analysis · Openings · Quiz · Clock",
@@ -53,12 +54,12 @@ if(typeof traductionsEN !== "undefined"){
         "v7-play-title2": "Train",
         "v7-play-lead": "Five tools, nothing to install. Pick a card and dive in.",
         "v7-turn-white": "White to play",
-        "v7-turn-hint": "Click a piece, then its destination square. Dots show the possible moves.",
-        "v7-bento-puzzles": "Mate in 1, mate in 2 and tactics checked by Stockfish.",
-        "v7-bento-analyse": "Paste a FEN or PGN, replay it and ask the engine.",
-        "v7-bento-ouvertures": "Six major systems, move by move on the board.",
-        "v7-bento-quiz": "Check your fundamentals in a few questions.",
-        "v7-bento-pendule": "To play face-to-face on a real board.",
+        "v7-turn-hint": "Click a piece, then its destination square. Dots show the legal moves.",
+        "v7-bento-puzzles": "Mate in 1, mate in 2, and tactics verified by Stockfish.",
+        "v7-bento-analyse": "Paste a FEN or PGN, step through it and ask the engine.",
+        "v7-bento-ouvertures": "Six major openings, move by move on the board.",
+        "v7-bento-quiz": "Test your fundamentals in a few questions.",
+        "v7-bento-pendule": "For over-the-board games with a friend.",
         "v7-analyse-charger": "Load a position",
         "v7-ouv-outil-titre": "Opening explorer",
         "v7-ouv-lire": "Read the openings guide",
@@ -71,7 +72,7 @@ if(typeof traductionsEN !== "undefined"){
         "v7-learn-title2": "of strategy",
         "v7-learn-cases": "squares",
         "v7-learn-card": "32 pieces · 10<sup>120</sup> possible games · one golden rule: checkmate.",
-        "v7-champ-titre": "title",
+        "v7-champ-titre": "world title",
         "v7-ia-cta": "Analyze a game with Stockfish",
         "v7-footer-eyebrow": "Next move?",
         "v7-footer-big": "Your move."
@@ -1137,7 +1138,10 @@ const ChessApp = (() => {
 
             barre.classList.toggle("is-scrolled", y > 24);
 
-            const descend = y > dernierY && y > 240;
+            // En bas de page, on réaffiche les barres (fin de lecture, pied de page)
+            const enBas = y + window.innerHeight >= document.documentElement.scrollHeight - 120;
+
+            const descend = y > dernierY && y > 240 && !enBas;
 
             document.body.classList.toggle("topbar-hidden", descend);
 
@@ -1264,16 +1268,47 @@ const ChessApp = (() => {
        PUZZLE DU JOUR (accueil) : mini-instance autonome
        Réutilise le moteur de script.js sans toucher au
        module Puzzles (IDs et état global distincts).
+       Jours pairs : mat en 1 ; jours impairs : mat en 2.
     ===================================================== */
 
-    const daily = { etat: null, depart: null, sel: null, coups: [], fini: false, puzzle: null, timer: 0 };
+    const daily = { etat: null, depart: null, sel: null, coups: [], fini: false, bloque: false, puzzle: null, n: 1, etape: 1, timers: [], echecs: 0 };
 
     const DAILY_TXT = {
-        fr: { ok: "Échec et mat ! Revenez demain pour un nouveau puzzle.", ko: "Pas mat… La position revient, réessayez.", pick: "Choisissez une pièce blanche." },
-        en: { ok: "Checkmate! Come back tomorrow for a new puzzle.", ko: "Not mate… The position resets, try again.", pick: "Pick a white piece." }
+        fr: {
+            title: n => `Mat en ${n}`,
+            sticker: n => n === 1 ? "1 coup" : "2 coups",
+            hint: n => n === 1
+                ? "Les blancs jouent et matent en un coup. Cliquez une pièce blanche, puis sa case d'arrivée."
+                : "Les blancs jouent et matent en deux coups. Les noirs répondent après votre premier coup.",
+            ok: "Échec et mat ! Revenez demain pour un nouveau puzzle.",
+            ko: "Pas le bon coup… La position revient, réessayez.",
+            pick: "Choisissez une pièce blanche.",
+            reply: "Bien vu. Les noirs répondent…",
+            finish: "À vous : donnez le mat !",
+            solution: line => `Solution : ${line}`
+        },
+        en: {
+            title: n => `Mate in ${n}`,
+            sticker: n => n === 1 ? "1 move" : "2 moves",
+            hint: n => n === 1
+                ? "White to play and mate in one move. Click a white piece, then its destination square."
+                : "White to play and mate in two moves. Black replies after your first move.",
+            ok: "Checkmate! Come back tomorrow for a new puzzle.",
+            ko: "Not the right move… The position resets, try again.",
+            pick: "Pick a white piece.",
+            reply: "Nice. Black replies…",
+            finish: "Your turn: deliver mate!",
+            solution: line => `Solution: ${line}`
+        }
     };
 
     function langDaily(){ return (typeof langueActuelle !== "undefined" && langueActuelle === "en") ? "en" : "fr"; }
+
+    function plusTard(fn, ms){ daily.timers.push(setTimeout(fn, ms)); }
+
+    function annulerTimers(){ daily.timers.forEach(clearTimeout); daily.timers = []; }
+
+    function estMat(etat){ return estEnEchec(etat, etat.turn) && genererCoupsLegaux(etat).length === 0; }
 
     function initDaily(){
 
@@ -1285,7 +1320,11 @@ const ChessApp = (() => {
         const now = new Date();
         const jour = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
 
-        daily.puzzle = PUZZLES_MAT1[jour % PUZZLES_MAT1.length];
+        const mat2 = (typeof PUZZLES_MAT2 !== "undefined") && PUZZLES_MAT2.length && jour % 2 === 1;
+        const liste = mat2 ? PUZZLES_MAT2 : PUZZLES_MAT1;
+
+        daily.n = mat2 ? 2 : 1;
+        daily.puzzle = liste[Math.floor(jour / 2) % liste.length];
         daily.depart = daily.puzzle.fen;
 
         const fichiers = "abcdefgh";
@@ -1318,6 +1357,10 @@ const ChessApp = (() => {
 
         if(reset) reset.addEventListener("click", () => chargerDaily());
 
+        const sol = $("#daily-solution");
+
+        if(sol) sol.addEventListener("click", montrerSolution);
+
         chargerDaily();
 
         majTexteDaily();
@@ -1326,12 +1369,15 @@ const ChessApp = (() => {
 
     function chargerDaily(){
 
-        clearTimeout(daily.timer);
+        annulerTimers();
 
         daily.etat = parserFEN(daily.depart);
         daily.sel = null;
         daily.coups = [];
         daily.fini = false;
+        daily.bloque = false;
+        daily.etape = 1;
+        daily.dernier = null;
 
         const board = $("#daily-board");
 
@@ -1352,10 +1398,15 @@ const ChessApp = (() => {
             const sq = c.dataset.square;
             const p = daily.etat.board[sq];
 
-            c.classList.remove("case-selectionnee", "coup-possible", "coup-capture");
+            c.classList.remove("case-selectionnee", "coup-possible", "coup-capture", "derniere-de", "derniere-a");
             c.innerHTML = p ? htmlPiece(p) : "";
 
             if(daily.sel === sq) c.classList.add("case-selectionnee");
+
+            if(daily.dernier){
+                if(daily.dernier.from === sq) c.classList.add("derniere-de");
+                if(daily.dernier.to === sq) c.classList.add("derniere-a");
+            }
 
             const coup = daily.coups.find(m => m.to === sq);
 
@@ -1368,26 +1419,92 @@ const ChessApp = (() => {
 
     }
 
-    function statusDaily(cle){
+    function statusDaily(cle, arg){
 
         const el = $("#daily-status");
 
         if(!el) return;
 
         el.dataset.key = cle;
-        el.textContent = cle ? DAILY_TXT[langDaily()][cle] : "";
+        el.dataset.arg = arg || "";
+
+        const t = DAILY_TXT[langDaily()][cle];
+
+        el.textContent = !cle ? "" : (typeof t === "function" ? t(arg) : t);
         el.className = "daily-status" + (cle === "ok" ? " is-ok" : cle === "ko" ? " is-ko" : "");
+
+    }
+
+    function jouerDaily(coup){
+
+        daily.etat = appliquerCoup(daily.etat, coup);
+        daily.dernier = coup;
+        daily.sel = null;
+        daily.coups = [];
+
+        rendreDaily();
+
+    }
+
+    function celebrer(coup){
+
+        daily.fini = true;
+        statusDaily("ok");
+        $("#daily-board").classList.add("is-solved");
+
+        if(motionOn()){
+            const cible = $(`#daily-board [data-square="${coup.to}"] svg`);
+            if(cible) gsap.from(cible, { scale: 1.6, rotate: -20, duration: 0.7, ease: "back.out(2.5)" });
+            gsap.fromTo(".daily-sticker", { scale: 0.6, rotate: -30 }, { scale: 1, rotate: -8, duration: 0.8, ease: "back.out(2.2)" });
+        }
+
+    }
+
+    function echec(){
+
+        daily.fini = true;
+        daily.echecs++;
+
+        statusDaily("ko");
+
+        // Après un premier échec, on propose la solution
+        const sol = $("#daily-solution");
+        if(sol) sol.hidden = false;
+
+        if(motionOn()) gsap.fromTo("#daily-board", { x: -10 }, { x: 0, duration: 0.5, ease: "elastic.out(1.2, 0.3)" });
+
+        plusTard(() => { chargerDaily(); statusDaily("ko"); }, 1100);
+
+    }
+
+    // Réplique noire : la défense qui laisse le moins de mats en un
+    function repliqueNoire(etat){
+
+        const repliques = genererCoupsLegaux(etat);
+
+        let meilleure = repliques[0];
+        let min = Infinity;
+
+        for(const r of repliques){
+
+            const apres = appliquerCoup(etat, r);
+            const mats = genererCoupsLegaux(apres).filter(m => estMat(appliquerCoup(apres, m))).length;
+
+            if(mats < min){ min = mats; meilleure = r; }
+
+        }
+
+        return meilleure;
 
     }
 
     function clicDaily(sq){
 
-        if(daily.fini) return;
+        if(daily.fini || daily.bloque) return;
 
         const etat = daily.etat;
         const p = etat.board[sq];
 
-        // Coup vers une case surlignée
         const candidats = daily.coups.filter(m => m.to === sq);
 
         if(daily.sel && candidats.length){
@@ -1395,38 +1512,29 @@ const ChessApp = (() => {
             // Promotion : la dame par défaut
             const coup = candidats.find(m => !m.promotion || /Q$/.test(m.promotion)) || candidats[0];
 
-            const apres = appliquerCoup(etat, coup);
+            const restant = daily.n - daily.etape + 1;
+            const bon = restant === 1
+                ? estMat(appliquerCoup(etat, coup))
+                : coupMeneAuMatForce(etat, coup, restant);
 
-            daily.etat = apres;
-            daily.sel = null;
-            daily.coups = [];
-            daily.fini = true;
+            jouerDaily(coup);
 
-            rendreDaily();
+            if(!bon){ echec(); return; }
 
-            const mat = estEnEchec(apres, apres.turn) && genererCoupsLegaux(apres).length === 0;
+            if(estMat(daily.etat)){ celebrer(coup); return; }
 
-            if(mat){
+            // Mat en 2 : les noirs répondent, puis le joueur doit mater
+            daily.bloque = true;
+            statusDaily("reply");
 
-                statusDaily("ok");
-                $("#daily-board").classList.add("is-solved");
+            plusTard(() => {
 
-                if(motionOn()){
-                    const cible = $(`#daily-board [data-square="${coup.to}"] svg`);
-                    if(cible) gsap.from(cible, { scale: 1.6, rotate: -20, duration: 0.7, ease: "back.out(2.5)" });
-                    gsap.fromTo(".daily-sticker", { scale: 0.6, rotate: -30 }, { scale: 1, rotate: -8, duration: 0.8, ease: "back.out(2.2)" });
-                }
+                jouerDaily(repliqueNoire(daily.etat));
+                daily.etape++;
+                daily.bloque = false;
+                statusDaily("finish");
 
-            }
-            else{
-
-                statusDaily("ko");
-
-                if(motionOn()) gsap.fromTo("#daily-board", { x: -10 }, { x: 0, duration: 0.5, ease: "elastic.out(1.2, 0.3)" });
-
-                daily.timer = setTimeout(() => { chargerDaily(); statusDaily("ko"); }, 1100);
-
-            }
+            }, 700);
 
             return;
 
@@ -1453,11 +1561,68 @@ const ChessApp = (() => {
 
     }
 
+    // Joue toute la ligne gagnante depuis la position de départ
+    function montrerSolution(){
+
+        chargerDaily();
+
+        const en = langDaily() === "en";
+        const ligne = [];
+        let etat = daily.etat;
+
+        for(let k = daily.n; k >= 1; k--){
+
+            const coups = genererCoupsLegaux(etat);
+            const gagnant = coups.find(m => k === 1 ? estMat(appliquerCoup(etat, m)) : coupMeneAuMatForce(etat, m, k));
+
+            if(!gagnant) break;
+
+            ligne.push({ coup: gagnant, san: coupVersSAN(etat, gagnant, en) });
+            etat = appliquerCoup(etat, gagnant);
+
+            if(k > 1 && !estMat(etat)){
+                const r = repliqueNoire(etat);
+                ligne.push({ coup: r, san: coupVersSAN(etat, r, en) });
+                etat = appliquerCoup(etat, r);
+            }
+
+        }
+
+        if(!ligne.length) return;
+
+        daily.bloque = true;
+
+        // Notation : « 1. Ta8# » ou « 1. Dc7 Ka8 2. Db8# »
+        const texte = ligne.map((l, i) => (i % 2 === 0 ? `${i / 2 + 1}. ` : "") + l.san).join(" ");
+
+        ligne.forEach((l, i) => plusTard(() => {
+
+            jouerDaily(l.coup);
+
+            if(i === ligne.length - 1){
+                daily.fini = true;
+                daily.bloque = false;
+                $("#daily-board").classList.add("is-solved");
+                statusDaily("solution", texte);
+            }
+
+        }, 500 + i * 800));
+
+    }
+
     function majTexteDaily(){
 
         if(!daily.puzzle) return;
 
-        const en = langDaily() === "en";
+        const lang = langDaily();
+        const en = lang === "en";
+        const T = DAILY_TXT[lang];
+
+        const set = (sel, txt) => { const el = $(sel); if(el) el.textContent = txt; };
+
+        set("#daily-title", T.title(daily.n));
+        set(".daily-sticker > span", T.sticker(daily.n));
+        set(".daily-hint", T.hint(daily.n));
 
         const theme = $("#daily-theme");
 
@@ -1476,7 +1641,7 @@ const ChessApp = (() => {
 
         const st = $("#daily-status");
 
-        if(st && st.dataset.key) statusDaily(st.dataset.key);
+        if(st && st.dataset.key) statusDaily(st.dataset.key, st.dataset.arg);
 
         rendreDaily();
 
@@ -1590,9 +1755,37 @@ const ChessApp = (() => {
 
             if(!cadre || !ouv) return;
 
+            const label = cadre.dataset.label || ouv.nom;
             const { etat, dernier } = positionApres(ouv.coups);
+            const final = htmlMiniBoard(etat, dernier, label);
 
-            cadre.innerHTML = htmlMiniBoard(etat, dernier, cadre.dataset.label || ouv.nom);
+            cadre.innerHTML = final;
+
+            // Survol / focus : rejoue l'ouverture coup par coup depuis le départ
+            if(!motionOn()) return;
+
+            let timers = [];
+            const stop = () => { timers.forEach(clearTimeout); timers = []; };
+
+            const rejouer = () => {
+
+                stop();
+
+                cadre.innerHTML = htmlMiniBoard(parserFEN(FEN_DEPART), null, label);
+
+                ouv.coups.forEach((c, i) => timers.push(setTimeout(() => {
+                    const pos = positionApres(ouv.coups.slice(0, i + 1));
+                    cadre.innerHTML = htmlMiniBoard(pos.etat, pos.dernier, label);
+                }, 350 + i * 520)));
+
+            };
+
+            const finir = () => { stop(); cadre.innerHTML = final; };
+
+            carte.addEventListener("pointerenter", rejouer);
+            carte.addEventListener("pointerleave", finir);
+            carte.addEventListener("focusin", rejouer);
+            carte.addEventListener("focusout", e => { if(!carte.contains(e.relatedTarget)) finir(); });
 
         });
 
