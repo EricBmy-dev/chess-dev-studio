@@ -4666,6 +4666,20 @@ body.dark-mode .sticker--ink{ --st-fill:var(--paper); --st-detail:#0f0f0f; --st-
     }
 }
 
+/* Cavalier blanc de l'espace Jouer, en sticker */
+.sticker--white{ --st-fill:#fff; --st-detail:#0f0f0f; --st-r:12deg; }
+body.dark-mode .sticker--white{ --st-shc:#0f0f0f; }
+
+.play-floaters span.floater{
+    display:block;
+    transform:none;
+    pointer-events:none;
+}
+
+.play-floaters .floater:has(.is-dragging){
+    z-index:6;
+}
+
 /* Lien GitHub du pied de page */
 .footer-github{
     display:inline-flex;

@@ -1809,7 +1809,7 @@ const ChessApp = (() => {
 
     function initStickers(){
 
-        $$(".home-hero .sticker").forEach(st => {
+        $$(".home-hero .sticker, .play-hero .sticker").forEach(st => {
 
             let depart = null;
 
@@ -1894,7 +1894,7 @@ const ChessApp = (() => {
 
             const tomber = (vx, vy) => {
 
-                const stage = st.closest(".home-stage") || st.closest(".home-hero");
+                const stage = st.closest(".home-stage, .home-hero, .play-hero");
 
                 if(!stage) return;
 
