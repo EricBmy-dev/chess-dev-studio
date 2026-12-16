@@ -1,1 +1,1 @@
-# Chess-dev-Studio
+# chess-dev-studio
