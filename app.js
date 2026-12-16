@@ -1581,23 +1581,18 @@ const ChessApp = (() => {
 
         const data = (typeof OUVERTURES_ECHIQUIER !== "undefined") ? OUVERTURES_ECHIQUIER : {};
 
-        // Cartes des ouvertures : remplace les captures d'écran vertes
+        // Cartes des ouvertures : dessine la position finale de chaque ouverture
         $$(".fan-card").forEach(carte => {
 
             const lien = $("[data-ouverture-link]", carte);
-            const pic = $("picture", carte);
+            const cadre = $(".fan-board", carte);
             const ouv = lien && data[lien.dataset.ouvertureLink];
 
-            if(!pic || !ouv) return;
+            if(!cadre || !ouv) return;
 
-            const img = $("img", pic);
             const { etat, dernier } = positionApres(ouv.coups);
 
-            const cadre = document.createElement("div");
-            cadre.className = "fan-board";
-            cadre.innerHTML = htmlMiniBoard(etat, dernier, img ? img.alt : ouv.nom);
-
-            pic.replaceWith(cadre);
+            cadre.innerHTML = htmlMiniBoard(etat, dernier, cadre.dataset.label || ouv.nom);
 
         });
 
