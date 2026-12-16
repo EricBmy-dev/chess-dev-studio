@@ -372,10 +372,18 @@
                         <div id="puzzle-plateau" class="echiquier-plateau jouable"></div>
                     </div>
                     <div class="side-col">
+                        <div class="turn-card">
+                            <svg class="turn-piece piece piece-blanche" viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-k"/></svg>
+                            <div>
+                                <p class="turn-title" data-i18n="v7-turn-white">Les blancs jouent</p>
+                                <p class="turn-hint" data-i18n="v7-turn-hint">Cliquez une pièce, puis sa case d'arrivée. Les points montrent les coups possibles.</p>
+                            </div>
+                        </div>
                         <div class="puzzle-entete">
                             <span id="puzzle-theme" class="puzzle-theme tag"></span>
                             <span id="puzzle-compteur" class="puzzle-compteur counter-tag">1 / 8</span>
                         </div>
+                        <div class="puzzle-progress" aria-hidden="true"><span></span></div>
                         <p id="puzzle-message" class="puzzle-message" aria-live="polite"></p>
                         <div id="puzzle-promotion" class="promotion-selecteur" hidden>
                             <p data-i18n="promotion-label">Promotion :</p>

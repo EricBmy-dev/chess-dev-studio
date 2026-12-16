@@ -52,6 +52,8 @@ if(typeof traductionsEN !== "undefined"){
         "v7-play-title1": "Play",
         "v7-play-title2": "Train",
         "v7-play-lead": "Five tools, nothing to install. Pick a card and dive in.",
+        "v7-turn-white": "White to play",
+        "v7-turn-hint": "Click a piece, then its destination square. Dots show the possible moves.",
         "v7-bento-puzzles": "Mate in 1, mate in 2 and tactics checked by Stockfish.",
         "v7-bento-analyse": "Paste a FEN or PGN, replay it and ask the engine.",
         "v7-bento-ouvertures": "Six major systems, move by move on the board.",
@@ -1478,6 +1480,25 @@ const ChessApp = (() => {
 
     }
 
+    /* Barre de progression des puzzles : suit le compteur « n / total » */
+    function initPuzzleProgress(){
+
+        const compteur = $("#puzzle-compteur");
+        const barre = $(".puzzle-progress span");
+
+        if(!compteur || !barre) return;
+
+        const maj = () => {
+            const m = compteur.textContent.match(/(\d+)\s*\/\s*(\d+)/);
+            barre.style.width = m ? (Number(m[1]) / Number(m[2]) * 100) + "%" : "0";
+        };
+
+        new MutationObserver(maj).observe(compteur, { childList: true, characterData: true, subtree: true });
+
+        maj();
+
+    }
+
     /* Liens « défiler vers » internes à l'accueil (sans changer le hash) */
     function initScrollLinks(){
 
@@ -1518,6 +1539,8 @@ const ChessApp = (() => {
         initFooter();
 
         initDaily();
+
+        initPuzzleProgress();
 
         initScrollLinks();
 
