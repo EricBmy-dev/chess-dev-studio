@@ -4665,3 +4665,18 @@ body.dark-mode .sticker--ink{ --st-fill:var(--paper); --st-detail:#0f0f0f; --st-
         filter:drop-shadow(var(--st-sh) var(--st-sh) 0 var(--st-shc));
     }
 }
+
+/* Lien GitHub du pied de page */
+.footer-github{
+    display:inline-flex;
+    align-items:center;
+    gap:.45rem;
+    font-weight:600;
+    color:inherit;
+    text-decoration:none;
+    transition:color .2s;
+}
+.footer-github:hover,
+.footer-github:focus-visible{
+    color:var(--footer-accent);
+}

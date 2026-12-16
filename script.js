@@ -1154,6 +1154,7 @@ const traductionsEN = {
     "concl-citation-note": "— Quote traditionally attributed to Blaise Pascal, though its exact origin is not confirmed by historical sources.",
     "footer-p": "2026 • Made with passion to share the history, strategy and culture of chess.",
     "footer-updated": "Last updated:",
+    "v9-footer-github": "Source code on GitHub",
 
     "nav-analyse": "Analysis",
     "analyse-title": "Game analysis",
