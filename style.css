@@ -3195,6 +3195,7 @@ body.dark-mode .chapter--dark{
     gap:.7rem;
     padding-top:1.3rem;
     border-top:2px solid var(--sand);
+    container-type:inline-size; /* la date se règle sur la largeur de sa colonne */
 }
 
 .ai-date{
@@ -3205,6 +3206,8 @@ body.dark-mode .chapter--dark{
     font-weight:900;
     text-transform:uppercase;
     font-size:clamp(3.4rem, 8vw, 7.5rem);
+    /* « AUJOURD'HUI » fait ≈ 5 fois la taille du texte : on plafonne à la colonne */
+    font-size:min(clamp(3.4rem, 8vw, 7.5rem), 18.5cqi);
     line-height:.85;
     color:var(--terra-light);
 }
