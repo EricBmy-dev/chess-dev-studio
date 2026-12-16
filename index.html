@@ -169,12 +169,16 @@
 
             <div class="home-hero-foot">
                 <div class="home-hero-intro">
-                    <p class="lead" data-i18n="v7-hero-lead">Puzzles, analyse Stockfish, ouvertures, histoire et grands champions : tout l'univers des échecs, directement dans votre navigateur.</p>
+                    <p class="lead" data-i18n="v7-hero-lead">Le studio d'échecs qui tient dans un onglet : résolvez des puzzles, analysez vos parties avec Stockfish, explorez les ouvertures et quinze siècles d'histoire. Sans compte, sans installation.</p>
                     <div class="btn-row">
                         <a href="#/jouer" class="btn btn-primary"><span data-i18n="v7-hero-cta1">Commencer à jouer</span> <span class="arrow" aria-hidden="true">↗</span></a>
-                        <a href="#/apprendre" class="btn btn-ghost" data-i18n="v7-hero-cta2">Apprendre les bases</a>
+                        <a href="#puzzle-du-jour" class="btn btn-ghost" data-scroll-to="home-daily" data-i18n="v7-hero-cta2">Le puzzle du jour</a>
                     </div>
                 </div>
+                <a href="#puzzle-du-jour" class="scroll-cue" data-scroll-to="home-manifesto" aria-label="Défiler vers la suite">
+                    <span class="scroll-cue-line" aria-hidden="true"></span>
+                    <span data-i18n="v7-scroll">Défiler</span>
+                </a>
                 <figure class="home-quote">
                     <p class="eyebrow" data-i18n="v7-quote-label">Citation du jour</p>
                     <blockquote id="quote">Chargement de la citation…</blockquote>
@@ -185,14 +189,35 @@
 
         <!-- MANIFESTE : mots révélés au scroll, pièces dans la phrase -->
         <section class="home-manifesto" aria-label="Présentation">
-            <p class="manifesto reveal-words" data-i18n="v7-manifesto">Ici, on apprend {K} l'histoire du jeu, on décortique les {N} ouvertures, on résout des {Q} puzzles et on analyse ses parties avec {R} Stockfish, sans rien installer.</p>
+            <p class="manifesto reveal-words" data-i18n="v7-manifesto">Ici, on décortique les {N} ouvertures, on résout des {Q} puzzles, on fait parler {R} Stockfish et on revisite {K} quinze siècles d'histoire. Sans compte. Sans rien installer.</p>
+        </section>
+
+        <!-- PUZZLE DU JOUR : jouable directement sur l'accueil -->
+        <section class="home-daily" id="puzzle-du-jour" aria-labelledby="daily-title">
+            <div class="daily-text">
+                <p class="eyebrow daily-eyebrow"><span data-i18n="v7-daily-eyebrow">Puzzle du jour</span> <span class="dot" aria-hidden="true"></span> <time id="daily-date"></time></p>
+                <div class="daily-title-row">
+                    <h2 id="daily-title" class="daily-title" data-i18n="v7-daily-title">Mat en 1</h2>
+                    <span class="daily-sticker" aria-hidden="true"><span data-i18n="v7-daily-sticker">1 coup</span></span>
+                </div>
+                <p class="tag daily-theme" id="daily-theme"></p>
+                <p class="daily-hint" data-i18n="v7-daily-hint">Les blancs jouent et matent en un coup. Cliquez une pièce blanche, puis sa case d'arrivée.</p>
+                <p class="daily-status" id="daily-status" aria-live="polite"></p>
+                <div class="btn-row">
+                    <button type="button" class="echiquier-btn" id="daily-reset" data-i18n="puzzle-reset">Recommencer</button>
+                    <a href="#/jouer/puzzles" class="btn btn-primary"><span data-i18n="v7-daily-more">Plus de puzzles</span> <span class="arrow" aria-hidden="true">↗</span></a>
+                </div>
+            </div>
+            <div class="daily-board-wrap">
+                <div id="daily-board" class="echiquier-plateau jouable daily-board" aria-label="Échiquier du puzzle du jour"></div>
+            </div>
         </section>
 
         <!-- PORTAILS : deux univers -->
         <section class="home-portals" aria-label="Choisir un espace">
             <a href="#/jouer" class="portal portal--play">
                 <span class="portal-num">01</span>
-                <span class="portal-eyebrow eyebrow" data-i18n="v7-portal-play-eyebrow">Outils interactifs</span>
+                <span class="portal-eyebrow eyebrow"><span data-i18n="v7-portal-play-eyebrow">Outils interactifs</span> · <span data-i18n="v7-portal-play-count">5 outils</span></span>
                 <span class="portal-title" data-i18n="v7-portal-play-title">Jouer</span>
                 <span class="portal-list" data-i18n="v7-portal-play-list">Puzzles · Analyse · Ouvertures · Quiz · Pendule</span>
                 <span class="portal-go" aria-hidden="true">↗</span>
@@ -200,7 +225,7 @@
             </a>
             <a href="#/apprendre" class="portal portal--learn">
                 <span class="portal-num">02</span>
-                <span class="portal-eyebrow eyebrow" data-i18n="v7-portal-learn-eyebrow">Le guide</span>
+                <span class="portal-eyebrow eyebrow"><span data-i18n="v7-portal-learn-eyebrow">Le guide</span> · <span data-i18n="v7-portal-learn-count">7 chapitres</span></span>
                 <span class="portal-title" data-i18n="v7-portal-learn-title">Apprendre</span>
                 <span class="portal-list" data-i18n="v7-portal-learn-list">Règles · Histoire · Ouvertures · Champions · IA</span>
                 <span class="portal-go" aria-hidden="true">↗</span>

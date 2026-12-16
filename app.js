@@ -26,11 +26,19 @@ if(typeof traductionsEN !== "undefined"){
         "v7-hero-eyebrow": "Play · Train · Learn",
         "v7-hero-sr": "Chess.dev Studio, the world of chess",
         "v7-hero-word": "CHESS",
-        "v7-hero-lead": "Puzzles, Stockfish analysis, openings, history and great champions: the whole world of chess, right in your browser.",
+        "v7-hero-lead": "The chess studio that fits in a tab: solve puzzles, analyze your games with Stockfish, explore the openings and fifteen centuries of history. No account, nothing to install.",
+        "v7-scroll": "Scroll",
+        "v7-daily-eyebrow": "Puzzle of the day",
+        "v7-daily-title": "Mate in 1",
+        "v7-daily-hint": "White to play and mate in one move. Click a white piece, then its destination square.",
+        "v7-daily-more": "More puzzles",
+        "v7-daily-sticker": "1 move",
+        "v7-portal-play-count": "5 tools",
+        "v7-portal-learn-count": "7 chapters",
         "v7-hero-cta1": "Start playing",
-        "v7-hero-cta2": "Learn the basics",
+        "v7-hero-cta2": "Puzzle of the day",
         "v7-quote-label": "Quote of the day",
-        "v7-manifesto": "Here, you learn {K} the history of the game, break down the {N} openings, solve {Q} puzzles and analyze your games with {R} Stockfish, with nothing to install.",
+        "v7-manifesto": "Here, you break down the {N} openings, solve {Q} puzzles, make {R} Stockfish talk and revisit {K} fifteen centuries of history. No account. Nothing to install.",
         "v7-portal-play-eyebrow": "Interactive tools",
         "v7-portal-play-title": "Play",
         "v7-portal-play-list": "Puzzles · Analysis · Openings · Quiz · Clock",
@@ -758,6 +766,24 @@ const ChessApp = (() => {
                 scrollTrigger: { trigger: ".home-portals", start: "top 75%" }
             });
 
+            // Puzzle du jour
+            enter(null, ".daily-board-wrap", {
+                y: 80, rotate: 4, opacity: 0, duration: 1.1, ease: "back.out(1.4)",
+                scrollTrigger: { trigger: ".home-daily", start: "top 80%" }
+            });
+
+            gsap.from(".daily-text > *", {
+                y: 30, opacity: 0, stagger: 0.08, duration: 0.7,
+                scrollTrigger: { trigger: ".home-daily", start: "top 75%" }
+            });
+
+            gsap.from(".daily-sticker", {
+                scale: 0, rotate: -60, duration: 0.9, ease: "back.out(2.2)",
+                scrollTrigger: { trigger: ".home-daily", start: "top 60%" }
+            });
+
+            gsap.to(".scroll-cue-line", { scaleY: 0.25, transformOrigin: "top", duration: 1.1, repeat: -1, yoyo: true, ease: "sine.inOut" });
+
             // Chiffres
             gsap.from(".stat", {
                 y: 60, opacity: 0, stagger: 0.1,
@@ -1182,6 +1208,8 @@ const ChessApp = (() => {
 
         prepareSplits();
 
+        majTexteDaily();
+
         updateMeta();
 
         moveIndicator();
@@ -1229,6 +1257,249 @@ const ChessApp = (() => {
     }
 
     /* =====================================================
+       PUZZLE DU JOUR (accueil) : mini-instance autonome
+       Réutilise le moteur de script.js sans toucher au
+       module Puzzles (IDs et état global distincts).
+    ===================================================== */
+
+    const daily = { etat: null, depart: null, sel: null, coups: [], fini: false, puzzle: null, timer: 0 };
+
+    const DAILY_TXT = {
+        fr: { ok: "Échec et mat ! Revenez demain pour un nouveau puzzle.", ko: "Pas mat… La position revient, réessayez.", pick: "Choisissez une pièce blanche." },
+        en: { ok: "Checkmate! Come back tomorrow for a new puzzle.", ko: "Not mate… The position resets, try again.", pick: "Pick a white piece." }
+    };
+
+    function langDaily(){ return (typeof langueActuelle !== "undefined" && langueActuelle === "en") ? "en" : "fr"; }
+
+    function initDaily(){
+
+        const board = $("#daily-board");
+
+        if(!board || typeof PUZZLES_MAT1 === "undefined" || typeof parserFEN !== "function") return;
+
+        // Un puzzle par jour : index stable sur la date locale
+        const now = new Date();
+        const jour = Math.floor(Date.UTC(now.getFullYear(), now.getMonth(), now.getDate()) / 864e5);
+
+        daily.puzzle = PUZZLES_MAT1[jour % PUZZLES_MAT1.length];
+        daily.depart = daily.puzzle.fen;
+
+        const fichiers = "abcdefgh";
+
+        for(let r = 8; r >= 1; r--){
+
+            for(let f = 0; f < 8; f++){
+
+                const sq = fichiers[f] + r;
+                const c = document.createElement("div");
+
+                c.className = "echiquier-case " + ((f + r) % 2 === 0 ? "claire" : "sombre");
+                c.dataset.square = sq;
+                c.tabIndex = 0;
+                c.setAttribute("role", "button");
+                c.setAttribute("aria-label", sq);
+
+                c.addEventListener("click", () => clicDaily(sq));
+                c.addEventListener("keydown", e => {
+                    if(e.key === "Enter" || e.key === " "){ e.preventDefault(); clicDaily(sq); }
+                });
+
+                board.appendChild(c);
+
+            }
+
+        }
+
+        const reset = $("#daily-reset");
+
+        if(reset) reset.addEventListener("click", () => chargerDaily());
+
+        chargerDaily();
+
+        majTexteDaily();
+
+    }
+
+    function chargerDaily(){
+
+        clearTimeout(daily.timer);
+
+        daily.etat = parserFEN(daily.depart);
+        daily.sel = null;
+        daily.coups = [];
+        daily.fini = false;
+
+        const board = $("#daily-board");
+
+        if(board) board.classList.remove("is-solved");
+
+        statusDaily("");
+
+        rendreDaily();
+
+    }
+
+    function rendreDaily(){
+
+        if(!daily.etat) return;
+
+        $$("#daily-board .echiquier-case").forEach(c => {
+
+            const sq = c.dataset.square;
+            const p = daily.etat.board[sq];
+
+            c.classList.remove("case-selectionnee", "coup-possible", "coup-capture");
+            c.innerHTML = p ? htmlPiece(p) : "";
+
+            if(daily.sel === sq) c.classList.add("case-selectionnee");
+
+            const coup = daily.coups.find(m => m.to === sq);
+
+            if(coup){
+                c.classList.add("coup-possible");
+                if(coup.capture) c.classList.add("coup-capture");
+            }
+
+        });
+
+    }
+
+    function statusDaily(cle){
+
+        const el = $("#daily-status");
+
+        if(!el) return;
+
+        el.dataset.key = cle;
+        el.textContent = cle ? DAILY_TXT[langDaily()][cle] : "";
+        el.className = "daily-status" + (cle === "ok" ? " is-ok" : cle === "ko" ? " is-ko" : "");
+
+    }
+
+    function clicDaily(sq){
+
+        if(daily.fini) return;
+
+        const etat = daily.etat;
+        const p = etat.board[sq];
+
+        // Coup vers une case surlignée
+        const candidats = daily.coups.filter(m => m.to === sq);
+
+        if(daily.sel && candidats.length){
+
+            // Promotion : la dame par défaut
+            const coup = candidats.find(m => !m.promotion || /Q$/.test(m.promotion)) || candidats[0];
+
+            const apres = appliquerCoup(etat, coup);
+
+            daily.etat = apres;
+            daily.sel = null;
+            daily.coups = [];
+            daily.fini = true;
+
+            rendreDaily();
+
+            const mat = estEnEchec(apres, apres.turn) && genererCoupsLegaux(apres).length === 0;
+
+            if(mat){
+
+                statusDaily("ok");
+                $("#daily-board").classList.add("is-solved");
+
+                if(motionOn()){
+                    const cible = $(`#daily-board [data-square="${coup.to}"] svg`);
+                    if(cible) gsap.from(cible, { scale: 1.6, rotate: -20, duration: 0.7, ease: "back.out(2.5)" });
+                    gsap.fromTo(".daily-sticker", { scale: 0.6, rotate: -30 }, { scale: 1, rotate: -8, duration: 0.8, ease: "back.out(2.2)" });
+                }
+
+            }
+            else{
+
+                statusDaily("ko");
+
+                if(motionOn()) gsap.fromTo("#daily-board", { x: -10 }, { x: 0, duration: 0.5, ease: "elastic.out(1.2, 0.3)" });
+
+                daily.timer = setTimeout(() => { chargerDaily(); statusDaily("ko"); }, 1100);
+
+            }
+
+            return;
+
+        }
+
+        // Sélection d'une pièce du camp au trait
+        if(p && p[0] === etat.turn){
+
+            if(daily.sel === sq){ daily.sel = null; daily.coups = []; }
+            else{
+                daily.sel = sq;
+                daily.coups = genererCoupsLegaux(etat).filter(m => m.from === sq);
+            }
+
+            rendreDaily();
+            return;
+
+        }
+
+        daily.sel = null;
+        daily.coups = [];
+        rendreDaily();
+        statusDaily("pick");
+
+    }
+
+    function majTexteDaily(){
+
+        if(!daily.puzzle) return;
+
+        const en = langDaily() === "en";
+
+        const theme = $("#daily-theme");
+
+        if(theme){
+            const t = en ? daily.puzzle.theme_en : daily.puzzle.theme;
+            theme.textContent = t.split("—").pop().trim();
+        }
+
+        const date = $("#daily-date");
+
+        if(date){
+            const d = new Date();
+            date.dateTime = d.toISOString().slice(0, 10);
+            date.textContent = d.toLocaleDateString(en ? "en-GB" : "fr-FR", { day: "numeric", month: "long" });
+        }
+
+        const st = $("#daily-status");
+
+        if(st && st.dataset.key) statusDaily(st.dataset.key);
+
+        rendreDaily();
+
+    }
+
+    /* Liens « défiler vers » internes à l'accueil (sans changer le hash) */
+    function initScrollLinks(){
+
+        document.addEventListener("click", e => {
+
+            const a = e.target.closest("[data-scroll-to]");
+
+            if(!a) return;
+
+            const cible = $("." + a.dataset.scrollTo);
+
+            if(!cible) return;
+
+            e.preventDefault();
+
+            cible.scrollIntoView({ behavior: motionOn() ? "smooth" : "auto", block: "start" });
+
+        });
+
+    }
+
+    /* =====================================================
        INITIALISATION
     ===================================================== */
 
@@ -1245,6 +1516,10 @@ const ChessApp = (() => {
         initOpeningLinks();
 
         initFooter();
+
+        initDaily();
+
+        initScrollLinks();
 
         observeTheme();
 

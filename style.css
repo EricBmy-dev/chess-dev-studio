@@ -944,8 +944,8 @@ body.topbar-hidden .subnav{
 
 .home-floaters .floater--1{
     width:clamp(64px, 8vw, 120px);
-    left:9%;
-    top:6%;
+    left:2%;
+    top:-4%;
     --sticker-fill:var(--blue);
     --pc-detail:var(--white);
     transform:rotate(-14deg);
@@ -1046,6 +1046,197 @@ body.topbar-hidden .subnav{
 .inline-piece--4{ background:var(--blue-soft); }
 
 /* ---------- Portails ---------- */
+/* ---------- Indice de défilement (hero) ---------- */
+.scroll-cue{
+    display:inline-flex;
+    flex-direction:column;
+    align-items:center;
+    gap:.6rem;
+    align-self:flex-end;
+    font-size:.72rem;
+    font-weight:700;
+    letter-spacing:.18em;
+    text-transform:uppercase;
+    color:var(--fg);
+    text-decoration:none;
+    opacity:.7;
+}
+
+.scroll-cue:hover,
+.scroll-cue:focus-visible{ opacity:1; }
+
+.scroll-cue-line{
+    display:block;
+    width:2px;
+    height:48px;
+    background:currentColor;
+    border-radius:2px;
+}
+
+/* ---------- Puzzle du jour ---------- */
+.home-daily{
+    position:relative;
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) minmax(0, 1.05fr);
+    align-items:center;
+    gap:clamp(2rem, 6vw, 6rem);
+    margin:0 var(--gutter) clamp(4rem, 10vw, 8rem);
+    padding:clamp(2.5rem, 6vw, 5.5rem);
+    border-radius:var(--radius);
+    background:var(--fg);
+    color:var(--bg);
+    overflow:hidden;
+}
+
+.home-daily::before{
+    content:"";
+    position:absolute;
+    inset:auto -10% -55% auto;
+    width:60%;
+    aspect-ratio:1;
+    border-radius:50%;
+    background:var(--yellow);
+    opacity:.1;
+    pointer-events:none;
+}
+
+.daily-text{
+    position:relative;
+    z-index:1;
+    display:flex;
+    flex-direction:column;
+    align-items:flex-start;
+    gap:1.1rem;
+}
+
+.daily-eyebrow{
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+    color:var(--yellow);
+}
+
+.daily-eyebrow .dot{
+    width:6px;
+    height:6px;
+    border-radius:50%;
+    background:currentColor;
+}
+
+.daily-title{
+    margin:0;
+    font-stretch:62%;
+    font-weight:900;
+    font-size:clamp(3.4rem, 6.6vw, 7rem);
+    line-height:.85;
+    white-space:nowrap;
+    text-transform:uppercase;
+    letter-spacing:-.01em;
+}
+
+.home-daily .tag{
+    border-color:var(--bg);
+    color:var(--bg);
+}
+
+.daily-hint{
+    max-width:34ch;
+    margin:0;
+    font-size:1.05rem;
+    line-height:1.5;
+    opacity:.75;
+}
+
+.daily-status{
+    min-height:1.5em;
+    margin:0;
+    font-weight:700;
+}
+
+.daily-status.is-ok{ color:var(--yellow); }
+
+.daily-status.is-ko{ color:#ff8a65; }
+
+.home-daily .btn-row{ margin-top:.4rem; }
+
+.home-daily .echiquier-btn{
+    border-color:var(--bg);
+    color:var(--bg);
+    background:transparent;
+}
+
+.home-daily .btn-primary{
+    background:var(--yellow);
+    color:#0f0f0f;
+    border-color:var(--yellow);
+}
+
+.daily-board-wrap{
+    position:relative;
+    z-index:1;
+    width:100%;
+    max-width:540px;
+    justify-self:end;
+}
+
+.home-daily .daily-board{
+    border-color:var(--bg);
+    box-shadow:10px 10px 0 var(--yellow);
+}
+
+.daily-board .echiquier-case{ cursor:pointer; }
+
+.home-daily .daily-board.is-solved{
+    box-shadow:10px 10px 0 var(--yellow), 0 0 0 6px var(--yellow);
+}
+
+.daily-title-row{
+    display:flex;
+    align-items:center;
+    gap:clamp(.8rem, 2vw, 1.6rem);
+}
+
+.daily-sticker{
+    flex:none;
+    display:grid;
+    place-items:center;
+    width:clamp(84px, 9vw, 112px);
+    aspect-ratio:1;
+    border:3px solid #0f0f0f;
+    border-radius:50%;
+    background:var(--yellow);
+    color:#0f0f0f;
+    font-stretch:62%;
+    font-weight:900;
+    font-size:clamp(1.1rem, 1.6vw, 1.45rem);
+    text-transform:uppercase;
+    text-align:center;
+    line-height:1;
+    transform:rotate(-8deg);
+    box-shadow:4px 4px 0 #0f0f0f;
+}
+
+@media (max-width:899px){
+
+    .home-daily{
+        grid-template-columns:1fr;
+        margin:0 calc(var(--gutter) * .5);
+        padding:2.2rem 1.25rem 2.6rem;
+    }
+
+    .daily-board-wrap{
+        justify-self:center;
+        order:-1;
+        margin-top:1rem;
+    }
+
+
+}
+
+@media (max-width:560px){
+    .scroll-cue{ display:none; }
+}
+
 .home-portals{
     display:flex;
     gap:clamp(.75rem, 1.5vw, 1.25rem);
