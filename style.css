@@ -3995,6 +3995,126 @@ body.dark-mode[data-universe="learn"] .site-footer{
    16. ACCESSIBILITÉ & IMPRESSION
 ===================================================== */
 
+/* =====================================================
+   APPRENDRE : AFFINAGE
+===================================================== */
+
+/* Mini-échiquiers dans la palette sable / terracotta */
+.mini-board{
+    display:grid;
+    grid-template-columns:repeat(8, 1fr);
+    grid-template-rows:repeat(8, 1fr);
+    aspect-ratio:1;
+    height:100%;
+    max-width:100%;
+    border:2px solid var(--brown);
+    border-radius:10px;
+    overflow:hidden;
+    box-shadow:5px 5px 0 var(--brown);
+}
+
+.mb-sq{
+    display:grid;
+    place-items:center;
+    min-width:0;
+    min-height:0;
+}
+
+.mb-light{ background:#f7efe3; }
+
+.mb-dark{ background:#dfa284; }
+
+.mb-sq.mb-last{ background:#f2c14e; }
+
+.mini-board .piece{
+    width:90%;
+    height:90%;
+    stroke:#17110d;
+    stroke-width:1.4;
+}
+
+.mini-board .piece-blanche{ fill:#fff; --pc-detail:#17110d; }
+
+.mini-board .piece-noire{ fill:#17110d; --pc-detail:#f7efe3; }
+
+.fan-board{
+    display:grid;
+    place-items:center;
+    aspect-ratio:4 / 3;
+    padding:clamp(.9rem, 1.8vw, 1.4rem);
+    background:var(--sand-2);
+}
+
+.fan-card:hover .mini-board{
+    transform:rotate(-2deg) scale(1.02);
+}
+
+.fan-board .mini-board{
+    transition:transform .6s var(--ease-out);
+}
+
+/* Hero : grand échiquier incliné à droite du titre */
+.learn-hero-board{
+    position:absolute;
+    right:var(--gutter);
+    top:clamp(6rem, 12vw, 10rem);
+    z-index:0;
+    width:clamp(220px, 25vw, 370px);
+    rotate:7deg;
+    pointer-events:none;
+}
+
+.learn-hero-board .mini-board{
+    height:auto;
+    width:100%;
+    border-width:3px;
+    border-radius:16px;
+    box-shadow:12px 12px 0 var(--terra);
+}
+
+.learn-title{ position:relative; z-index:1; }
+
+/* Champions : le nom géant au-dessus, la photo n'en couvre que le bas */
+.champion{
+    --giant:clamp(5rem, 17vw, 18rem);
+    padding-top:calc(var(--giant) * .55);
+}
+
+.champion-giant{
+    top:0;
+    left:0;
+    right:0;
+    translate:none;
+    text-align:center;
+    font-size:var(--giant);
+}
+
+@media (min-width:900px){
+    .learn-hero .learn-title{ font-size:clamp(4rem, 10vw, 11.5rem); }
+}
+
+@media (max-width:560px){
+    .learn-hero .learn-title{ font-size:clamp(2.6rem, 12.5vw, 4rem); }
+}
+
+@media (max-width:899px){
+
+    .learn-hero-board{
+        position:relative;
+        right:auto;
+        top:auto;
+        bottom:auto;
+        justify-self:center;
+        width:min(68vw, 300px);
+        margin:.5rem 0 1rem;
+    }
+
+    .champion{ --giant:clamp(4.5rem, 24vw, 9rem); }
+
+    .champion-giant{ top:0; }
+
+}
+
 @media (prefers-reduced-motion: reduce){
 
     *,

@@ -3,7 +3,7 @@
    Stratégie : réseau en priorité, cache en secours (hors-ligne)
 ===================================================== */
 
-const NOM_CACHE = "chessdev-cache-v2";
+const NOM_CACHE = "chessdev-cache-v3";
 
 const RESSOURCES_ESSENTIELLES = [
     "./",

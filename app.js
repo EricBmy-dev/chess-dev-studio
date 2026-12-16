@@ -888,6 +888,7 @@ const ChessApp = (() => {
 
                 ScrollTrigger.create({
                     trigger: ch, start: "top 45%", end: "bottom 45%",
+                    refreshPriority: -1, // après les sections épinglées (frise, éventail)
                     onToggle: self => { if(self.isActive) setActiveChapter(ch.dataset.chapter); },
                     onLeaveBack: () => { if(ch === $(".chapter", view)) setActiveChapter(null); }
                 });
@@ -902,6 +903,7 @@ const ChessApp = (() => {
                 .from(".learn-title .ch", { yPercent: 115, duration: 1, stagger: 0.025, ease: "expo.out" }, "-=1")
                 .from(".learn-hero-eyebrow, .learn-hero-lead", { y: 20, opacity: 0, stagger: 0.1, duration: 0.7 }, "-=0.6")
                 .from(".learn-hero-card", { x: -60, opacity: 0, duration: 0.9 }, "-=0.6")
+                .from(".learn-hero-board", { y: 80, rotate: -12, opacity: 0, duration: 1.2, ease: "back.out(1.5)" }, "-=0.9")
                 .from(".board-drawing path, .board-drawing circle", { opacity: 0, scale: 0.6, transformOrigin: "50% 50%", stagger: 0.08, duration: 0.5 }, "-=0.6");
 
             // Titres de chapitre : montée masquée
@@ -977,8 +979,8 @@ const ChessApp = (() => {
             // Champions : nom géant en parallaxe horizontale, photo dévoilée
             $$(".champion", view).forEach((c, i) => {
 
-                gsap.fromTo($(".champion-giant", c), { xPercent: i % 2 ? 12 : -12 }, {
-                    xPercent: i % 2 ? -12 : 12, ease: "none",
+                gsap.fromTo($(".champion-giant", c), { xPercent: i % 2 ? 6 : -6 }, {
+                    xPercent: i % 2 ? -6 : 6, ease: "none",
                     scrollTrigger: { trigger: c, start: "top bottom", end: "bottom top", scrub: true }
                 });
 
@@ -1521,6 +1523,94 @@ const ChessApp = (() => {
     }
 
     /* =====================================================
+       MINI-ÉCHIQUIERS (Apprendre) : positions dessinées dans
+       la palette du site, à partir des données de l'explorateur
+    ===================================================== */
+
+    const FEN_DEPART = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+
+    // Joue une suite de coups {de, a} et renvoie l'état + le dernier coup
+    function positionApres(coups){
+
+        let etat = parserFEN(FEN_DEPART);
+        let dernier = null;
+
+        for(const c of coups || []){
+
+            const coup = genererCoupsLegaux(etat).find(m => m.from === c.de && m.to === c.a);
+
+            if(!coup) break;
+
+            etat = appliquerCoup(etat, coup);
+            dernier = coup;
+
+        }
+
+        return { etat, dernier };
+
+    }
+
+    function htmlMiniBoard(etat, dernier, label){
+
+        const fichiers = "abcdefgh";
+        let cases = "";
+
+        for(let r = 8; r >= 1; r--){
+
+            for(let f = 0; f < 8; f++){
+
+                const sq = fichiers[f] + r;
+                const p = etat.board[sq];
+                const cls = ["mb-sq", (f + r) % 2 === 0 ? "mb-dark" : "mb-light"];
+
+                if(dernier && (dernier.from === sq || dernier.to === sq)) cls.push("mb-last");
+
+                cases += `<span class="${cls.join(" ")}">${p ? htmlPiece(p) : ""}</span>`;
+
+            }
+
+        }
+
+        return `<div class="mini-board" role="img" aria-label="${label}">${cases}</div>`;
+
+    }
+
+    function initMiniBoards(){
+
+        if(typeof parserFEN !== "function" || typeof htmlPiece !== "function") return;
+
+        const data = (typeof OUVERTURES_ECHIQUIER !== "undefined") ? OUVERTURES_ECHIQUIER : {};
+
+        // Cartes des ouvertures : remplace les captures d'écran vertes
+        $$(".fan-card").forEach(carte => {
+
+            const lien = $("[data-ouverture-link]", carte);
+            const pic = $("picture", carte);
+            const ouv = lien && data[lien.dataset.ouvertureLink];
+
+            if(!pic || !ouv) return;
+
+            const img = $("img", pic);
+            const { etat, dernier } = positionApres(ouv.coups);
+
+            const cadre = document.createElement("div");
+            cadre.className = "fan-board";
+            cadre.innerHTML = htmlMiniBoard(etat, dernier, img ? img.alt : ouv.nom);
+
+            pic.replaceWith(cadre);
+
+        });
+
+        // Hero : la position de départ, en grand
+        const hero = $(".learn-hero-board");
+
+        if(hero){
+            hero.innerHTML = htmlMiniBoard(parserFEN(FEN_DEPART), null, hero.dataset.label || "");
+        }
+
+    }
+
+    /* =====================================================
        INITIALISATION
     ===================================================== */
 
@@ -1539,6 +1629,8 @@ const ChessApp = (() => {
         initFooter();
 
         initDaily();
+
+        initMiniBoards();
 
         initPuzzleProgress();
 
