@@ -1,0 +1,1277 @@
+/* =====================================================
+   CHESS.DEV STUDIO V7 — INTERFACE
+   Routeur par hash, navigation, transitions et animations
+   (GSAP + ScrollTrigger, chargés localement dans /vendor)
+
+   Routes :
+     #/                         Accueil
+     #/jouer[/outil]            Espace Jouer  (puzzles, analyse, ouvertures, quiz, pendule)
+     #/apprendre[/chapitre]     Espace Apprendre (bases, histoire, ouvertures, champions, ia, bienfaits, ressources)
+===================================================== */
+
+"use strict";
+
+/* =====================================================
+   TRADUCTIONS DES TEXTES AJOUTÉS EN V7
+   (fusionnées dans le dictionnaire de script.js)
+===================================================== */
+
+if(typeof traductionsEN !== "undefined"){
+
+    Object.assign(traductionsEN, {
+        "v7-skip": "Skip to main content",
+        "v7-nav-jouer": "Play",
+        "v7-nav-apprendre": "Learn",
+        "v7-cta-puzzle": "A puzzle",
+        "v7-hero-eyebrow": "Play · Train · Learn",
+        "v7-hero-sr": "Chess.dev Studio, the world of chess",
+        "v7-hero-word": "CHESS",
+        "v7-hero-lead": "Puzzles, Stockfish analysis, openings, history and great champions: the whole world of chess, right in your browser.",
+        "v7-hero-cta1": "Start playing",
+        "v7-hero-cta2": "Learn the basics",
+        "v7-quote-label": "Quote of the day",
+        "v7-manifesto": "Here, you learn {K} the history of the game, break down the {N} openings, solve {Q} puzzles and analyze your games with {R} Stockfish, with nothing to install.",
+        "v7-portal-play-eyebrow": "Interactive tools",
+        "v7-portal-play-title": "Play",
+        "v7-portal-play-list": "Puzzles · Analysis · Openings · Quiz · Clock",
+        "v7-portal-learn-eyebrow": "The guide",
+        "v7-portal-learn-title": "Learn",
+        "v7-portal-learn-list": "Rules · History · Openings · Champions · AI",
+        "v7-stats-eyebrow": "By the numbers",
+        "v7-tools-all": "All tools",
+        "v7-tool-pendule": "Clock",
+        "v7-play-eyebrow": "Training space",
+        "v7-play-title1": "Play",
+        "v7-play-title2": "Train",
+        "v7-play-lead": "Five tools, nothing to install. Pick a card and dive in.",
+        "v7-bento-puzzles": "Mate in 1, mate in 2 and tactics checked by Stockfish.",
+        "v7-bento-analyse": "Paste a FEN or PGN, replay it and ask the engine.",
+        "v7-bento-ouvertures": "Six major systems, move by move on the board.",
+        "v7-bento-quiz": "Check your fundamentals in a few questions.",
+        "v7-bento-pendule": "To play face-to-face on a real board.",
+        "v7-analyse-charger": "Load a position",
+        "v7-ouv-outil-titre": "Opening explorer",
+        "v7-ouv-lire": "Read the openings guide",
+        "v7-ouv-voir": "See it on the board",
+        "v7-ouv-cta": "Open the explorer",
+        "v7-ch-bases": "The basics",
+        "v7-ch-ia": "AI",
+        "v7-learn-eyebrow": "The guide · 7 chapters",
+        "v7-learn-title1": "Fifteen centuries",
+        "v7-learn-title2": "of strategy",
+        "v7-learn-cases": "squares",
+        "v7-learn-card": "32 pieces · 10<sup>120</sup> possible games · one golden rule: checkmate.",
+        "v7-champ-titre": "title",
+        "v7-ia-cta": "Analyze a game with Stockfish",
+        "v7-footer-eyebrow": "Next move?",
+        "v7-footer-big": "Your move."
+    });
+
+}
+
+/* =====================================================
+   OUTILS
+===================================================== */
+
+const ChessApp = (() => {
+
+    const hasGsap = typeof window.gsap !== "undefined" && typeof window.ScrollTrigger !== "undefined";
+
+    const reduceMotion = window.matchMedia("(prefers-reduced-motion: reduce)");
+
+    const mqDesktop = window.matchMedia("(min-width: 900px)");
+
+    const motionOn = () => hasGsap && !reduceMotion.matches;
+
+    const estAnglais = () => (typeof langueActuelle !== "undefined") && langueActuelle === "en";
+
+    if(hasGsap){
+
+        gsap.registerPlugin(ScrollTrigger);
+
+        gsap.defaults({ ease: "power3.out", duration: 0.9 });
+
+    }
+
+    const VIEWS = { home: "view-home", play: "view-play", learn: "view-learn" };
+
+    const TOOLS = ["hub","puzzles","analyse","ouvertures","quiz","pendule"];
+
+    const CHAPTERS = ["bases","histoire","ouvertures","champions","ia","bienfaits","ressources"];
+
+    /* Ancres de la V6 (liens internes, favoris) -> nouvelles routes */
+    const LEGACY = {
+        top:"/", accueil:"/", statistiques:"/", contenu:null,
+        introduction:"/apprendre/bases", regles:"/apprendre/bases",
+        histoire:"/apprendre/histoire", origines:"/apprendre/histoire",
+        ouvertures:"/apprendre/ouvertures", champions:"/apprendre/champions",
+        ia:"/apprendre/ia", bienfaits:"/apprendre/bienfaits",
+        bibliographie:"/apprendre/ressources", conclusion:"/apprendre/ressources",
+        quiz:"/jouer/quiz", analyse:"/jouer/analyse",
+        puzzles:"/jouer/puzzles", horloge:"/jouer/pendule"
+    };
+
+    const TITLES = {
+        home:   ["Chess.dev Studio | L'univers des échecs", "Chess.dev Studio | The world of chess"],
+        play:   ["Jouer | Chess.dev Studio", "Play | Chess.dev Studio"],
+        learn:  ["Apprendre | Chess.dev Studio", "Learn | Chess.dev Studio"]
+    };
+
+    const THEME_COLORS = {
+        home:  ["#f3efe6", "#0f0f0f"],
+        play:  ["#2135ff", "#0a0f3c"],
+        learn: ["#efe5d6", "#17110d"]
+    };
+
+    const state = {
+        view: null,
+        tool: null,
+        chapter: null,
+        ctx: null,           // gsap.context de la vue active
+        toolCtx: null,       // gsap.context de l'outil actif
+        pendingOpening: null,
+        firstRender: true
+    };
+
+    const $ = (sel, root = document) => root.querySelector(sel);
+
+    /* Écouteurs posés par les animations d'une vue / d'un outil : retirés au changement */
+    const cleanups = { view: [], tool: [] };
+
+    function listen(el, type, fn, bucket = "view"){
+
+        el.addEventListener(type, fn);
+
+        cleanups[bucket].push(() => el.removeEventListener(type, fn));
+
+    }
+
+    /* Entrée « propre » : coupe les transitions CSS pendant l'animation
+       (sinon GSAP et la transition se disputent transform) puis nettoie. */
+    function enter(tl, targets, vars, position){
+
+        const els = gsap.utils.toArray(targets).filter(Boolean);
+
+        if(!els.length) return tl;
+
+        els.forEach(el => el.classList.add("no-tr"));
+
+        const v = { ...vars, clearProps: "transform,translate,rotate,scale,opacity",
+            onComplete(){ els.forEach(el => el.classList.remove("no-tr")); } };
+
+        return tl ? tl.from(els, v, position) : gsap.from(els, v);
+
+    }
+
+    function runCleanups(bucket){
+
+        cleanups[bucket].splice(0).forEach(fn => fn());
+
+    }
+
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+
+    /* =====================================================
+       ROUTAGE
+    ===================================================== */
+
+    function parse(hash){
+
+        const brut = (hash || "").replace(/^#/, "");
+
+        if(!brut.startsWith("/")){
+
+            if(brut && Object.prototype.hasOwnProperty.call(LEGACY, brut)){
+
+                return { legacy: LEGACY[brut] };
+
+            }
+
+            return { view: "home" };
+
+        }
+
+        const parts = brut.split("/").filter(Boolean);
+
+        if(parts[0] === "jouer"){
+
+            const tool = TOOLS.includes(parts[1]) ? parts[1] : "hub";
+
+            return { view: "play", tool };
+
+        }
+
+        if(parts[0] === "apprendre"){
+
+            const chapter = CHAPTERS.includes(parts[1]) ? parts[1] : null;
+
+            return { view: "learn", chapter };
+
+        }
+
+        return { view: "home" };
+
+    }
+
+    function onHashChange(){
+
+        const route = parse(location.hash);
+
+        if(route.legacy !== undefined){
+
+            if(route.legacy === null) return;
+
+            history.replaceState(null, "", "#" + route.legacy);
+
+            render(parse("#" + route.legacy));
+
+            return;
+
+        }
+
+        render(route);
+
+    }
+
+    /* =====================================================
+       RENDU D'UNE ROUTE
+    ===================================================== */
+
+    function render(route){
+
+        const changingView = route.view !== state.view;
+
+        if(changingView){
+
+            const swap = () => {
+
+                switchView(route.view);
+
+                applySubRoute(route, true);
+
+            };
+
+            if(state.firstRender || !motionOn()){
+
+                swap();
+
+            }else{
+
+                curtain(route.view, swap);
+
+            }
+
+        }else{
+
+            applySubRoute(route, false);
+
+        }
+
+        state.firstRender = false;
+
+    }
+
+    function switchView(view){
+
+        if(state.ctx){ state.ctx.revert(); state.ctx = null; }
+
+        if(state.toolCtx){ state.toolCtx.revert(); state.toolCtx = null; }
+
+        runCleanups("view");
+
+        runCleanups("tool");
+
+        state.tool = null;
+
+        state.chapter = null;
+
+        Object.entries(VIEWS).forEach(([nom, id]) => {
+
+            const el = document.getElementById(id);
+
+            if(el) el.hidden = nom !== view;
+
+        });
+
+        state.view = view;
+
+        document.body.dataset.universe = view;
+
+        window.scrollTo(0, 0);
+
+        updateUniverseLinks();
+
+        updateMeta();
+
+        if(hasGsap){
+
+            state.ctx = gsap.context(() => VIEW_MOTION[view]?.(), document.getElementById(VIEWS[view]));
+
+            ScrollTrigger.refresh();
+
+        }
+
+    }
+
+    function applySubRoute(route, fromViewChange){
+
+        document.body.dataset.route = location.hash.replace(/^#/, "") || "/";
+
+        if(route.view === "play") showTool(route.tool || "hub", fromViewChange);
+
+        if(route.view === "learn") goToChapter(route.chapter, fromViewChange);
+
+        if(route.view === "home" && !fromViewChange) window.scrollTo({ top: 0, behavior: motionOn() ? "smooth" : "auto" });
+
+        if(!state.firstRender) focusMain();
+
+    }
+
+    function focusMain(){
+
+        const view = document.getElementById(VIEWS[state.view]);
+
+        if(!view) return;
+
+        let cible = null;
+
+        if(state.view === "play"){
+
+            const panel = $(`.tool-panel[data-tool="${state.tool}"]`, view);
+
+            cible = panel && $("h1", panel);
+
+        }else if(state.view === "learn" && state.chapter){
+
+            cible = $(`.chapter[data-chapter="${state.chapter}"] h2`, view);
+
+        }else{
+
+            cible = $("h1", view);
+
+        }
+
+        if(cible){
+
+            cible.setAttribute("tabindex", "-1");
+
+            cible.focus({ preventScroll: true });
+
+        }
+
+    }
+
+    /* -------- Outils (espace Jouer) -------- */
+
+    function showTool(tool, fromViewChange){
+
+        const view = document.getElementById("view-play");
+
+        if(state.tool === tool && !fromViewChange) return;
+
+        if(state.toolCtx){ state.toolCtx.revert(); state.toolCtx = null; }
+
+        runCleanups("tool");
+
+        $$(".tool-panel", view).forEach(panel => { panel.hidden = panel.dataset.tool !== tool; });
+
+        $$(".subnav-link[data-tool-link]", view).forEach(lien => {
+
+            const actif = lien.dataset.toolLink === tool;
+
+            lien.classList.toggle("is-active", actif);
+
+            if(actif) lien.setAttribute("aria-current", "page"); else lien.removeAttribute("aria-current");
+
+            if(actif) scrollIntoViewX(lien);
+
+        });
+
+        state.tool = tool;
+
+        if(!fromViewChange) window.scrollTo(0, 0);
+
+        const panel = $(`.tool-panel[data-tool="${tool}"]`, view);
+
+        if(hasGsap && panel){
+
+            state.toolCtx = gsap.context(() => (tool === "hub" ? MOTION.playHub() : MOTION.tool(panel)), panel);
+
+            ScrollTrigger.refresh();
+
+        }
+
+        if(tool === "ouvertures" && state.pendingOpening){
+
+            const bouton = $(`.echiquier-onglet[data-ouverture="${state.pendingOpening}"]`);
+
+            if(bouton) bouton.click();
+
+            state.pendingOpening = null;
+
+        }
+
+        updateMeta();
+
+    }
+
+    /* -------- Chapitres (espace Apprendre) -------- */
+
+    function goToChapter(chapter, fromViewChange){
+
+        state.chapter = chapter;
+
+        if(!chapter){
+
+            if(!fromViewChange) window.scrollTo({ top: 0, behavior: motionOn() ? "smooth" : "auto" });
+
+            return;
+
+        }
+
+        const cible = $(`.chapter[data-chapter="${chapter}"]`);
+
+        if(!cible) return;
+
+        const go = () => cible.scrollIntoView({ behavior: (motionOn() && !fromViewChange) ? "smooth" : "auto", block: "start" });
+
+        // Laisser ScrollTrigger poser ses pins avant de mesurer
+        if(fromViewChange) requestAnimationFrame(() => requestAnimationFrame(go)); else go();
+
+    }
+
+    function setActiveChapter(chapter){
+
+        $$(".subnav--learn .subnav-link").forEach(lien => {
+
+            const actif = lien.dataset.chapterLink === chapter;
+
+            lien.classList.toggle("is-active", actif);
+
+            if(actif){
+
+                lien.setAttribute("aria-current", "location");
+
+                scrollIntoViewX(lien);
+
+            }else{
+
+                lien.removeAttribute("aria-current");
+
+            }
+
+        });
+
+    }
+
+    function scrollIntoViewX(lien){
+
+        const piste = lien.closest(".subnav-track");
+
+        if(!piste) return;
+
+        const gauche = lien.offsetLeft - (piste.clientWidth - lien.offsetWidth) / 2;
+
+        piste.scrollTo({ left: Math.max(0, gauche), behavior: motionOn() ? "smooth" : "auto" });
+
+    }
+
+    /* -------- Navigation, titre, couleur de barre -------- */
+
+    function updateUniverseLinks(){
+
+        $$("[data-universe-link]").forEach(lien => {
+
+            const actif = lien.dataset.universeLink === state.view;
+
+            lien.classList.toggle("is-active", actif);
+
+            if(actif) lien.setAttribute("aria-current", "page"); else lien.removeAttribute("aria-current");
+
+        });
+
+        moveIndicator();
+
+    }
+
+    function moveIndicator(){
+
+        const switcher = $(".universe-switch");
+
+        const indicateur = $(".universe-indicator");
+
+        if(!switcher || !indicateur) return;
+
+        const actif = $(".universe-link.is-active", switcher);
+
+        if(!actif){
+
+            switcher.classList.remove("has-active");
+
+            return;
+
+        }
+
+        switcher.classList.add("has-active");
+
+        const props = { x: actif.offsetLeft, width: actif.offsetWidth };
+
+        if(motionOn()){
+
+            gsap.to(indicateur, { ...props, duration: 0.55, ease: "expo.out" });
+
+        }else{
+
+            indicateur.style.transform = `translateX(${props.x}px)`;
+
+            indicateur.style.width = props.width + "px";
+
+        }
+
+    }
+
+    function updateMeta(){
+
+        const en = estAnglais() ? 1 : 0;
+
+        let titre = TITLES[state.view][en];
+
+        if(state.view === "play" && state.tool && state.tool !== "hub"){
+
+            const lien = $(`.subnav-link[data-tool-link="${state.tool}"]`);
+
+            if(lien) titre = `${lien.textContent.trim()} | Chess.dev Studio`;
+
+        }
+
+        document.title = titre;
+
+        const sombre = document.body.classList.contains("dark-mode") ? 1 : 0;
+
+        $$('meta[name="theme-color"]').forEach(m => m.setAttribute("content", THEME_COLORS[state.view][sombre]));
+
+    }
+
+    /* =====================================================
+       RIDEAU DE TRANSITION ENTRE ESPACES
+    ===================================================== */
+
+    function curtain(toView, swap){
+
+        const rideau = $(".curtain");
+
+        const panneau = $(".curtain-panel");
+
+        rideau.dataset.to = toView;
+
+        gsap.timeline({ defaults: { ease: "expo.inOut" } })
+            .set(rideau, { visibility: "visible" })
+            .fromTo(panneau, { yPercent: 100 }, { yPercent: 0, duration: 0.55 })
+            .add(() => swap())
+            .to(panneau, { yPercent: -100, duration: 0.6, delay: 0.05 })
+            .set(rideau, { visibility: "hidden" });
+
+    }
+
+    /* =====================================================
+       DÉCOUPAGE DU TEXTE (mots / lettres)
+    ===================================================== */
+
+    const PIECE_TOKENS = { K:"k", Q:"q", R:"r", B:"b", N:"n", P:"p" };
+
+    function splitWords(el){
+
+        if(!el) return [];
+
+        let n = 0;
+
+        el.innerHTML = el.innerHTML.replace(/\{([KQRBNP])\}/g, (_, t) =>
+            `<span class="inline-piece inline-piece--${++n}" aria-hidden="true"><svg viewBox="0 0 45 45"><use href="#pc-${PIECE_TOKENS[t]}"/></svg></span>`);
+
+        const mots = [];
+
+        const walker = document.createTreeWalker(el, NodeFilter.SHOW_TEXT);
+
+        const noeuds = [];
+
+        while(walker.nextNode()) noeuds.push(walker.currentNode);
+
+        noeuds.forEach(noeud => {
+
+            const morceaux = noeud.textContent.split(/(\s+)/);
+
+            const frag = document.createDocumentFragment();
+
+            morceaux.forEach(m => {
+
+                if(!m) return;
+
+                if(/^\s+$/.test(m)){ frag.appendChild(document.createTextNode(m)); return; }
+
+                const span = document.createElement("span");
+
+                span.className = "w";
+
+                span.textContent = m;
+
+                frag.appendChild(span);
+
+                mots.push(span);
+
+            });
+
+            noeud.parentNode.replaceChild(frag, noeud);
+
+        });
+
+        $$(".inline-piece", el).forEach(p => mots.push(p));
+
+        return mots;
+
+    }
+
+    function splitChars(el){
+
+        if(!el) return [];
+
+        const texte = el.textContent.trim();
+
+        el.innerHTML = "";
+
+        // Texte lisible par les lecteurs d'écran, lettres animées masquées
+        const lu = document.createElement("span");
+
+        lu.className = "sr-only";
+
+        lu.textContent = texte;
+
+        el.appendChild(lu);
+
+        const visuel = document.createElement("span");
+
+        visuel.className = "chars";
+
+        visuel.setAttribute("aria-hidden", "true");
+
+        el.appendChild(visuel);
+
+        return Array.from(texte).map(c => {
+
+            const span = document.createElement("span");
+
+            span.className = "ch";
+
+            span.textContent = c === " " ? " " : c;
+
+            visuel.appendChild(span);
+
+            return span;
+
+        });
+
+    }
+
+    /* Prépare (ou re-prépare après changement de langue) les textes découpés */
+    function prepareSplits(){
+
+        $$(".reveal-words").forEach(el => {
+
+            const original = el.dataset.i18nFr !== undefined && !estAnglais()
+                ? el.dataset.i18nFr
+                : (estAnglais() && traductionsEN[el.dataset.i18n]) || el.dataset.i18nFr || el.innerHTML;
+
+            el.innerHTML = original;
+
+            splitWords(el);
+
+        });
+
+        $$(".home-title-word, .play-title .line, .learn-title .line").forEach(el => {
+
+            splitChars(el);
+
+        });
+
+    }
+
+    /* =====================================================
+       ANIMATIONS PAR VUE
+    ===================================================== */
+
+    const MOTION = {
+
+        /* ---------- ACCUEIL ---------- */
+        home(){
+
+            if(!motionOn()) return;
+
+            const chars = $$(".home-title-word .ch");
+
+            const intro = gsap.timeline({ delay: state.firstRender ? 0.15 : 0.35 });
+
+            if(!state.quiet) intro
+                .from(chars, { yPercent: 110, rotate: 6, duration: 1.1, stagger: 0.06, ease: "expo.out" })
+                .from(".home-hero-king", { yPercent: -60, rotate: -14, opacity: 0, duration: 1.2, ease: "back.out(1.6)" }, "-=0.8")
+                .from(".home-floaters .floater", { scale: 0, rotate: -40, duration: 0.8, stagger: 0.12, ease: "back.out(2)" }, "-=0.7")
+                .from(".home-hero-eyebrow, .home-hero-intro > *, .home-quote", { y: 24, opacity: 0, duration: 0.7, stagger: 0.08 }, "-=0.6");
+
+            // Parallaxe au scroll : le mot glisse moins vite que le roi
+            gsap.to(".home-title-word", {
+                yPercent: 18, ease: "none",
+                scrollTrigger: { trigger: ".home-hero", start: "top top", end: "bottom top", scrub: true }
+            });
+
+            gsap.to(".home-hero-king", {
+                yPercent: -22, rotate: 6, ease: "none",
+                scrollTrigger: { trigger: ".home-hero", start: "top top", end: "bottom top", scrub: true }
+            });
+
+            $$(".home-floaters .floater").forEach((f, i) => {
+
+                gsap.to(f, { yPercent: (i % 2 ? -1 : 1) * 12, rotate: (i % 2 ? -1 : 1) * 8, duration: 2.6 + i * 0.4, repeat: -1, yoyo: true, ease: "sine.inOut" });
+
+            });
+
+            mouseParallax(".home-hero", ".home-floaters .floater", 22);
+
+            // Manifeste : mots révélés au scroll
+            const mots = $$(".home-manifesto .w, .home-manifesto .inline-piece");
+
+            gsap.fromTo(mots, { opacity: 0.12 }, {
+                opacity: 1, stagger: 0.05, ease: "none",
+                scrollTrigger: { trigger: ".home-manifesto", start: "top 75%", end: "bottom 55%", scrub: true }
+            });
+
+            gsap.from(".home-manifesto .inline-piece svg", {
+                scale: 0, rotate: -30, stagger: 0.15, ease: "back.out(2.4)", duration: 0.8,
+                scrollTrigger: { trigger: ".home-manifesto", start: "top 70%" }
+            });
+
+            // Portails
+            enter(null, ".portal", {
+                y: 90, opacity: 0, rotate: (i) => (i ? 3 : -3), stagger: 0.12, duration: 1.1,
+                scrollTrigger: { trigger: ".home-portals", start: "top 85%" }
+            });
+
+            gsap.from(".portal-piece", {
+                y: 60, rotate: -25, scale: 0.6, stagger: 0.12, duration: 1.2, ease: "back.out(1.8)",
+                scrollTrigger: { trigger: ".home-portals", start: "top 75%" }
+            });
+
+            // Chiffres
+            gsap.from(".stat", {
+                y: 60, opacity: 0, stagger: 0.1,
+                scrollTrigger: { trigger: ".stats-list", start: "top 85%" }
+            });
+
+        },
+
+        /* ---------- JOUER : hub ---------- */
+        playHub(){
+
+            if(!motionOn()) return;
+
+            const tl = gsap.timeline({ delay: 0.1 });
+
+            if(!state.quiet) tl
+                .from(".play-title .ch", { yPercent: 115, duration: 1, stagger: 0.035, ease: "expo.out" })
+                .from(".play-hero .eyebrow, .play-hero .lead", { y: 20, opacity: 0, stagger: 0.08, duration: 0.6 }, "-=0.7")
+                .from(".play-floaters .floater", { scale: 0, rotate: 60, stagger: 0.1, duration: 0.9, ease: "back.out(2)" }, "-=0.8")
+                ;
+
+            if(!state.quiet) enter(tl, ".bento-card", { y: 80, opacity: 0, rotate: (i) => [-3, 2, -2, 3, -1][i] || 0, stagger: 0.07, duration: 0.9, ease: "back.out(1.3)" }, "-=0.6");
+
+            $$(".play-floaters .floater").forEach((f, i) => {
+
+                gsap.to(f, { yPercent: (i % 2 ? 1 : -1) * 14, rotate: (i % 2 ? 10 : -10), duration: 2.2 + i * 0.5, repeat: -1, yoyo: true, ease: "sine.inOut" });
+
+            });
+
+            mouseParallax(".play-hero", ".play-floaters .floater", 26, "tool");
+
+            // Survol des cartes : légère inclinaison qui suit la souris
+            $$(".bento-card").forEach(carte => {
+
+                const qx = gsap.quickTo(carte, "rotationY", { duration: 0.5, ease: "power3" });
+
+                const qy = gsap.quickTo(carte, "rotationX", { duration: 0.5, ease: "power3" });
+
+                const lift = gsap.quickTo(carte, "y", { duration: 0.4, ease: "power3" });
+
+                listen(carte, "pointerenter", () => lift(-5), "tool");
+
+                listen(carte, "pointermove", e => {
+
+                    if(e.pointerType !== "mouse") return;
+
+                    const r = carte.getBoundingClientRect();
+
+                    qx(((e.clientX - r.left) / r.width - 0.5) * 8);
+
+                    qy(-((e.clientY - r.top) / r.height - 0.5) * 8);
+
+                }, "tool");
+
+                listen(carte, "pointerleave", () => { qx(0); qy(0); lift(0); }, "tool");
+
+            });
+
+        },
+
+        /* ---------- JOUER : un outil ---------- */
+        tool(panel){
+
+            if(!motionOn() || state.quiet) return;
+
+            const tl = gsap.timeline();
+
+            tl
+                .from($(".tool-num", panel), { scale: 0, rotate: -90, duration: 0.6, ease: "back.out(2)" })
+                .from($(".tool-title", panel), { yPercent: 60, opacity: 0, duration: 0.8, ease: "expo.out" }, "-=0.4")
+                .from($(".tool-lead", panel), { y: 16, opacity: 0, duration: 0.6 }, "-=0.5")
+                .from($(".tool-window", panel), { y: 70, opacity: 0, rotate: 1.5, duration: 0.9, ease: "expo.out" }, "-=0.55")
+                .add("contenu", "-=0.6");
+
+            // Cases de l'échiquier : apparition en vague depuis le centre (grille 8×8)
+            $$(".echiquier-plateau", panel).forEach(plateau => {
+
+                const cases = $$(".echiquier-case", plateau);
+
+                if(cases.length === 64) tl.from(cases, { scale: 0.6, opacity: 0, duration: 0.4, stagger: { each: 0.006, from: "center", grid: [8, 8] }, ease: "back.out(2)" }, "contenu");
+
+            });
+
+            enter(tl, $$(".quiz-question, .quiz-reponse-btn, .horloge-pendule", panel), { y: 30, opacity: 0, duration: 0.6, stagger: 0.06, ease: "back.out(1.6)" }, "contenu");
+
+        },
+
+        /* ---------- APPRENDRE ---------- */
+        learn(){
+
+            const view = document.getElementById("view-learn");
+
+            // Barre de lecture et chapitre actif (toujours actifs, même sans animation)
+            ScrollTrigger.create({
+                trigger: view, start: "top top", end: "bottom bottom",
+                onUpdate: self => { const barre = $(".read-progress-bar"); if(barre) barre.style.transform = `scaleX(${self.progress})`; }
+            });
+
+            $$(".chapter", view).forEach(ch => {
+
+                ScrollTrigger.create({
+                    trigger: ch, start: "top 45%", end: "bottom 45%",
+                    onToggle: self => { if(self.isActive) setActiveChapter(ch.dataset.chapter); },
+                    onLeaveBack: () => { if(ch === $(".chapter", view)) setActiveChapter(null); }
+                });
+
+            });
+
+            if(!motionOn()) return;
+
+            // Hero
+            if(!state.quiet) gsap.timeline({ delay: 0.1 })
+                .from(".learn-hero-grid", { scaleY: 0, transformOrigin: "top", duration: 1.4, ease: "expo.inOut" })
+                .from(".learn-title .ch", { yPercent: 115, duration: 1, stagger: 0.025, ease: "expo.out" }, "-=1")
+                .from(".learn-hero-eyebrow, .learn-hero-lead", { y: 20, opacity: 0, stagger: 0.1, duration: 0.7 }, "-=0.6")
+                .from(".learn-hero-card", { x: -60, opacity: 0, duration: 0.9 }, "-=0.6")
+                .from(".board-drawing path, .board-drawing circle", { opacity: 0, scale: 0.6, transformOrigin: "50% 50%", stagger: 0.08, duration: 0.5 }, "-=0.6");
+
+            // Titres de chapitre : montée masquée
+            $$(".chapter-head", view).forEach(tete => {
+
+                const tl = gsap.timeline({ scrollTrigger: { trigger: tete, start: "top 82%" } })
+                    .from($(".chapter-num", tete), { scale: 0, rotate: -120, duration: 0.7, ease: "back.out(2)" })
+                    .from($(".chapter-title", tete), { yPercent: 40, opacity: 0, duration: 1, ease: "expo.out" }, "-=0.45");
+
+                const lead = $(".chapter-lead", tete);
+
+                if(lead) tl.from(lead, { y: 20, opacity: 0, duration: 0.7 }, "-=0.6");
+
+            });
+
+            // Cartes de pièces
+            enter(null, ".piece-card", {
+                y: 60, opacity: 0, rotate: (i) => (i % 2 ? 3 : -3), stagger: 0.07, duration: 0.8, ease: "back.out(1.4)",
+                scrollTrigger: { trigger: ".pieces-grid", start: "top 85%" }
+            });
+
+            // Frise horizontale épinglée (desktop) — défilement natif sur mobile
+            const mm = gsap.matchMedia();
+
+            mm.add("(min-width: 900px)", () => {
+
+                const zone = $("[data-hscroll]", view);
+
+                const piste = zone && $(".hscroll-track", zone);
+
+                if(!piste) return;
+
+                const distance = () => Math.max(0, piste.scrollWidth - zone.clientWidth);
+
+                gsap.to(piste, {
+                    x: () => -distance(), ease: "none",
+                    scrollTrigger: {
+                        trigger: zone, start: "center center", end: () => "+=" + distance(),
+                        pin: true, scrub: 0.6, invalidateOnRefresh: true, anticipatePin: 1
+                    }
+                });
+
+                // Éventail d'ouvertures : les cartes partent d'une pile et se déploient
+                const fan = $("[data-fan]", view);
+
+                if(fan){
+
+                    const cartes = $$(".fan-card", fan);
+
+                    gsap.from(cartes, {
+                        x: (i, el) => fan.clientWidth / 2 - (el.offsetLeft + el.offsetWidth / 2),
+                        y: (i, el) => fan.clientHeight / 2 - (el.offsetTop + el.offsetHeight / 2),
+                        rotate: (i) => (i - cartes.length / 2) * 7,
+                        scale: 0.8,
+                        ease: "none",
+                        stagger: 0.02,
+                        scrollTrigger: { trigger: fan, start: "top 85%", end: "top 20%", scrub: 0.8, invalidateOnRefresh: true }
+                    });
+
+                }
+
+            });
+
+            mm.add("(max-width: 899px)", () => {
+
+                gsap.from(".fan-card", {
+                    y: 60, opacity: 0, stagger: 0.08,
+                    scrollTrigger: { trigger: "[data-fan]", start: "top 85%" }
+                });
+
+            });
+
+            // Champions : nom géant en parallaxe horizontale, photo dévoilée
+            $$(".champion", view).forEach((c, i) => {
+
+                gsap.fromTo($(".champion-giant", c), { xPercent: i % 2 ? 12 : -12 }, {
+                    xPercent: i % 2 ? -12 : 12, ease: "none",
+                    scrollTrigger: { trigger: c, start: "top bottom", end: "bottom top", scrub: true }
+                });
+
+                gsap.timeline({ scrollTrigger: { trigger: c, start: "top 75%" } })
+                    .from($(".champion-photo", c), { clipPath: "inset(100% 0% 0% 0%)", duration: 1.2, ease: "expo.inOut" })
+                    .from($(".champion-photo img", c), { scale: 1.35, duration: 1.6, ease: "expo.out" }, "<")
+                    .from($$(".champion-info > *", c), { y: 30, opacity: 0, stagger: 0.08, duration: 0.7 }, "-=1");
+
+            });
+
+            // IA, bienfaits, ressources
+            gsap.from(".ai-step", { y: 80, opacity: 0, stagger: 0.12, scrollTrigger: { trigger: ".ai-steps", start: "top 80%" } });
+
+            gsap.from(".ai-date", { yPercent: 100, opacity: 0, stagger: 0.12, duration: 1.1, ease: "expo.out", scrollTrigger: { trigger: ".ai-steps", start: "top 80%" } });
+
+            gsap.from(".benefit", { y: 50, opacity: 0, stagger: 0.1, scrollTrigger: { trigger: ".benefits", start: "top 85%" } });
+
+            gsap.from(".resource-col", { y: 50, opacity: 0, stagger: 0.1, scrollTrigger: { trigger: ".resources", start: "top 85%" } });
+
+            gsap.from(".big-quote p", { y: 40, opacity: 0, duration: 1.2, scrollTrigger: { trigger: ".conclusion", start: "top 80%" } });
+
+            gsap.from(".legend-list li", { x: -30, opacity: 0, stagger: 0.05, scrollTrigger: { trigger: ".legend-list", start: "top 85%" } });
+
+        }
+
+    };
+
+    const VIEW_MOTION = {
+        home: MOTION.home,
+        play: () => {},        // l'outil actif gère ses propres animations
+        learn: MOTION.learn
+    };
+
+    /* -------- Parallaxe à la souris (desktop) -------- */
+
+    function mouseParallax(zoneSel, itemsSel, force, bucket = "view"){
+
+        if(!motionOn() || !window.matchMedia("(pointer: fine)").matches) return;
+
+        const zone = $(zoneSel);
+
+        if(!zone) return;
+
+        const items = $$(itemsSel).map((el, i) => ({
+            x: gsap.quickTo(el, "x", { duration: 0.9, ease: "power3" }),
+            y: gsap.quickTo(el, "y", { duration: 0.9, ease: "power3" }),
+            k: (i + 1) / 2
+        }));
+
+        const surMouvement = e => {
+
+            const r = zone.getBoundingClientRect();
+
+            const nx = (e.clientX - r.left) / r.width - 0.5;
+
+            const ny = (e.clientY - r.top) / r.height - 0.5;
+
+            items.forEach(it => { it.x(nx * force * it.k); it.y(ny * force * it.k); });
+
+        };
+
+        listen(zone, "pointermove", surMouvement, bucket);
+
+    }
+
+    /* =====================================================
+       MARQUEE (défilement infini, accélère avec le scroll)
+    ===================================================== */
+
+    function initMarquees(){
+
+        $$(".marquee").forEach(m => {
+
+            const piste = $(".marquee-track", m);
+
+            if(!piste || piste.dataset.cloned) return;
+
+            // Duplique le contenu pour une boucle sans couture
+            const clone = piste.cloneNode(true);
+
+            clone.setAttribute("aria-hidden", "true");
+
+            $$("a", clone).forEach(a => a.setAttribute("tabindex", "-1"));
+
+            m.appendChild(clone);
+
+            piste.dataset.cloned = "1";
+
+            if(!motionOn()){ m.classList.add("is-static"); return; }
+
+            const pistes = $$(".marquee-track", m);
+
+            const sens = m.classList.contains("marquee--reverse") ? 1 : -1;
+
+            const vitesse = Number(m.dataset.speed) || 40;
+
+            const largeur = () => piste.offsetWidth;
+
+            const tween = gsap.fromTo(pistes, { xPercent: sens > 0 ? -100 : 0 }, {
+                xPercent: sens > 0 ? 0 : -100, ease: "none", repeat: -1,
+                duration: () => largeur() / vitesse
+            });
+
+            let reset;
+
+            ScrollTrigger.create({
+                trigger: m, start: "top bottom", end: "bottom top",
+                onUpdate: self => {
+                    const v = Math.min(4, 1 + Math.abs(self.getVelocity()) / 600);
+                    gsap.to(tween, { timeScale: v, duration: 0.2, overwrite: true });
+                    clearTimeout(reset);
+                    reset = setTimeout(() => gsap.to(tween, { timeScale: 1, duration: 0.8, overwrite: true }), 120);
+                }
+            });
+
+            m.addEventListener("pointerenter", () => gsap.to(tween, { timeScale: 0.25, duration: 0.5, overwrite: true }));
+
+            m.addEventListener("pointerleave", () => gsap.to(tween, { timeScale: 1, duration: 0.5, overwrite: true }));
+
+        });
+
+    }
+
+    /* =====================================================
+       PIED DE PAGE : mot géant
+    ===================================================== */
+
+    function initFooter(){
+
+        if(!motionOn()) return;
+
+        gsap.from(".footer-giant", {
+            yPercent: 60, ease: "none",
+            scrollTrigger: { trigger: ".site-footer", start: "top bottom", end: "bottom bottom", scrub: true }
+        });
+
+    }
+
+    /* =====================================================
+       BARRE SUPÉRIEURE : fond au scroll, masquée en descendant
+    ===================================================== */
+
+    function initTopbar(){
+
+        const barre = $("#topbar");
+
+        let dernierY = window.scrollY;
+
+        let ticking = false;
+
+        const maj = () => {
+
+            const y = window.scrollY;
+
+            barre.classList.toggle("is-scrolled", y > 24);
+
+            const descend = y > dernierY && y > 240;
+
+            document.body.classList.toggle("topbar-hidden", descend);
+
+            dernierY = y;
+
+            ticking = false;
+
+        };
+
+        window.addEventListener("scroll", () => {
+
+            if(!ticking){ requestAnimationFrame(maj); ticking = true; }
+
+        }, { passive: true });
+
+        window.addEventListener("resize", () => moveIndicator());
+
+    }
+
+    /* =====================================================
+       LIENS VERS UNE OUVERTURE PRÉCISE
+    ===================================================== */
+
+    function initOpeningLinks(){
+
+        // Un clic sur le lien de la route actuelle ne déclenche pas hashchange : on rejoue la route
+        document.addEventListener("click", e => {
+
+            const a = e.target.closest('a[href^="#/"]');
+
+            if(!a || a.hasAttribute("data-ouverture-link")) return;
+
+            if(a.getAttribute("href") === location.hash){
+
+                e.preventDefault();
+
+                const route = parse(location.hash);
+
+                if(route.view === "learn") goToChapter(route.chapter, false);
+
+                else window.scrollTo({ top: 0, behavior: motionOn() ? "smooth" : "auto" });
+
+            }
+
+        });
+
+        document.addEventListener("click", e => {
+
+            const lien = e.target.closest("[data-ouverture-link]");
+
+            if(!lien) return;
+
+            state.pendingOpening = lien.dataset.ouvertureLink;
+
+            if(state.view === "play" && state.tool === "ouvertures"){
+
+                e.preventDefault();
+
+                showTool("ouvertures", false);
+
+            }
+
+        });
+
+    }
+
+    /* =====================================================
+       CHANGEMENTS DE LANGUE ET DE THÈME
+    ===================================================== */
+
+    function onLanguageChange(){
+
+        prepareSplits();
+
+        updateMeta();
+
+        moveIndicator();
+
+        // Rejoue la vue active avec les textes re-découpés
+        if(hasGsap){
+
+            if(state.ctx){ state.ctx.revert(); }
+
+            if(state.toolCtx){ state.toolCtx.revert(); state.toolCtx = null; }
+
+            runCleanups("view");
+
+            runCleanups("tool");
+
+            const view = state.view;
+
+            // Rejoue sans les animations d'entrée (on ne fait que re-découper les textes)
+            state.quiet = true;
+
+            state.ctx = gsap.context(() => VIEW_MOTION[view]?.(), document.getElementById(VIEWS[view]));
+
+            if(view === "play"){
+
+                const tool = state.tool;
+
+                state.tool = null;
+
+                showTool(tool, true);
+
+            }
+
+            state.quiet = false;
+
+            ScrollTrigger.refresh();
+
+        }
+
+    }
+
+    function observeTheme(){
+
+        new MutationObserver(() => updateMeta()).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+
+    }
+
+    /* =====================================================
+       INITIALISATION
+    ===================================================== */
+
+    function init(){
+
+        document.documentElement.classList.add(motionOn() ? "motion" : "no-motion");
+
+        prepareSplits();
+
+        initMarquees();
+
+        initTopbar();
+
+        initOpeningLinks();
+
+        initFooter();
+
+        observeTheme();
+
+        document.addEventListener("langue:change", onLanguageChange);
+
+        window.addEventListener("hashchange", onHashChange);
+
+        // Lien d'évitement : ne pas casser le routeur
+        const skip = $(".skip-link");
+
+        if(skip) skip.addEventListener("click", e => { e.preventDefault(); $("#contenu").focus(); });
+
+        onHashChange();
+
+        // Les polices changent les mesures : recalcul une fois chargées
+        if(document.fonts && hasGsap){
+
+            document.fonts.ready.then(() => { moveIndicator(); ScrollTrigger.refresh(); });
+
+        }
+
+        if(hasGsap) window.addEventListener("load", () => ScrollTrigger.refresh());
+
+    }
+
+    return { init };
+
+})();
+
+window.ChessApp = ChessApp;

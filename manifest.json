@@ -1,13 +1,13 @@
 {
     "name": "Chess.dev Studio",
     "short_name": "Chess.dev",
-    "description": "L'univers des échecs : histoire, règles, ouvertures, champions, IA, analyse de parties et puzzles tactiques.",
+    "description": "Jouer, s'entraîner, apprendre : puzzles, analyse Stockfish, ouvertures, histoire et champions.",
     "start_url": "./",
     "scope": "./",
     "display": "standalone",
     "orientation": "portrait-primary",
-    "background_color": "#ffffff",
-    "theme_color": "#2563eb",
+    "background_color": "#f3efe6",
+    "theme_color": "#f3efe6",
     "lang": "fr",
     "icons": [
         {
