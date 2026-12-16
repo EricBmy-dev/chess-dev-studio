@@ -1848,8 +1848,10 @@ const ChessApp = (() => {
 
                 const c = centre();
 
+                arreterChute();
+
                 // Point de prise sur le sticker : il reste sous le doigt
-                depart = { gx: e.clientX - c.x, gy: e.clientY - c.y, vx: e.clientX };
+                depart = { gx: e.clientX - c.x, gy: e.clientY - c.y, vx: e.clientX, pts: [] };
 
                 st.classList.remove("is-dropped");
                 st.classList.add("is-dragging");
@@ -1874,19 +1876,131 @@ const ChessApp = (() => {
                 depart.vx = e.clientX;
                 st.style.setProperty("--drag-r", v.toFixed(1) + "deg");
 
+                // Derniers points du geste : donnent l'élan au lâcher
+                const t = performance.now();
+                depart.pts.push({ x: e.clientX, y: e.clientY, t });
+                while(depart.pts.length > 2 && t - depart.pts[0].t > 90) depart.pts.shift();
+
             });
+
+            /* -------- Chute : gravité, rebonds, rotation -------- */
+
+            let chute = null;
+
+            const arreterChute = () => {
+                if(chute){ cancelAnimationFrame(chute.raf); chute = null; }
+                st.classList.remove("is-falling");
+            };
+
+            const tomber = (vx, vy) => {
+
+                const stage = st.closest(".home-stage") || st.closest(".home-hero");
+
+                if(!stage) return;
+
+                let rot = parseFloat(st.style.getPropertyValue("--drag-r")) || 0;
+                let w = vx * 0.12;          // vitesse de rotation (deg/s)
+                let prec = performance.now();
+                let calme = 0;
+
+                st.style.setProperty("--spin", rot + "deg");
+                st.classList.add("is-falling");
+
+                const G = 2600;             // gravité (px/s²)
+
+                const pas = maintenant => {
+
+                    const dt = Math.min(0.032, (maintenant - prec) / 1000);
+                    prec = maintenant;
+
+                    const zone = stage.getBoundingClientRect();
+
+                    // Accueil masqué (autre page) : on arrête
+                    if(!zone.height){ arreterChute(); return; }
+
+                    vy += G * dt;
+                    rot += w * dt;
+
+                    let mx = vx * dt, my = vy * dt;
+
+                    st.style.setProperty("--spin", rot.toFixed(1) + "deg");
+
+                    const avant = st.getBoundingClientRect();
+                    const sol = zone.bottom;
+                    const gauche = zone.left, droite = zone.right;
+
+                    // Collisions prévues sur la boîte du sticker
+                    if(avant.bottom + my > sol){
+                        my = sol - avant.bottom;
+                        if(Math.abs(vy) > 260){
+                            vy = -vy * 0.42;            // rebond amorti
+                            w = w * 0.6 + vx * 0.08;
+                        }else{
+                            vy = 0;
+                        }
+                        vx *= 0.82;                     // frottement au sol
+                        w *= 0.85;
+                    }
+
+                    if(avant.left + mx < gauche){ mx = gauche - avant.left; vx = Math.abs(vx) * 0.5; w = -w * 0.6; }
+                    if(avant.right + mx > droite){ mx = droite - avant.right; vx = -Math.abs(vx) * 0.5; w = -w * 0.6; }
+
+                    const d = versLocal(mx, my);
+                    st.style.setProperty("--dx", (lire("--dx") + d.x).toFixed(1) + "px");
+                    st.style.setProperty("--dy", (lire("--dy") + d.y).toFixed(1) + "px");
+
+                    const auSol = sol - (avant.bottom + my) < 1.5;
+
+                    calme = auSol && Math.abs(vx) < 25 && vy === 0 ? calme + 1 : 0;
+
+                    if(calme > 6){
+
+                        // Posé : il garde l'angle de sa chute
+                        const angle = ((rot % 360) + 540) % 360 - 180;
+                        chute = null;
+                        st.classList.remove("is-falling");
+                        st.style.setProperty("--st-r", angle.toFixed(1) + "deg");
+                        st.classList.add("is-dropped");
+                        return;
+
+                    }
+
+                    chute.raf = requestAnimationFrame(pas);
+
+                };
+
+                chute = { raf: requestAnimationFrame(pas) };
+
+            };
 
             const lacher = () => {
 
                 if(!depart) return;
 
+                const pts = depart.pts;
+
                 depart = null;
                 st.classList.remove("is-dragging");
 
-                // Recollé avec une nouvelle petite inclinaison
-                st.style.setProperty("--st-r", (Math.random() * 16 - 8).toFixed(1) + "deg");
+                // Sans animations : il reste là où on le lâche
+                if(!motionOn()){
+                    st.style.setProperty("--st-r", (Math.random() * 16 - 8).toFixed(1) + "deg");
+                    return;
+                }
 
-                if(motionOn()){ void st.getBoundingClientRect(); st.classList.add("is-dropped"); }
+                // Élan du geste (px/s)
+                let vx = 0, vy = 0;
+
+                if(pts.length >= 2){
+                    const a = pts[0], b = pts[pts.length - 1];
+                    const dt = Math.max(16, b.t - a.t) / 1000;
+                    if(performance.now() - b.t < 120){
+                        vx = Math.max(-2200, Math.min(2200, (b.x - a.x) / dt));
+                        vy = Math.max(-2200, Math.min(2200, (b.y - a.y) / dt));
+                    }
+                }
+
+                tomber(vx, vy);
 
             };
 
@@ -1895,6 +2009,7 @@ const ChessApp = (() => {
             st.addEventListener("animationend", () => st.classList.remove("is-dropped"));
 
             st.addEventListener("dblclick", () => {
+                arreterChute();
                 st.style.removeProperty("--dx");
                 st.style.removeProperty("--dy");
                 st.style.removeProperty("--st-r");
