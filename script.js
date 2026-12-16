@@ -1,5 +1,5 @@
 /* =====================================================
-   CHESS.DEV STUDIO V6
+   CHESS.DEV STUDIO V7
    MODULE 0
    CONFIGURATION GLOBALE
 ===================================================== */
@@ -12,7 +12,7 @@
 
 const CONFIG = {
 
-    version: "6.0",
+    version: "7.0",
 
     siteName: "Chess.dev Studio",
 
@@ -114,25 +114,7 @@ const App={
 
     html:document.documentElement,
 
-    progressBar:$("progress-bar"),
-
-    searchInput:$("searchInput"),
-
-    themeButton:$("theme-toggle"),
-
-    readingTime:$("reading-time"),
-
-    readingProgress:$("reading-progress"),
-
-    wordCount:$("word-count"),
-
-    visitTime:$("visit-time"),
-
-    navToggle:$("nav-toggle"),
-
-    navMenu:$("nav-menu"),
-
-    backToTop:$("back-to-top")
+    themeButton:$("theme-toggle")
 
 };
 
@@ -259,6 +241,28 @@ log("✅ Module 1 chargé");
 
 const THEME_KEY = "chessdev-theme";
 
+/* -------- Libellé accessible du bouton de thème (icône seule en V7) -------- */
+
+function majBoutonTheme(){
+
+    if(!App.themeButton) return;
+
+    const sombre = App.body.classList.contains("dark-mode");
+
+    const estAnglais = (typeof langueActuelle !== "undefined") && langueActuelle === "en";
+
+    const libelle = sombre
+        ? (estAnglais ? "Switch to light mode" : "Passer en mode clair")
+        : (estAnglais ? "Switch to dark mode" : "Passer en mode sombre");
+
+    App.themeButton.setAttribute("aria-label", libelle);
+
+    App.themeButton.setAttribute("title", libelle);
+
+    App.themeButton.setAttribute("aria-pressed", sombre ? "true" : "false");
+
+}
+
 /* =====================================================
    CHARGEMENT DU THÈME
 ===================================================== */
@@ -280,7 +284,7 @@ function chargerTheme(){
 
         if(App.themeButton){
 
-            App.themeButton.textContent = estAnglais ? "☀️ Light mode" : "☀️ Mode clair";
+            majBoutonTheme();
 
         }
 
@@ -290,7 +294,7 @@ function chargerTheme(){
 
         if(App.themeButton){
 
-            App.themeButton.textContent = estAnglais ? "🌙 Dark mode" : "🌙 Mode sombre";
+            majBoutonTheme();
 
         }
 
@@ -320,9 +324,7 @@ function changerTheme(){
 
     if(App.themeButton){
 
-        App.themeButton.textContent = sombre
-            ? (estAnglais ? "☀️ Light mode" : "☀️ Mode clair")
-            : (estAnglais ? "🌙 Dark mode" : "🌙 Mode sombre");
+        majBoutonTheme();
 
     }
 
@@ -351,220 +353,6 @@ function initialiserTheme(){
 }
 
 log("✅ Module 2 chargé");
-/* =====================================================
-   MODULE 3
-   BARRE DE PROGRESSION
-===================================================== */
-
-/* =====================================================
-   CALCUL DE LA PROGRESSION
-===================================================== */
-
-function mettreAJourProgression(){
-
-    if(!App.progressBar) return;
-
-    const hauteurPage =
-
-        document.documentElement.scrollHeight -
-        window.innerHeight;
-
-    if(hauteurPage <= 0){
-
-        App.progressBar.style.width = "0%";
-
-        return;
-
-    }
-
-    const progression =
-
-        (window.scrollY / hauteurPage) * 100;
-
-    App.progressBar.style.width =
-
-        Math.min(progression,100) + "%";
-
-}
-
-/* =====================================================
-   INITIALISATION
-===================================================== */
-
-function initialiserBarreProgression(){
-
-    mettreAJourProgression();
-
-    window.addEventListener(
-
-        "scroll",
-
-        throttle(
-
-            mettreAJourProgression,
-
-            15
-
-        )
-
-    );
-
-    window.addEventListener(
-
-        "resize",
-
-        mettreAJourProgression
-
-    );
-
-}
-
-log("✅ Module 3 chargé");
-/* =====================================================
-   MODULE 4
-   RECHERCHE INSTANTANÉE
-===================================================== */
-
-/* =====================================================
-   NORMALISATION DU TEXTE
-===================================================== */
-
-function normaliserTexte(texte){
-
-    return texte
-        .toLowerCase()
-        .normalize("NFD")
-        .replace(/[\u0300-\u036f]/g,"");
-
-}
-
-/* =====================================================
-   RECHERCHE
-===================================================== */
-
-function rechercherContenu(){
-
-    if(!App.searchInput) return;
-
-    const recherche = normaliserTexte(
-
-        App.searchInput.value.trim()
-
-    );
-
-    const sections = $$$(".search-item");
-
-    sections.forEach(section=>{
-
-        const contenu = normaliserTexte(
-
-            section.textContent
-
-        );
-
-        if(
-
-            recherche === "" ||
-
-            contenu.includes(recherche)
-
-        ){
-
-            section.style.display="block";
-
-        }
-
-        else{
-
-            section.style.display="none";
-
-        }
-
-    });
-
-}
-
-/* =====================================================
-   INITIALISATION
-===================================================== */
-
-function initialiserRecherche(){
-
-    if(!App.searchInput) return;
-
-    App.searchInput.addEventListener(
-
-        "input",
-
-        debounce(
-
-            rechercherContenu,
-
-            200
-
-        )
-
-    );
-
-}
-
-log("✅ Module 4 chargé");
-/* =====================================================
-   MODULE 5
-   ANIMATIONS D'APPARITION
-===================================================== */
-
-/* =====================================================
-   OBSERVER
-===================================================== */
-
-const observerAnimations = new IntersectionObserver(
-
-    (entries)=>{
-
-        entries.forEach(entry=>{
-
-            if(entry.isIntersecting){
-
-                entry.target.classList.add("visible");
-
-            }
-
-        });
-
-    },
-
-    {
-
-        threshold:0.15,
-
-        rootMargin:"0px 0px -50px 0px"
-
-    }
-
-);
-
-/* =====================================================
-   INITIALISATION
-===================================================== */
-
-function initialiserAnimations(){
-
-    const elements = document.querySelectorAll(
-
-        ".fade-section, .fade-up"
-
-    );
-
-    elements.forEach(element=>{
-
-        observerAnimations.observe(element);
-
-    });
-
-}
-
-log("✅ Module 5 chargé");
 /* =====================================================
    MODULE 6
    COMPTEURS ANIMÉS
@@ -675,408 +463,6 @@ function initialiserCompteurs(){
 }
 
 log("✅ Module 6 chargé");
-/* =====================================================
-   MODULE 7
-   STATISTIQUES DE LECTURE
-===================================================== */
-
-/* =====================================================
-   CALCUL DES STATISTIQUES
-===================================================== */
-
-function calculerStatistiquesLecture(){
-
-    const texte = document.body.innerText;
-
-    const mots = texte
-        .trim()
-        .split(/\s+/)
-        .filter(Boolean).length;
-
-    const temps = Math.max(
-
-        1,
-
-        Math.ceil(
-
-            mots / CONFIG.lectureMotsMinute
-
-        )
-
-    );
-
-    if(App.wordCount){
-
-        App.wordCount.textContent =
-
-            formatNombre(mots);
-
-    }
-
-    if(App.readingTime){
-
-        App.readingTime.textContent =
-
-            temps + " min";
-
-    }
-
-}
-
-/* =====================================================
-   PROGRESSION DE LECTURE
-===================================================== */
-
-function mettreAJourLecture(){
-
-    if(!App.readingProgress) return;
-
-    const hauteur =
-
-        document.documentElement.scrollHeight -
-        window.innerHeight;
-
-    if(hauteur <= 0){
-
-        App.readingProgress.textContent = "100%";
-
-        return;
-
-    }
-
-    const progression = Math.min(
-
-        100,
-
-        Math.round(
-
-            window.scrollY / hauteur * 100
-
-        )
-
-    );
-
-    App.readingProgress.textContent =
-
-        progression + "%";
-
-}
-
-/* =====================================================
-   INITIALISATION
-===================================================== */
-
-function initialiserLecture(){
-
-    calculerStatistiquesLecture();
-
-    mettreAJourLecture();
-
-    window.addEventListener(
-
-        "scroll",
-
-        throttle(
-
-            mettreAJourLecture,
-
-            20
-
-        )
-
-    );
-
-    window.addEventListener(
-
-        "resize",
-
-        mettreAJourLecture
-
-    );
-
-}
-
-log("✅ Module 7 chargé");
-/* =====================================================
-   MODULE 8
-   TEMPS DE VISITE
-===================================================== */
-
-let debutVisite = Date.now();
-
-/* =====================================================
-   MISE À JOUR DU CHRONOMÈTRE
-===================================================== */
-
-function mettreAJourTempsVisite(){
-
-    if(!App.visitTime) return;
-
-    const secondes = Math.floor(
-
-        (Date.now() - debutVisite) / 1000
-
-    );
-
-    const minutes = Math.floor(
-
-        secondes / 60
-
-    );
-
-    const reste = secondes % 60;
-
-    App.visitTime.textContent =
-
-        String(minutes).padStart(2,"0") +
-
-        ":" +
-
-        String(reste).padStart(2,"0");
-
-}
-
-/* =====================================================
-   INITIALISATION
-===================================================== */
-
-function initialiserTempsVisite(){
-
-    mettreAJourTempsVisite();
-
-    setInterval(
-
-        mettreAJourTempsVisite,
-
-        1000
-
-    );
-
-}
-
-log("✅ Module 8 chargé");
-/* =====================================================
-   MODULE 9
-   GESTION DES MODALES
-===================================================== */
-
-/* =====================================================
-   OUVRIR UNE MODALE
-===================================================== */
-
-function ouvrirModal(id){
-
-    const modal = $(id);
-
-    if(!modal) return;
-
-    modal.style.display = "flex";
-
-    document.body.style.overflow = "hidden";
-
-}
-
-/* =====================================================
-   FERMER UNE MODALE
-===================================================== */
-
-function fermerModal(id){
-
-    const modal = $(id);
-
-    if(!modal) return;
-
-    modal.style.display = "none";
-
-    document.body.style.overflow = "";
-
-}
-
-/* =====================================================
-   FERMETURE AU CLIC EXTÉRIEUR
-===================================================== */
-
-function fermerSiExterieur(event){
-
-    if(event.target.classList.contains("modal")){
-
-        event.target.style.display = "none";
-
-        document.body.style.overflow = "";
-
-    }
-
-}
-
-/* =====================================================
-   INITIALISATION
-===================================================== */
-
-function initialiserModales(){
-
-    $$$(".modal").forEach(modal=>{
-
-        modal.addEventListener(
-
-            "click",
-
-            fermerSiExterieur
-
-        );
-
-    });
-
-    document.addEventListener(
-
-        "keydown",
-
-        event=>{
-
-            if(event.key!=="Escape") return;
-
-            $$$(".modal").forEach(modal=>{
-
-                modal.style.display="none";
-
-            });
-
-            document.body.style.overflow="";
-
-        }
-
-    );
-
-}
-
-log("✅ Module 9 chargé");
-/* =====================================================
-   MODULE 10
-   NAVIGATION FIXE (MENU MOBILE + SURLIGNAGE)
-===================================================== */
-
-/* =====================================================
-   MENU MOBILE
-===================================================== */
-
-function initialiserMenuMobile(){
-
-    if(!App.navToggle || !App.navMenu) return;
-
-    App.navToggle.addEventListener("click",()=>{
-
-        const ouvert = App.navMenu.classList.toggle("open");
-
-        App.navToggle.setAttribute(
-            "aria-expanded",
-            ouvert ? "true" : "false"
-        );
-
-    });
-
-    App.navMenu.querySelectorAll(".nav-link").forEach(lien=>{
-
-        lien.addEventListener("click",()=>{
-
-            App.navMenu.classList.remove("open");
-
-            App.navToggle.setAttribute("aria-expanded","false");
-
-        });
-
-    });
-
-    document.addEventListener("keydown",(evenement)=>{
-
-        if(evenement.key !== "Escape") return;
-
-        if(!App.navMenu.classList.contains("open")) return;
-
-        App.navMenu.classList.remove("open");
-
-        App.navToggle.setAttribute("aria-expanded","false");
-
-        App.navToggle.focus();
-
-    });
-
-}
-
-/* =====================================================
-   SURLIGNAGE DU LIEN ACTIF (SCROLLSPY)
-===================================================== */
-
-function initialiserScrollspy(){
-
-    const liens = $$$(".nav-link");
-
-    if(!liens.length) return;
-
-    const sections = Array.from(liens)
-        .map(lien => document.querySelector(lien.getAttribute("href")))
-        .filter(Boolean);
-
-    if(!sections.length) return;
-
-    const observer = new IntersectionObserver(
-        (entries)=>{
-
-            entries.forEach(entry=>{
-
-                if(!entry.isIntersecting) return;
-
-                liens.forEach(lien=>{
-
-                    lien.classList.toggle(
-                        "active",
-                        lien.getAttribute("href") === "#" + entry.target.id
-                    );
-
-                });
-
-            });
-
-        },
-        {
-            rootMargin:"-45% 0px -50% 0px",
-            threshold:0
-        }
-    );
-
-    sections.forEach(section => observer.observe(section));
-
-}
-
-log("✅ Module 9 bis chargé");
-/* =====================================================
-   MODULE 11
-   BOUTON RETOUR EN HAUT
-===================================================== */
-
-function initialiserRetourHaut(){
-
-    if(!App.backToTop) return;
-
-    window.addEventListener(
-        "scroll",
-        throttle(()=>{
-
-            App.backToTop.classList.toggle(
-                "visible",
-                window.scrollY > 500
-            );
-
-        },100)
-    );
-
-    App.backToTop.addEventListener("click",()=>{
-
-        window.scrollTo({top:0,behavior:"smooth"});
-
-    });
-
-}
-
-log("✅ Module 9 ter chargé");
 /* =====================================================
    MODULE 12
    QUIZ TACTIQUE
@@ -1257,6 +643,31 @@ log("✅ Module 9 quinquies chargé");
    ÉCHIQUIER INTERACTIF
 ===================================================== */
 
+/* -------- Rendu d'une pièce en SVG (sprite #pc-*) -------- */
+
+const NOMS_PIECES = {
+    P:["pion","pawn"], N:["cavalier","knight"], B:["fou","bishop"],
+    R:["tour","rook"], Q:["dame","queen"], K:["roi","king"]
+};
+
+function htmlPiece(piece){
+
+    const blanche = piece[0] === "w";
+
+    const type = piece[1];
+
+    const en = (typeof langueActuelle !== "undefined") && langueActuelle === "en";
+
+    const nom = NOMS_PIECES[type][en ? 1 : 0];
+
+    const couleur = blanche ? (en ? "white" : "blanc") : (en ? "black" : "noir");
+
+    const libelle = en ? `${couleur} ${nom}` : `${nom} ${couleur}`;
+
+    return `<svg class="piece ${blanche ? "piece-blanche" : "piece-noire"}" viewBox="0 0 45 45" role="img" aria-label="${libelle}"><use href="#pc-${type.toLowerCase()}"/></svg>`;
+
+}
+
 const PIECES_UNICODE = {
     wP:"♙", wN:"♘", wB:"♗", wR:"♖", wQ:"♕", wK:"♔",
     bP:"♟", bN:"♞", bB:"♝", bR:"♜", bQ:"♛", bK:"♚"
@@ -1402,7 +813,7 @@ function afficherPositionEchiquier(position, dernierCoup){
         const piece = position[carre];
 
         caseDiv.innerHTML = piece
-            ? `<span class="${piece[0]==="w" ? "piece-blanche" : "piece-noire"}">${PIECES_UNICODE[piece]}</span>`
+            ? htmlPiece(piece)
             : "";
 
         if(dernierCoup){
@@ -1564,19 +975,19 @@ const traductionsEN = {
     "nav-ouvertures": "Openings",
     "nav-champions": "Champions",
     "nav-ressources": "Resources",
-    "search-placeholder": "🔍 Search the site...",
-    "panel-temps": "📖 Reading time",
-    "panel-progression": "📊 Progress",
-    "panel-mots": "📝 Words",
-    "panel-temps-passe": "⏱ Time on page",
+    "search-placeholder": "Search the site...",
+    "panel-temps": "Reading time",
+    "panel-progression": "Progress",
+    "panel-mots": "Words",
+    "panel-temps-passe": "Time on page",
     "hero-desc": "Discover the world of chess through its history, its champions, its openings, its strategies, its records and new technologies.",
-    "stats-title": "📊 Chess in numbers",
+    "stats-title": "Chess in numbers",
     "stats-intro": "Behind a simple chessboard lies one of the most widely played games in the world, with an ever-growing international community.",
     "stats-joueurs": "Million players",
     "stats-gm": "Grandmasters",
     "stats-federations": "Federations affiliated with FIDE",
     "stats-positions": "Possible theoretical positions",
-    "sommaire-title": "📚 Table of contents",
+    "sommaire-title": "Table of contents",
     "som-histoire": "History",
     "som-origines": "Origins",
     "som-regles": "Rules",
@@ -1585,76 +996,76 @@ const traductionsEN = {
     "som-bienfaits": "Benefits",
     "som-ia": "Artificial intelligence",
     "som-biblio": "Bibliography",
-    "welcome-title": "♟️ Welcome to the world of chess",
+    "welcome-title": "Welcome to the world of chess",
     "welcome-p1": "Chess is one of the oldest strategy games still played today. For over fifteen centuries, it has fascinated beginners and world champions alike thanks to its tactical and strategic depth.",
     "welcome-p2": "A game pits two players against each other, each with <strong>16 pieces</strong> on a board of <strong>64 squares</strong>. The goal is to place the <strong>opponent's king in checkmate</strong>, meaning a position from which no legal defense is possible.",
     "welcome-p3": "Far more than a simple game, chess develops reasoning, memory, analysis, creativity and decision-making. It is now taught in many schools, present in the biggest international competitions, and accessible to everyone through online platforms.",
-    "hist-title": "📜 The great history of chess",
+    "hist-title": "The great history of chess",
     "hist-intro": "From ancient India to modern world championships, chess has crossed civilizations, followed cultural shifts and inspired generations of players. This timeline traces the main stages of its history.",
     "hist-t1-date": "6th century",
-    "hist-t1-titre": "🇮🇳 The Chaturanga",
+    "hist-t1-titre": "The Chaturanga",
     "hist-t1-texte": "Chaturanga appears in India, considered the direct ancestor of modern chess.",
     "hist-t2-date": "7th century",
-    "hist-t2-titre": "🇮🇷 The Chatrang",
+    "hist-t2-titre": "The Chatrang",
     "hist-t2-texte": "The game reaches Persia, where the rules gradually begin to evolve.",
     "hist-t3-date": "9th century",
-    "hist-t3-titre": "☪️ The Shatranj",
+    "hist-t3-titre": "The Shatranj",
     "hist-t3-texte": "Scholars of the Arab world develop chess theory and spread the game widely.",
     "hist-t4-date": "1475",
-    "hist-t4-titre": "👑 Modern rules",
+    "hist-t4-titre": "Modern rules",
     "hist-t4-texte": "The Queen gains her current power, giving rise to modern chess.",
     "hist-t5-date": "1886",
-    "hist-t5-titre": "🏆 First World Championship",
+    "hist-t5-titre": "First World Championship",
     "hist-t5-texte": "Wilhelm Steinitz becomes the first official World Champion.",
     "hist-t6-date": "1972",
-    "hist-t6-titre": "🇺🇸 Fischer vs Spassky",
+    "hist-t6-titre": "Fischer vs Spassky",
     "hist-t6-texte": "The “Match of the Century” goes beyond sport and becomes a symbol of the Cold War.",
     "hist-t7-date": "1997",
-    "hist-t7-titre": "🤖 Deep Blue",
+    "hist-t7-titre": "Deep Blue",
     "hist-t7-texte": "IBM's computer beats Garry Kasparov, marking a major milestone in the history of artificial intelligence.",
     "hist-t8-date": "2013",
-    "hist-t8-titre": "♞ Magnus Carlsen",
+    "hist-t8-titre": "Magnus Carlsen",
     "hist-t8-texte": "At age 22, Magnus Carlsen becomes World Champion and dominates chess for over a decade.",
     "hist-t9-date": "2024",
-    "hist-t9-titre": "🌟 Gukesh Dommaraju",
+    "hist-t9-titre": "Gukesh Dommaraju",
     "hist-t9-texte": "At just 18 years old, Gukesh becomes the youngest World Champion in chess history.",
-    "orig-title": "🌍 The origins of chess",
+    "orig-title": "The origins of chess",
     "orig-p1": "The history of chess begins in India around the 6th century with <strong>Chaturanga</strong>, a game inspired by the organization of the Indian army. Each type of piece represented a military unit: infantry, cavalry, elephants and chariots.",
     "orig-p2": "The game then spread to Persia, where it took the name <strong>Chatrang</strong>, before being adopted by the Arab world under the name <strong>Shatranj</strong>. During this period, the first strategic analyses appeared and the rules continued to evolve.",
     "orig-p3": "From the Middle Ages onward, chess gradually gained ground across Europe. The pieces changed names, movements became more dynamic and, toward the end of the 15th century, the Queen gained her current power, giving rise to the modern rules.",
     "orig-p4": "Today, chess is played on every continent. It brings together millions of players, prestigious international competitions and a huge online community.",
     "orig-sources": "General sources: Fédération Internationale des Échecs (<a href=\"https://www.fide.com\" target=\"_blank\" rel=\"noopener noreferrer\">FIDE</a>), <a href=\"https://www.britannica.com/topic/chess\" target=\"_blank\" rel=\"noopener noreferrer\">Encyclopædia Britannica — Chess</a>.",
-    "regles-title": "♔ The rules of the game",
+    "regles-title": "The rules of the game",
     "regles-intro": "A game of chess pits two players against each other, taking turns, with White always moving first. Each player has <strong>16 pieces</strong>, and the shared goal is to place the <strong>opponent's king in checkmate</strong>.",
     "regles-h3-pieces": "Pieces and their movements",
     "regles-th-piece": "Piece",
     "regles-th-valeur": "Value",
     "regles-th-deplacement": "Movement",
-    "regles-roi-nom": "👑 King",
+    "regles-roi-nom": "King",
     "regles-roi-dep": "One square in any direction.",
-    "regles-dame-nom": "👸 Queen",
+    "regles-dame-nom": "Queen",
     "regles-dame-dep": "Horizontally, vertically and diagonally.",
-    "regles-tour-nom": "🏰 Rook",
+    "regles-tour-nom": "Rook",
     "regles-tour-dep": "Horizontally and vertically.",
-    "regles-fou-nom": "⛪ Bishop",
+    "regles-fou-nom": "Bishop",
     "regles-fou-dep": "Diagonally.",
-    "regles-cavalier-nom": "🐴 Knight",
+    "regles-cavalier-nom": "Knight",
     "regles-cavalier-dep": "In an “L” shape, jumping over other pieces.",
-    "regles-pion-nom": "♟️ Pawn",
+    "regles-pion-nom": "Pawn",
     "regles-pion-dep": "Advances one square and captures diagonally.",
     "regles-h3-particulieres": "Special rules",
     "regles-roque": "<strong>Castling:</strong> a simultaneous move of the king and a rook to bring the king to safety.",
     "regles-passant": "<strong>En passant:</strong> an exceptional capture between two pawns in a specific situation.",
     "regles-promotion": "<strong>Promotion:</strong> when a pawn reaches the last rank, it can become a queen, rook, bishop or knight.",
     "regles-h3-fin": "End of a game",
-    "regles-fin1": "✔️ Checkmate.",
-    "regles-fin2": "✔️ Resignation by a player.",
-    "regles-fin3": "✔️ Draw.",
-    "regles-fin4": "✔️ Stalemate.",
-    "regles-fin5": "✔️ Insufficient material to checkmate.",
+    "regles-fin1": "Checkmate.",
+    "regles-fin2": "Resignation by a player.",
+    "regles-fin3": "Draw.",
+    "regles-fin4": "Stalemate.",
+    "regles-fin5": "Insufficient material to checkmate.",
     "regles-h3-competitions": "Official competitions",
     "regles-competitions": "Competitions are organized by <strong>FIDE</strong> (the International Chess Federation). The best players earn the prestigious title of <strong>International Grandmaster</strong> and are ranked using the <strong>Elo</strong> system, which measures their level.",
-    "ouv-title": "♞ The main openings",
+    "ouv-title": "The main openings",
     "ouv-intro": "The opening covers the first moves of a game. It often shapes piece development, control of the center and the strategic plans that follow. Each system has its own philosophy, whether aggressive, positional or defensive.",
     "ouv-italienne-titre": "Italian Opening",
     "ouv-italienne-texte": "Rapid piece development and an attack on the f7 pawn. An ideal opening for learning fundamental principles.",
@@ -1668,7 +1079,7 @@ const traductionsEN = {
     "ouv-anglaise-texte": "A flexible opening starting with 1.c4, delaying the central clash to control it from a distance instead.",
     "ouv-espagnole-titre": "Spanish Opening",
     "ouv-espagnole-texte": "Also known as the Ruy López, it remains one of the most studied openings in history.",
-    "ouv-echiquier-titre": "🎮 Interactive chessboard",
+    "ouv-echiquier-titre": "Interactive chessboard",
     "ouv-echiquier-desc": "Choose an opening and step through the moves to see how the position builds up on the board.",
     "tab-italienne": "Italian",
     "tab-sicilienne": "Sicilian",
@@ -1676,17 +1087,17 @@ const traductionsEN = {
     "tab-caro-kann": "Caro-Kann",
     "tab-anglaise": "English",
     "tab-espagnole": "Spanish",
-    "echiquier-precedent": "◀ Previous",
-    "echiquier-suivant": "Next ▶",
-    "echiquier-reset": "↺ Reset",
+    "echiquier-precedent": "Previous",
+    "echiquier-suivant": "Next",
+    "echiquier-reset": "Reset",
     "ouv-choisir-titre": "How to choose your opening?",
     "ouv-choisir-texte": "There is no universal best opening. The choice mainly depends on the style of play you're after. Aggressive players will generally prefer the Italian or the Sicilian, while those who favor solidity will lean toward the Caro-Kann, the French Defense or the English Opening.",
     "ouv-internal-links": "See also: discover how <a href=\"#champions\">Garry Kasparov</a> and <a href=\"#champions\">Magnus Carlsen</a> used these openings at the highest level, or explore the role of <a href=\"#ia\">artificial intelligence</a> in modern opening analysis.",
-    "champ-title": "🏆 The greatest world champions",
+    "champ-title": "The greatest world champions",
     "champ-intro": "Since 1886, several generations of champions have shaped the history of chess. Their creativity, preparation and strategic innovations continue to inspire players around the world.",
-    "champ-norvege": "🇳🇴 Norway",
-    "champ-russie": "🇷🇺 Russia",
-    "champ-etatsunis": "🇺🇸 United States",
+    "champ-norvege": "Norway",
+    "champ-russie": "Russia",
+    "champ-etatsunis": "United States",
     "champ-carlsen-p": "World Champion from 2013 to 2023 and holder of the all-time Elo record with 2882 points.",
     "champ-kasparov-p": "Considered one of the greatest players of all time thanks to his aggressive style and preparation.",
     "champ-fischer-p": "Winner of the legendary 1972 World Championship, he popularized chess in the Western world.",
@@ -1702,7 +1113,7 @@ const traductionsEN = {
     "champ-l9": "<strong>Magnus Carlsen</strong> — dominant champion of the 21st century.",
     "champ-l10": "<strong>Gukesh Dommaraju</strong> — youngest World Champion in history.",
     "champ-conclusion": "Each generation brings new ideas, constantly enriching the theory and understanding of the game. The history of chess continues today with the rise of ever younger talents.",
-    "bienf-title": "🧠 The benefits of chess",
+    "bienf-title": "The benefits of chess",
     "bienf-intro": "Far more than a strategy game, chess is an excellent mental workout. Regular practice builds many skills useful in everyday life as well as in school or work.",
     "bienf-c1-titre": "Concentration",
     "bienf-c1-texte": "Every move requires sustained attention and precise analysis of the position.",
@@ -1714,38 +1125,38 @@ const traductionsEN = {
     "bienf-c4-texte": "Every game builds the ability to choose quickly under time pressure.",
     "bienf-outil-titre": "An educational tool",
     "bienf-outil-texte": "Many schools now use chess as a teaching tool. It fosters patience, perseverance, self-confidence and respect for rules, while stimulating creativity and critical thinking.",
-    "ia-title": "🤖 Chess and artificial intelligence",
+    "ia-title": "Chess and artificial intelligence",
     "ia-intro": "Chess has played a major role in the development of artificial intelligence. From the earliest computer programs to modern neural networks, it serves as a testing ground for new approaches to decision-making.",
     "ia-t1-date": "1997",
-    "ia-t1-titre": "💻 Deep Blue",
+    "ia-t1-titre": "Deep Blue",
     "ia-t1-texte": "IBM's supercomputer beats Garry Kasparov in an official match, demonstrating the power of computing.",
     "ia-t2-date": "2017",
-    "ia-t2-titre": "♟️ AlphaZero",
+    "ia-t2-titre": "AlphaZero",
     "ia-t2-texte": "By learning only the rules of the game, AlphaZero develops an original style capable of surpassing the best traditional engines.",
     "ia-t3-date": "Today",
-    "ia-t3-titre": "🚀 Stockfish & modern AI",
+    "ia-t3-titre": "Stockfish & modern AI",
     "ia-t3-texte": "Analysis engines now assist players, coaches and arbiters. They make it possible to study games with unmatched precision.",
     "ia-revolution-titre": "A revolution for players",
     "ia-p1": "Artificial intelligence has profoundly transformed how chess is learned. It can analyze a game, detect mistakes, suggest the best moves and explore variations that were previously impossible to calculate by hand.",
     "ia-p2": "Despite these advances, creativity, intuition and the enjoyment of playing remain at the heart of chess. Engines have become training partners rather than replacements for players.",
-    "quiz-title": "🧩 Test your knowledge",
+    "quiz-title": "Test your knowledge",
     "quiz-intro": "A short quiz to check your chess fundamentals.",
-    "biblio-title": "📚 Going further",
+    "biblio-title": "Going further",
     "biblio-intro": "Chess has an exceptional body of literature. From historical works to strategy manuals, these references let you dig deeper into every aspect of the game, whatever your level.",
-    "biblio-livres-titre": "📖 Essential books",
-    "biblio-plateformes-titre": "🌐 Reference platforms",
-    "biblio-progresser-titre": "🎓 How to improve",
+    "biblio-livres-titre": "Essential books",
+    "biblio-plateformes-titre": "Reference platforms",
+    "biblio-progresser-titre": "How to improve",
     "biblio-progresser-texte": "Progress is built above all on regular practice. Playing, analyzing your games, solving tactical exercises and studying endgames remain the most effective ways to steadily raise your level.",
     "concl-p1": "For more than fifteen centuries, chess has crossed civilizations without losing its power to fascinate. Its strategic richness, cultural dimension and universality make it far more than just a game.",
     "concl-p2": "From the first Chaturanga players to today's world champions, from historic clashes to artificial intelligence engines, chess has never stopped evolving while keeping its essence: learning, thinking and creating.",
     "concl-p3": "Whether you're a beginner, a club player or a competitor, every game is a new chance to improve. Every position is a puzzle, every mistake a lesson, every win a reward.",
     "concl-citation": "“Chess is the gymnasium of the mind.”",
     "concl-citation-note": "— Quote traditionally attributed to Blaise Pascal, though its exact origin is not confirmed by historical sources.",
-    "footer-p": "© 2026 • Made with passion to share the history, strategy and culture of chess.",
+    "footer-p": "2026 • Made with passion to share the history, strategy and culture of chess.",
     "footer-updated": "Last updated:",
 
     "nav-analyse": "Analysis",
-    "analyse-title": "🔬 Game analysis",
+    "analyse-title": "Game analysis",
     "analyse-intro": "Load a position (FEN) or a full game (PGN) to display it on the board and get an evaluation from the Stockfish engine, running directly in your browser.",
     "analyse-fen-label": "FEN position",
     "analyse-fen-placeholder": "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1",
@@ -1754,12 +1165,12 @@ const traductionsEN = {
     "analyse-pgn-placeholder": "1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 ...",
     "analyse-pgn-bouton": "Load game",
     "analyse-position-depart": "Starting position",
-    "analyse-stockfish-bouton": "🧠 Analyze with Stockfish",
+    "analyse-stockfish-bouton": "Analyze with Stockfish",
 
-    "analyse-astuce": "💡 You can also play directly on the board: click a piece, then a destination square.",
+    "analyse-astuce": "You can also play directly on the board: click a piece, then a destination square.",
     "promotion-label": "Promote to:",
     "nav-puzzles": "Puzzles",
-    "puzzle-title": "♟️ Tactical puzzles",
+    "puzzle-title": "Tactical puzzles",
     "puzzle-intro": "Choose a category, click a white piece, then play the requested move to solve the puzzle.",
     "puzzle-cat-mat1": "Mate in 1",
     "puzzle-cat-mat2": "Mate in 2",
@@ -1771,30 +1182,30 @@ const traductionsEN = {
     "tab-puzzles": "Puzzles",
     "tab-menu": "Menu",
 
-    "analyse-retourner": "⇅ Flip",
-    "analyse-export-fen": "📋 Copy FEN",
-    "analyse-export-pgn": "⬇ Export PGN",
+    "analyse-retourner": "Flip",
+    "analyse-export-fen": "Copy FEN",
+    "analyse-export-pgn": "Export PGN",
 
     "nav-horloge": "Clock",
-    "horloge-title": "⏱️ Chess clock",
+    "horloge-title": "Chess clock",
     "horloge-intro": "To play face-to-face on a real board: set the starting time, then tap your own clock after each move to start your opponent's time.",
     "horloge-minutes-label": "Minutes per player",
     "horloge-increment-label": "Increment (seconds)",
     "horloge-appliquer": "Apply",
     "horloge-joueur1": "Player 1",
     "horloge-joueur2": "Player 2",
-    "horloge-demarrer": "▶ Start",
-    "horloge-pause": "⏸ Pause",
-    "horloge-reset": "↺ Reset",
+    "horloge-demarrer": "Start",
+    "horloge-pause": "Pause",
+    "horloge-reset": "Reset",
 
-    "revoir-tutoriel": "🎓 Replay the tutorial",
+    "revoir-tutoriel": "Replay the tutorial",
 
-    "historique-title": "💾 My saved games",
+    "historique-title": "My saved games",
     "historique-nom-placeholder": "Game name (optional)",
-    "historique-sauvegarder": "💾 Save this game",
+    "historique-sauvegarder": "Save this game",
     "historique-vide": "No saved games yet.",
-    "puzzle-reset": "↺ Restart",
-    "puzzle-suivant": "Next ▶"
+    "puzzle-reset": "Restart",
+    "puzzle-suivant": "Next"
 };
 
 function appliquerLangue(langue){
@@ -1857,7 +1268,7 @@ function appliquerLangue(langue){
 
     if(boutonLangue){
 
-        boutonLangue.textContent = langue === "fr" ? "🇬🇧 EN" : "🇫🇷 FR";
+        boutonLangue.textContent = langue === "fr" ? "EN" : "FR";
 
         boutonLangue.setAttribute(
             "aria-label",
@@ -1870,9 +1281,7 @@ function appliquerLangue(langue){
 
         const sombre = App.body.classList.contains("dark-mode");
 
-        App.themeButton.textContent = sombre
-            ? (langue === "en" ? "☀️ Light mode" : "☀️ Mode clair")
-            : (langue === "en" ? "🌙 Dark mode" : "🌙 Mode sombre");
+        majBoutonTheme();
 
     }
 
@@ -1920,6 +1329,12 @@ function appliquerLangue(langue){
 
 }
 
+function notifierChangementLangue(langue){
+
+    document.dispatchEvent(new CustomEvent("langue:change",{ detail:{ langue } }));
+
+}
+
 function initialiserI18n(){
 
     const boutonLangue = document.getElementById("lang-toggle");
@@ -1931,6 +1346,8 @@ function initialiserI18n(){
         boutonLangue.addEventListener("click",()=>{
 
             appliquerLangue(langueActuelle === "fr" ? "en" : "fr");
+
+            notifierChangementLangue(langueActuelle);
 
         });
 
@@ -2777,7 +2194,7 @@ function afficherPositionAnalyse(etat, dernierCoup){
         const piece = etat.board[carre];
 
         caseDiv.innerHTML = piece
-            ? `<span class="${piece[0]==="w" ? "piece-blanche" : "piece-noire"}">${PIECES_UNICODE[piece]}</span>`
+            ? htmlPiece(piece)
             : "";
 
         if(dernierCoup){
@@ -3777,7 +3194,7 @@ function afficherPositionPuzzle(){
         const piece = puzzleEtatActuel.board[carre];
 
         caseDiv.innerHTML = piece
-            ? `<span class="${piece[0]==="w" ? "piece-blanche" : "piece-noire"}">${PIECES_UNICODE[piece]}</span>`
+            ? htmlPiece(piece)
             : "";
 
         if(puzzleSelection === carre){
@@ -4235,69 +3652,6 @@ function initialiserPWA(){
 
 log("✅ Module 9 duodecies chargé");
 /* =====================================================
-   MODULE 21
-   BARRE DE NAVIGATION MOBILE
-===================================================== */
-
-function initialiserBarreMobile(){
-
-    const barre = document.getElementById("mobile-tabbar");
-
-    if(!barre) return;
-
-    const onglets = barre.querySelectorAll(".mobile-tab[data-cible]");
-
-    const boutonMenu = document.getElementById("mobile-tab-menu");
-
-    if(boutonMenu){
-
-        boutonMenu.addEventListener("click", ()=>{
-
-            const toggleNav = document.getElementById("nav-toggle");
-
-            if(toggleNav) toggleNav.click();
-
-        });
-
-    }
-
-    if(!onglets.length) return;
-
-    const sections = Array.from(onglets)
-        .map(onglet => document.getElementById(onglet.dataset.cible))
-        .filter(Boolean);
-
-    if(!sections.length) return;
-
-    const observateur = new IntersectionObserver(
-        (entrees)=>{
-
-            entrees.forEach(entree=>{
-
-                if(!entree.isIntersecting) return;
-
-                const cibleId = entree.target.id;
-
-                onglets.forEach(onglet=>{
-
-                    onglet.classList.toggle(
-                        "active", onglet.dataset.cible === cibleId
-                    );
-
-                });
-
-            });
-
-        },
-        { rootMargin: "-40% 0px -55% 0px" }
-    );
-
-    sections.forEach(section => observateur.observe(section));
-
-}
-
-log("✅ Module 9 terdecies chargé");
-/* =====================================================
    MODULE 22
    HORLOGE D'ÉCHECS
 ===================================================== */
@@ -4563,434 +3917,33 @@ function initialiserHorloge(){
 
 log("✅ Module 9 quaterdecies chargé");
 /* =====================================================
-   MODULE 23
-   TUTORIEL INTERACTIF
-===================================================== */
-
-const ETAPES_TUTORIEL = [
-    {
-        icone:"♟️",
-        titre_fr:"Bienvenue sur Chess.dev Studio",
-        texte_fr:"Un site complet sur les échecs : histoire, règles, ouvertures, champions, IA, et plusieurs outils interactifs. Petit tour rapide en 6 étapes.",
-        titre_en:"Welcome to Chess.dev Studio",
-        texte_en:"A complete chess site: history, rules, openings, champions, AI, and several interactive tools. Quick 6-step tour."
-    },
-    {
-        icone:"🔍",
-        titre_fr:"Recherche instantanée",
-        texte_fr:"La barre de recherche en haut filtre le site en direct — tapez un mot-clé pour retrouver une section précise instantanément.",
-        titre_en:"Instant search",
-        texte_en:"The search bar at the top filters the site live — type a keyword to instantly find a specific section."
-    },
-    {
-        icone:"🎮",
-        titre_fr:"Échiquiers interactifs",
-        texte_fr:"Dans « Ouvertures » et « Analyse », vous pouvez cliquer directement sur les pièces pour jouer des coups — le moteur vérifie leur légalité.",
-        titre_en:"Interactive chessboards",
-        texte_en:"In \"Openings\" and \"Analysis\", you can click directly on pieces to make moves — the engine checks their legality."
-    },
-    {
-        icone:"🔬",
-        titre_fr:"Analyse de parties",
-        texte_fr:"Collez une position FEN ou une partie PGN pour l'étudier, et obtenez une évaluation du moteur Stockfish directement dans votre navigateur.",
-        titre_en:"Game analysis",
-        texte_en:"Paste a FEN position or a PGN game to study it, and get a Stockfish engine evaluation right in your browser."
-    },
-    {
-        icone:"🧩",
-        titre_fr:"Puzzles & horloge",
-        texte_fr:"Entraînez-vous avec des puzzles (mat en 1, mat en 2, tactique), testez vos connaissances au quiz, ou jouez à deux avec l'horloge d'échecs.",
-        titre_en:"Puzzles & clock",
-        texte_en:"Practice with puzzles (mate in 1, mate in 2, tactics), test your knowledge with the quiz, or play locally with the chess clock."
-    },
-    {
-        icone:"⚙️",
-        titre_fr:"Personnalisez votre expérience",
-        texte_fr:"Le mode sombre et la langue (FR/EN) se règlent dans le panneau latéral. Bonne visite !",
-        titre_en:"Customize your experience",
-        texte_en:"Dark mode and language (FR/EN) can be set in the side panel. Enjoy your visit!"
-    }
-];
-
-let tutorielEtapeActuelle = 0;
-
-function afficherEtapeTutoriel(){
-
-    const estAnglais = (typeof langueActuelle !== "undefined") && langueActuelle === "en";
-
-    const etape = ETAPES_TUTORIEL[tutorielEtapeActuelle];
-
-    const iconeEl = document.getElementById("tutoriel-icone");
-
-    const titreEl = document.getElementById("tutoriel-titre");
-
-    const texteEl = document.getElementById("tutoriel-texte");
-
-    const pointsEl = document.getElementById("tutoriel-points");
-
-    const boutonPrecedent = document.getElementById("tutoriel-precedent");
-
-    const boutonSuivant = document.getElementById("tutoriel-suivant");
-
-    if(iconeEl) iconeEl.textContent = etape.icone;
-
-    if(titreEl) titreEl.textContent = estAnglais ? etape.titre_en : etape.titre_fr;
-
-    if(texteEl) texteEl.textContent = estAnglais ? etape.texte_en : etape.texte_fr;
-
-    if(pointsEl){
-
-        pointsEl.innerHTML = ETAPES_TUTORIEL
-            .map((_, i)=> `<span class="tutoriel-point${i === tutorielEtapeActuelle ? " actif" : ""}"></span>`)
-            .join("");
-
-    }
-
-    if(boutonPrecedent) boutonPrecedent.disabled = tutorielEtapeActuelle === 0;
-
-    if(boutonSuivant){
-
-        const dernierEtape = tutorielEtapeActuelle === ETAPES_TUTORIEL.length - 1;
-
-        boutonSuivant.textContent = dernierEtape
-            ? (estAnglais ? "Get started" : "Commencer")
-            : (estAnglais ? "Next ▶" : "Suivant ▶");
-
-    }
-
-}
-
-let tutorielElementFocusAvant = null;
-
-function elementsFocusablesTutoriel(modal){
-
-    return Array.from(
-        modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])')
-    ).filter(el => !el.disabled && el.offsetParent !== null);
-
-}
-
-function gererClavierTutoriel(evenement){
-
-    const modal = document.getElementById("tutoriel-modal");
-
-    if(!modal || !modal.classList.contains("active")) return;
-
-    if(evenement.key === "Escape"){
-
-        evenement.preventDefault();
-
-        fermerTutoriel();
-
-        return;
-
-    }
-
-    if(evenement.key === "Tab"){
-
-        const focusables = elementsFocusablesTutoriel(modal);
-
-        if(focusables.length === 0) return;
-
-        const premier = focusables[0];
-
-        const dernier = focusables[focusables.length - 1];
-
-        if(evenement.shiftKey && document.activeElement === premier){
-
-            evenement.preventDefault();
-
-            dernier.focus();
-
-        }
-        else if(!evenement.shiftKey && document.activeElement === dernier){
-
-            evenement.preventDefault();
-
-            premier.focus();
-
-        }
-
-    }
-
-}
-
-function ouvrirTutoriel(){
-
-    const modal = document.getElementById("tutoriel-modal");
-
-    if(!modal) return;
-
-    tutorielElementFocusAvant = document.activeElement;
-
-    tutorielEtapeActuelle = 0;
-
-    afficherEtapeTutoriel();
-
-    modal.style.display = "";
-
-    modal.classList.add("active");
-
-    document.body.style.overflow = "hidden";
-
-    document.addEventListener("keydown", gererClavierTutoriel);
-
-    const focusables = elementsFocusablesTutoriel(modal);
-
-    if(focusables.length > 0) focusables[0].focus();
-
-}
-
-function fermerTutoriel(){
-
-    const modal = document.getElementById("tutoriel-modal");
-
-    if(!modal) return;
-
-    modal.classList.remove("active");
-
-    document.body.style.overflow = "";
-
-    document.removeEventListener("keydown", gererClavierTutoriel);
-
-    if(tutorielElementFocusAvant && typeof tutorielElementFocusAvant.focus === "function"){
-
-        tutorielElementFocusAvant.focus();
-
-    }
-
-    tutorielElementFocusAvant = null;
-
-    try{
-
-        localStorage.setItem("chessdev-tutoriel-vu", "1");
-
-    }
-    catch(erreur){
-
-        // localStorage indisponible : le tutoriel réapparaîtra, sans gravité
-
-    }
-
-}
-
-function initialiserTutoriel(){
-
-    const modal = document.getElementById("tutoriel-modal");
-
-    if(!modal) return;
-
-    const boutonFermer = document.getElementById("tutoriel-fermer");
-
-    const boutonPrecedent = document.getElementById("tutoriel-precedent");
-
-    const boutonSuivant = document.getElementById("tutoriel-suivant");
-
-    const boutonRevoir = document.getElementById("revoir-tutoriel");
-
-    if(boutonFermer) boutonFermer.addEventListener("click", fermerTutoriel);
-
-    if(boutonPrecedent){
-
-        boutonPrecedent.addEventListener("click", ()=>{
-
-            if(tutorielEtapeActuelle > 0){
-
-                tutorielEtapeActuelle--;
-
-                afficherEtapeTutoriel();
-
-            }
-
-        });
-
-    }
-
-    if(boutonSuivant){
-
-        boutonSuivant.addEventListener("click", ()=>{
-
-            if(tutorielEtapeActuelle < ETAPES_TUTORIEL.length - 1){
-
-                tutorielEtapeActuelle++;
-
-                afficherEtapeTutoriel();
-
-            }
-            else{
-
-                fermerTutoriel();
-
-            }
-
-        });
-
-    }
-
-    if(boutonRevoir){
-
-        boutonRevoir.addEventListener("click", ouvrirTutoriel);
-
-    }
-
-    let dejaVu = false;
-
-    try{
-
-        dejaVu = localStorage.getItem("chessdev-tutoriel-vu") === "1";
-
-    }
-    catch(erreur){
-
-        dejaVu = false;
-
-    }
-
-    if(!dejaVu){
-
-        setTimeout(ouvrirTutoriel, 900);
-
-    }
-
-}
-
-log("✅ Module 9 quindecies chargé");
-/* =====================================================
    MODULE 24
    INITIALISATION GÉNÉRALE
 ===================================================== */
 
 document.addEventListener("DOMContentLoaded",()=>{
 
-    log("🚀 Initialisation de Chess.dev Studio V6");
+    log("🚀 Initialisation de Chess.dev Studio V7");
 
-    /* =========================
-       Citation du jour
-    ========================= */
-
+    // Contenu et thème
     afficherCitation();
-
-    /* =========================
-       Mode sombre
-    ========================= */
-
     initialiserTheme();
-
-    /* =========================
-       Barre de progression
-    ========================= */
-
-    initialiserBarreProgression();
-
-    /* =========================
-       Recherche
-    ========================= */
-
-    initialiserRecherche();
-
-    /* =========================
-       Animations
-    ========================= */
-
-    initialiserAnimations();
-
-    /* =========================
-       Compteurs
-    ========================= */
-
     initialiserCompteurs();
 
-    /* =========================
-       Quiz tactique
-    ========================= */
-
+    // Outils interactifs
     initialiserQuiz();
-
-    /* =========================
-       Échiquier interactif
-    ========================= */
-
     initialiserEchiquier();
-
-    /* =========================
-       Internationalisation
-    ========================= */
-
     initialiserI18n();
-
-    /* =========================
-       Analyse de partie
-    ========================= */
-
     initialiserAnalyse();
-
-    /* =========================
-       Historique de parties
-    ========================= */
-
     initialiserHistorique();
-
-    /* =========================
-       Puzzles tactiques
-    ========================= */
-
     initialiserPuzzles();
-
-    /* =========================
-       PWA
-    ========================= */
-
-    initialiserPWA();
-
-    /* =========================
-       Barre de navigation mobile
-    ========================= */
-
-    initialiserBarreMobile();
-
-    /* =========================
-       Horloge d'échecs
-    ========================= */
-
     initialiserHorloge();
 
-    /* =========================
-       Tutoriel interactif
-    ========================= */
+    // PWA
+    initialiserPWA();
 
-    initialiserTutoriel();
-
-    /* =========================
-       Statistiques de lecture
-    ========================= */
-
-    initialiserLecture();
-
-    /* =========================
-       Temps de visite
-    ========================= */
-
-    initialiserTempsVisite();
-
-    /* =========================
-       Modales
-    ========================= */
-
-    initialiserModales();
-
-    /* =========================
-       Menu mobile & scrollspy
-    ========================= */
-
-    initialiserMenuMobile();
-
-    initialiserScrollspy();
-
-    /* =========================
-       Retour en haut
-    ========================= */
-
-    initialiserRetourHaut();
+    // Interface V7 (routeur, navigation, animations) : app.js
+    if(window.ChessApp) window.ChessApp.init();
 
     log("✅ Chess.dev Studio prêt.");
 

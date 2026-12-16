@@ -1,166 +1,45 @@
 <!DOCTYPE html>
 <html lang="fr">
-
 <head>
-
-    <!-- =====================================================
-         MODULE 0
-         MÉTADONNÉES & CONFIGURATION GLOBALE
-    ====================================================== -->
-
-    <!-- Encodage -->
-
     <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
 
-    <!-- Responsive -->
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1.0">
-
-    <!-- =====================================================
-         SEO
-    ====================================================== -->
-
+    <!-- ===================== SEO ===================== -->
     <title>Chess.dev Studio | L'univers des échecs</title>
+    <meta name="description" content="Jouez, entraînez-vous et apprenez les échecs : puzzles tactiques, analyse Stockfish dans le navigateur, explorateur d'ouvertures, histoire, règles et grands champions.">
+    <meta name="keywords" content="échecs,chess,chess.dev,puzzles,stockfish,ouvertures,histoire des échecs,champions du monde,FIDE,Kasparov,Carlsen,Fischer">
+    <meta name="author" content="Chess.dev Studio">
+    <meta name="robots" content="index,follow">
+    <link rel="canonical" href="https://chessdevstudio.github.io/chess-dev/">
 
+    <!-- ===================== OPEN GRAPH / TWITTER ===================== -->
+    <meta property="og:title" content="Chess.dev Studio">
+    <meta property="og:description" content="Jouer, s'entraîner, apprendre : l'univers des échecs dans votre navigateur.">
+    <meta property="og:type" content="website">
+    <meta property="og:url" content="https://chessdevstudio.github.io/chess-dev/">
+    <meta name="twitter:card" content="summary_large_image">
+    <meta name="twitter:title" content="Chess.dev Studio">
+    <meta name="twitter:description" content="Jouer, s'entraîner, apprendre : l'univers des échecs dans votre navigateur.">
+
+    <!-- ===================== ICÔNES & PWA ===================== -->
+    <link rel="icon" href="favicon.ico">
+    <link rel="icon" type="image/png" sizes="32x32" href="favicon-32x32.png">
+    <link rel="icon" type="image/png" sizes="16x16" href="favicon-16x16.png">
+    <link rel="apple-touch-icon" href="apple-touch-icon.png">
+    <link rel="manifest" href="manifest.json">
+    <meta name="theme-color" content="#f3efe6">
+    <meta name="color-scheme" content="light dark">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="Chess.dev">
+
+    <!-- ===================== TYPOGRAPHIE ===================== -->
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link
-        href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&display=swap"
-        rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Archivo:ital,wdth,wght@0,62..125,400..900;1,62..125,400..900&family=Fraunces:ital,opsz,wght@0,9..144,400..700;1,9..144,400..700&display=swap" rel="stylesheet">
 
-    <meta
-        name="description"
-        content="Découvrez l'histoire des échecs, les plus grands champions, les ouvertures célèbres, l'intelligence artificielle, les règles du jeu et toute la culture échiquéenne sur Chess.dev Studio.">
-
-    <meta
-        name="keywords"
-        content="échecs,chess,chess.dev,histoire des échecs,champions du monde,ouvertures,FIDE,Kasparov,Carlsen,Fischer,AlphaZero,Stockfish">
-
-    <meta
-        name="author"
-        content="Chess.dev Studio">
-
-    <meta
-        name="robots"
-        content="index,follow">
-
-    <meta
-        name="theme-color"
-        content="#2563eb">
-
-    <!-- =====================================================
-         OPEN GRAPH
-    ====================================================== -->
-
-    <meta
-        property="og:title"
-        content="Chess.dev Studio">
-
-    <meta
-        property="og:description"
-        content="Explorez l'univers fascinant des échecs : histoire, stratégie, champions, intelligence artificielle et culture échiquéenne.">
-
-    <meta
-        property="og:type"
-        content="website">
-
-    <meta
-        property="og:url"
-        content="https://chessdevstudio.github.io/chess-dev/">
-
-    <!-- =====================================================
-         TWITTER
-    ====================================================== -->
-
-    <meta
-        name="twitter:card"
-        content="summary_large_image">
-
-    <meta
-        name="twitter:title"
-        content="Chess.dev Studio">
-
-    <meta
-        name="twitter:description"
-        content="Le site francophone dédié à l'univers des échecs.">
-
-    <!-- =====================================================
-         FAVICONS
-    ====================================================== -->
-
-    <link
-        rel="icon"
-        href="favicon.ico">
-
-    <link
-        rel="icon"
-        type="image/png"
-        sizes="32x32"
-        href="favicon-32x32.png">
-
-    <link
-        rel="icon"
-        type="image/png"
-        sizes="16x16"
-        href="favicon-16x16.png">
-
-    <link
-        rel="apple-touch-icon"
-        href="apple-touch-icon.png">
-
-    <!-- =====================================================
-         PWA (Progressive Web App)
-    ====================================================== -->
-
-    <link
-        rel="manifest"
-        href="manifest.json">
-
-    <meta
-        name="theme-color"
-        content="#2563eb">
-
-    <meta
-        name="color-scheme"
-        content="light dark">
-
-    <meta
-        name="mobile-web-app-capable"
-        content="yes">
-
-    <meta
-        name="apple-mobile-web-app-capable"
-        content="yes">
-
-    <meta
-        name="apple-mobile-web-app-status-bar-style"
-        content="default">
-
-    <meta
-        name="apple-mobile-web-app-title"
-        content="Chess.dev">
-
-    <!-- =====================================================
-         CANONIQUE
-    ====================================================== -->
-
-    <link
-        rel="canonical"
-        href="https://chessdevstudio.github.io/chess-dev/">
-
-    <!-- =====================================================
-         FEUILLE DE STYLE
-    ====================================================== -->
-
-    <link
-        rel="stylesheet"
-        href="style.css">
-
-    <!-- =====================================================
-         DONNÉES STRUCTURÉES (SEO)
-    ====================================================== -->
+    <link rel="stylesheet" href="style.css">
 
     <script type="application/ld+json">
     {
@@ -169,2294 +48,882 @@
         "name": "Chess.dev Studio",
         "url": "https://chessdevstudio.github.io/chess-dev/",
         "inLanguage": ["fr", "en"],
-        "description": "Le site francophone dédié à l'histoire, aux règles, aux ouvertures et aux champions des échecs, avec analyse de parties et puzzles tactiques.",
-        "potentialAction": {
-            "@type": "SearchAction",
-            "target": "https://chessdevstudio.github.io/chess-dev/#{search_term_string}",
-            "query-input": "required name=search_term_string"
-        }
+        "description": "Jouez, entraînez-vous et apprenez les échecs : puzzles, analyse Stockfish, ouvertures, histoire, règles et champions."
     }
     </script>
-
 </head>
 
-<body>
+<body data-universe="home" data-route="/">
 
-    <!-- ==========================================
-         Lien d'évitement (accessibilité clavier)
-    =========================================== -->
-
-    <a href="#top" class="skip-link">Aller au contenu principal</a>
+    <a href="#contenu" class="skip-link" data-i18n="v7-skip">Aller au contenu principal</a>
 
     <!-- =====================================================
-         MODULE 1
-         INTERFACE UTILISATEUR
+         PIÈCES (sprite SVG) — dessin géométrique maison
     ====================================================== -->
-
-    <!-- ==========================================
-         Barre de progression
-    =========================================== -->
-
-    <div id="progress-container">
-
-        <div id="progress-bar"></div>
-
-    </div>
-
-    <!-- ==========================================
-         Barre de navigation fixe
-    =========================================== -->
-
-    <header class="site-nav">
-
-        <div class="site-nav-inner container">
-
-            <a href="#top" class="site-nav-logo">
-                Chess<span>.dev</span>
-            </a>
-
-            <button
-                id="nav-toggle"
-                class="nav-toggle"
-                aria-expanded="false"
-                aria-controls="nav-menu"
-                aria-label="Ouvrir le menu">
-
-                ☰
-
-            </button>
-
-            <nav id="nav-menu" class="nav-menu" aria-label="Navigation principale">
-
-                <ul>
-
-                    <li><a href="#histoire" class="nav-link" data-i18n="nav-histoire">Histoire</a></li>
-
-                    <li><a href="#regles" class="nav-link" data-i18n="nav-regles">Règles</a></li>
-
-                    <li><a href="#ouvertures" class="nav-link" data-i18n="nav-ouvertures">Ouvertures</a></li>
-
-                    <li><a href="#champions" class="nav-link" data-i18n="nav-champions">Champions</a></li>
-
-                    <li><a href="#ia" class="nav-link">IA</a></li>
-
-                    <li><a href="#quiz" class="nav-link">Quiz</a></li>
-
-                    <li><a href="#analyse" class="nav-link" data-i18n="nav-analyse">Analyse</a></li>
-
-                    <li><a href="#puzzles" class="nav-link" data-i18n="nav-puzzles">Puzzles</a></li>
-
-                    <li><a href="#horloge" class="nav-link" data-i18n="nav-horloge">Horloge</a></li>
-
-                    <li><a href="#bibliographie" class="nav-link" data-i18n="nav-ressources">Ressources</a></li>
-
-                </ul>
-
-            </nav>
-
-        </div>
-
-    </header>
-
-    <!-- ==========================================
-         Barre de recherche
-    =========================================== -->
-
-    <div class="search-container">
-
-        <input
-            type="search"
-            id="searchInput"
-            placeholder="🔍 Rechercher dans le site..." data-i18n-placeholder="search-placeholder"
-            autocomplete="off"
-            aria-label="Recherche">
-
-    </div>
-
-    <!-- ==========================================
-         Quick Info Panel
-    =========================================== -->
-
-    <aside id="info-panel">
-
-        <h3>♞ Quick Info</h3>
-
-        <div class="panel-section">
-
-            <p>
-
-                <span data-i18n="panel-temps">📖 Temps estimé</span>
-
-                <strong id="reading-time">
-                    0 min
-                </strong>
-
-            </p>
-
-            <p>
-
-                <span data-i18n="panel-progression">📊 Progression</span>
-
-                <strong id="reading-progress">
-                    0%
-                </strong>
-
-            </p>
-
-            <p>
-
-                <span data-i18n="panel-mots">📝 Mots</span>
-
-                <strong id="word-count">
-                    0
-                </strong>
-
-            </p>
-
-        </div>
-
-        <hr>
-
-        <div class="panel-section">
-
-            <p>
-
-                <span data-i18n="panel-temps-passe">⏱ Temps passé</span>
-
-                <strong id="visit-time">
-                    00:00
-                </strong>
-
-            </p>
-
-        </div>
-
-        <hr>
-
-        <div class="panel-section">
-
-            <button
-                id="theme-toggle"
-                aria-label="Changer de thème">
-
-                🌙 Mode sombre
-
-            </button>
-
-        </div>
-
-        <div class="panel-section">
-
-            <button
-                id="lang-toggle"
-                aria-label="Switch to English">
-
-                🇬🇧 EN
-
-            </button>
-
-        </div>
-
-    </aside>
+    <svg class="sprite" aria-hidden="true" focusable="false">
+        <defs>
+            <symbol id="pc-p" viewBox="0 0 45 45">
+                <circle cx="22.5" cy="12.5" r="5.6"/>
+                <rect x="16" y="18.6" width="13" height="3.4" rx="1.7"/>
+                <path d="M17.6 36 C18.6 30 20 25.5 20.6 22 L24.4 22 C25 25.5 26.4 30 27.4 36 Z"/>
+                <rect x="10" y="35.5" width="25" height="5.5" rx="2"/>
+            </symbol>
+            <symbol id="pc-r" viewBox="0 0 45 45">
+                <path d="M12 8.5 H16.5 V12 H20.3 V8.5 H24.7 V12 H28.5 V8.5 H33 V19 H12 Z"/>
+                <path d="M14.6 36 L16 19 H29 L30.4 36 Z"/>
+                <rect x="10" y="35.5" width="25" height="5.5" rx="2"/>
+            </symbol>
+            <symbol id="pc-b" viewBox="0 0 45 45">
+                <circle cx="22.5" cy="4.6" r="2.3"/>
+                <path d="M22.5 6.6 C29.5 11 30.4 17.6 27.3 22 H17.7 C14.6 17.6 15.5 11 22.5 6.6 Z"/>
+                <path class="pc-detail-line" d="M25.2 11.4 L20.6 17"/>
+                <rect x="15.5" y="22" width="14" height="3.4" rx="1.7"/>
+                <path d="M17.8 25.4 H27.2 L29.6 36 H15.4 Z"/>
+                <rect x="10" y="35.5" width="25" height="5.5" rx="2"/>
+            </symbol>
+            <symbol id="pc-n" viewBox="0 0 45 45">
+                <path d="M14.5 36 C14.4 30.5 17.5 27.4 21 24.4 C18 24.2 15.2 25.6 12.8 27.6 C9.6 25 10.2 21.2 13.4 18 L18.6 12.4 L18.4 6.6 L22 10 C30.6 10 34.6 17.4 33.2 36 Z"/>
+                <circle class="pc-detail" cx="19.4" cy="15.6" r="1.5"/>
+                <rect x="10" y="35.5" width="25" height="5.5" rx="2"/>
+            </symbol>
+            <symbol id="pc-q" viewBox="0 0 45 45">
+                <circle cx="10.6" cy="12.6" r="2.4"/>
+                <circle cx="22.5" cy="8.2" r="2.4"/>
+                <circle cx="34.4" cy="12.6" r="2.4"/>
+                <path d="M10.8 14.6 L15 26 H30 L34.2 14.6 L28.2 21 L22.5 10.4 L16.8 21 Z"/>
+                <rect x="14" y="26" width="17" height="3.4" rx="1.7"/>
+                <path d="M15.6 29.4 H29.4 L31.4 36 H13.6 Z"/>
+                <rect x="10" y="35.5" width="25" height="5.5" rx="2"/>
+            </symbol>
+            <symbol id="pc-k" viewBox="0 0 45 45">
+                <rect x="21" y="2.6" width="3" height="9.4" rx="1"/>
+                <rect x="18" y="5.4" width="9" height="3" rx="1"/>
+                <path d="M14.2 22 L12.2 14.2 C18.6 11.4 26.4 11.4 32.8 14.2 L30.8 22 Z"/>
+                <rect x="14" y="22" width="17" height="3.4" rx="1.7"/>
+                <path d="M15.6 25.4 H29.4 L31.4 36 H13.6 Z"/>
+                <rect x="10" y="35.5" width="25" height="5.5" rx="2"/>
+            </symbol>
+        </defs>
+    </svg>
 
     <!-- =====================================================
-         CONTENU PRINCIPAL
+         BARRE SUPÉRIEURE
     ====================================================== -->
-
-    <main class="container">
-    <!-- =====================================================
-         MODULE 2
-         HEADER
-    ====================================================== -->
-
-    <header id="top">
-
-        <!-- Citation -->
-
-        <section id="quote-box">
-
-            <blockquote id="quote">
-                Chargement de la citation...
-            </blockquote>
-
-            <cite id="author"></cite>
-
-        </section>
-
-        <!-- Hero -->
-
-        <section id="accueil">
-
-            <h1>
-
-                <span class="chess">Chess</span><span class="dev">.dev</span>
-
-            </h1>
-
-            <p class="site-description" data-i18n="hero-desc">
-
-                Découvrez l'univers des échecs à travers son histoire,
-                ses champions, ses ouvertures, ses stratégies,
-                ses records et les nouvelles technologies.
-
-            </p>
-
-        </section>
-
-    </header>
-    <!-- =====================================================
-         MODULE 3
-         STATISTIQUES
-    ====================================================== -->
-
-    <section
-        id="statistiques"
-        class="stats-section fade-section search-item">
-
-        <header>
-
-            <h2 data-i18n="stats-title">
-
-                📊 Les échecs en quelques chiffres
-
-            </h2>
-
-            <p class="section-intro" data-i18n="stats-intro">
-
-                Derrière un simple échiquier se cache l'un des jeux
-                les plus pratiqués au monde, avec une communauté
-                internationale toujours plus importante.
-
-            </p>
-
-        </header>
-
-        <div class="stats-grid">
-
-            <!-- Joueurs -->
-
-            <article class="stat-card">
-
-                <div class="stat-icon">
-
-                    ♟️
-
-                </div>
-
-                <div
-                    class="counter"
-                    data-counter="600">
-
-                    0
-
-                </div>
-
-                <p data-i18n="stats-joueurs">
-
-                    Millions de joueurs
-
-                </p>
-
-            </article>
-
-            <!-- Grands Maîtres -->
-
-            <article class="stat-card">
-
-                <div class="stat-icon">
-
-                    🏆
-
-                </div>
-
-                <div
-                    class="counter"
-                    data-counter="2050">
-
-                    0
-
-                </div>
-
-                <p data-i18n="stats-gm">
-
-                    Grands Maîtres
-
-                </p>
-
-            </article>
-
-            <!-- Pays -->
-
-            <article class="stat-card">
-
-                <div class="stat-icon">
-
-                    🌍
-
-                </div>
-
-                <div
-                    class="counter"
-                    data-counter="190">
-
-                    0
-
-                </div>
-
-                <p data-i18n="stats-federations">
-
-                    Fédérations affiliées à la FIDE
-
-                </p>
-
-            </article>
-
-            <!-- Positions -->
-
-            <article class="stat-card">
-
-                <div class="stat-icon">
-
-                    🧠
-
-                </div>
-
-                <div class="counter">
-
-                    10<span class="expo">120</span>
-
-                </div>
-
-                <p data-i18n="stats-positions">
-
-                    Positions théoriques possibles
-
-                </p>
-
-            </article>
-
-        </div>
-
-    </section>
-    <!-- =====================================================
-         MODULE 4
-         INTRODUCTION & SOMMAIRE
-    ====================================================== -->
-
-    <section
-        id="introduction"
-        class="fade-section search-item">
-
-        <!-- ==========================================
-             Sommaire
-        =========================================== -->
-
-        <nav class="sommaire">
-
-            <h2 data-i18n="sommaire-title">📚 Sommaire</h2>
-
-            <ul>
-
-                <li><a href="#histoire" data-i18n="som-histoire">Histoire</a></li>
-
-                <li><a href="#origines" data-i18n="som-origines">Origines</a></li>
-
-                <li><a href="#regles" data-i18n="som-regles">Règles</a></li>
-
-                <li><a href="#ouvertures" data-i18n="som-ouvertures">Ouvertures</a></li>
-
-                <li><a href="#champions" data-i18n="som-champions">Champions</a></li>
-
-                <li><a href="#bienfaits" data-i18n="som-bienfaits">Bienfaits</a></li>
-
-                <li><a href="#ia" data-i18n="som-ia">Intelligence artificielle</a></li>
-
-                <li><a href="#bibliographie" data-i18n="som-biblio">Bibliographie</a></li>
-
-            </ul>
-
+    <header class="topbar" id="topbar">
+        <a href="#/" class="brand" aria-label="Chess.dev Studio — accueil">
+            <svg class="brand-mark" viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-n"/></svg>
+            <span class="brand-word">Chess<span>.dev</span></span>
+        </a>
+
+        <nav class="universe-switch" aria-label="Espaces du site">
+            <span class="universe-indicator" aria-hidden="true"></span>
+            <a href="#/jouer" class="universe-link" data-universe-link="play" data-i18n="v7-nav-jouer">Jouer</a>
+            <a href="#/apprendre" class="universe-link" data-universe-link="learn" data-i18n="v7-nav-apprendre">Apprendre</a>
         </nav>
 
-        <!-- ==========================================
-             Introduction
-        =========================================== -->
+        <div class="topbar-actions">
+            <button id="lang-toggle" class="chip-btn" type="button" aria-label="Switch to English">EN</button>
+            <button id="theme-toggle" class="icon-btn" type="button" aria-label="Passer en mode sombre">
+                <svg class="icon-theme" viewBox="0 0 24 24" aria-hidden="true">
+                    <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
+                    <path d="M12 3 A9 9 0 0 1 12 21 Z" fill="currentColor"/>
+                </svg>
+            </button>
+            <a href="#/jouer/puzzles" class="btn btn-primary btn-sm topbar-cta"><span data-i18n="v7-cta-puzzle">Un puzzle</span> <span class="arrow" aria-hidden="true">↗</span></a>
+        </div>
+    </header>
 
-        <header>
+    <!-- Rideau de transition entre espaces -->
+    <div class="curtain" aria-hidden="true"><div class="curtain-panel"></div></div>
 
-            <h2 data-i18n="welcome-title">
+    <main id="contenu" tabindex="-1">
 
-                ♟️ Bienvenue dans l'univers des échecs
-
-            </h2>
-
-        </header>
-
-        <p data-i18n="welcome-p1">
-
-            Les échecs constituent l'un des plus anciens jeux de stratégie
-            encore pratiqués aujourd'hui. Depuis plus de quinze siècles,
-            ils fascinent aussi bien les débutants que les champions du
-            monde grâce à leur profondeur tactique et stratégique.
-
-        </p>
-
-        <p data-i18n="welcome-p2">
-
-            Une partie oppose deux joueurs disposant chacun de
-            <strong>16 pièces</strong> sur un échiquier de
-            <strong>64 cases</strong>. L'objectif consiste à placer le
-            <strong>roi adverse en échec et mat</strong>, c'est-à-dire dans
-            une position dont aucune défense légale n'est possible.
-
-        </p>
-
-        <p data-i18n="welcome-p3">
-
-            Bien plus qu'un simple jeu, les échecs développent la réflexion,
-            la mémoire, l'analyse, la créativité et la prise de décision.
-            Ils sont aujourd'hui enseignés dans de nombreuses écoles,
-            présents dans les plus grandes compétitions internationales et
-            accessibles à tous grâce aux plateformes en ligne.
-
-        </p>
-
-    </section>
     <!-- =====================================================
-         MODULE 5
-         LA GRANDE HISTOIRE DES ÉCHECS
+         VUE 1 — ACCUEIL (blanc aérien, encre noire)
     ====================================================== -->
+    <div class="view" data-view="home" id="view-home">
 
-    <section
-        id="histoire"
-        class="fade-section search-item">
-
-        <header>
-
-            <h2 data-i18n="hist-title">
-
-                📜 La grande histoire des échecs
-
-            </h2>
-
-            <p class="intro-histoire" data-i18n="hist-intro">
-
-                De l'Inde antique aux championnats du monde modernes,
-                les échecs ont traversé les civilisations, accompagné les
-                évolutions culturelles et inspiré des générations de joueurs.
-                Cette frise retrace les principales étapes de leur histoire.
-
+        <!-- HERO : titre géant derrière le roi -->
+        <section class="home-hero" aria-labelledby="home-title">
+            <p class="eyebrow home-hero-eyebrow">
+                <span class="hide-sm">Chess.dev Studio</span>
+                <span class="dot hide-sm" aria-hidden="true"></span>
+                <span data-i18n="v7-hero-eyebrow">Jouer · S'entraîner · Apprendre</span>
             </p>
 
-        </header>
-
-        <div class="timeline">
-
-            <article class="timeline-item">
-
-                <div class="timeline-date" data-i18n="hist-t1-date">
-
-                    VIᵉ siècle
-
-                </div>
-
-                <div class="timeline-content">
-
-                    <h3 data-i18n="hist-t1-titre">🇮🇳 Le Chaturanga</h3>
-
-                    <p data-i18n="hist-t1-texte">
-
-                        Apparition en Inde du Chaturanga,
-                        considéré comme l'ancêtre direct des
-                        échecs modernes.
-
-                    </p>
-
-                </div>
-
-            </article>
-
-            <article class="timeline-item">
-
-                <div class="timeline-date" data-i18n="hist-t2-date">
-
-                    VIIᵉ siècle
-
-                </div>
-
-                <div class="timeline-content">
-
-                    <h3 data-i18n="hist-t2-titre">🇮🇷 Le Chatrang</h3>
-
-                    <p data-i18n="hist-t2-texte">
-
-                        Le jeu arrive en Perse où les règles
-                        commencent progressivement à évoluer.
-
-                    </p>
-
-                </div>
-
-            </article>
-
-            <article class="timeline-item">
-
-                <div class="timeline-date" data-i18n="hist-t3-date">
-
-                    IXᵉ siècle
-
-                </div>
-
-                <div class="timeline-content">
-
-                    <h3 data-i18n="hist-t3-titre">☪️ Le Shatranj</h3>
-
-                    <p data-i18n="hist-t3-texte">
-
-                        Les savants du monde arabe développent
-                        la théorie échiquéenne et diffusent
-                        largement le jeu.
-
-                    </p>
-
-                </div>
-
-            </article>
-
-            <article class="timeline-item">
-
-                <div class="timeline-date" data-i18n="hist-t4-date">
-
-                    1475
-
-                </div>
-
-                <div class="timeline-content">
-
-                    <h3 data-i18n="hist-t4-titre">👑 Les règles modernes</h3>
-
-                    <p data-i18n="hist-t4-texte">
-
-                        La Dame acquiert sa puissance actuelle,
-                        donnant naissance aux échecs modernes.
-
-                    </p>
-
-                </div>
-
-            </article>
-
-            <article class="timeline-item">
-
-                <div class="timeline-date" data-i18n="hist-t5-date">
-
-                    1886
-
-                </div>
-
-                <div class="timeline-content">
-
-                    <h3 data-i18n="hist-t5-titre">🏆 Premier championnat du monde</h3>
-
-                    <p data-i18n="hist-t5-texte">
-
-                        Wilhelm Steinitz devient le premier
-                        champion du monde officiel.
-
-                    </p>
-
-                </div>
-
-            </article>
-
-            <article class="timeline-item">
-
-                <div class="timeline-date" data-i18n="hist-t6-date">
-
-                    1972
-
-                </div>
-
-                <div class="timeline-content">
-
-                    <h3 data-i18n="hist-t6-titre">🇺🇸 Fischer vs Spassky</h3>
-
-                    <p data-i18n="hist-t6-texte">
-
-                        Le « Match du siècle » dépasse le cadre
-                        sportif et devient un symbole de la
-                        Guerre froide.
-
-                    </p>
-
-                </div>
-
-            </article>
-
-            <article class="timeline-item">
-
-                <div class="timeline-date" data-i18n="hist-t7-date">
-
-                    1997
-
-                </div>
-
-                <div class="timeline-content">
-
-                    <h3 data-i18n="hist-t7-titre">🤖 Deep Blue</h3>
-
-                    <p data-i18n="hist-t7-texte">
-
-                        L'ordinateur d'IBM bat Garry Kasparov,
-                        marquant une étape majeure dans
-                        l'histoire de l'intelligence artificielle.
-
-                    </p>
-
-                </div>
-
-            </article>
-
-            <article class="timeline-item">
-
-                <div class="timeline-date" data-i18n="hist-t8-date">
-
-                    2013
-
-                </div>
-
-                <div class="timeline-content">
-
-                    <h3 data-i18n="hist-t8-titre">♞ Magnus Carlsen</h3>
-
-                    <p data-i18n="hist-t8-texte">
-
-                        À 22 ans, Magnus Carlsen devient
-                        champion du monde et domine les
-                        échecs durant plus d'une décennie.
-
-                    </p>
-
-                </div>
-
-            </article>
-
-            <article class="timeline-item">
-
-                <div class="timeline-date" data-i18n="hist-t9-date">
-
-                    2024
-
-                </div>
-
-                <div class="timeline-content">
-
-                    <h3 data-i18n="hist-t9-titre">🌟 Gukesh Dommaraju</h3>
-
-                    <p data-i18n="hist-t9-texte">
-
-                        À seulement 18 ans, Gukesh devient
-                        le plus jeune champion du monde de
-                        l'histoire des échecs.
-
-                    </p>
-
-                </div>
-
-            </article>
-
-        </div>
-
-    </section>
-    <!-- =====================================================
-         MODULE 6
-         LES ORIGINES DES ÉCHECS
-    ====================================================== -->
-
-    <section
-        id="origines"
-        class="fade-section search-item">
-
-        <header>
-
-            <h2 data-i18n="orig-title">
-
-                🌍 Les origines des échecs
-
-            </h2>
-
-        </header>
-
-        <p data-i18n="orig-p1">
-
-            L'histoire des échecs débute en Inde vers le VIᵉ siècle avec le
-            <strong>Chaturanga</strong>, un jeu inspiré de l'organisation de
-            l'armée indienne. Chaque type de pièce représentait une composante
-            militaire : l'infanterie, la cavalerie, les éléphants et les chars.
-
-        </p>
-
-        <p data-i18n="orig-p2">
-
-            Le jeu se diffuse ensuite en Perse, où il prend le nom de
-            <strong>Chatrang</strong>, avant d'être adopté par le monde arabe
-            sous le nom de <strong>Shatranj</strong>. Durant cette période,
-            les premières analyses stratégiques apparaissent et les règles
-            continuent d'évoluer.
-
-        </p>
-
-        <p data-i18n="orig-p3">
-
-            À partir du Moyen Âge, les échecs gagnent progressivement toute
-            l'Europe. Les pièces changent de nom, les mouvements deviennent
-            plus dynamiques et, vers la fin du XVe siècle, la Dame acquiert
-            sa puissance actuelle, donnant naissance aux règles modernes.
-
-        </p>
-
-        <p data-i18n="orig-p4">
-
-            Aujourd'hui, les échecs sont pratiqués sur tous les continents.
-            Ils réunissent des millions de joueurs, des compétitions
-            internationales prestigieuses et une immense communauté en ligne.
-
-        </p>
-
-        <p class="sources-note" data-i18n="orig-sources">
-
-            Sources générales : Fédération Internationale des Échecs
-            (<a href="https://www.fide.com" target="_blank" rel="noopener noreferrer">FIDE</a>),
-            <a href="https://www.britannica.com/topic/chess" target="_blank" rel="noopener noreferrer">Encyclopædia Britannica — Chess</a>.
-
-        </p>
-
-    </section>
-    <!-- =====================================================
-         MODULE 7
-         LES RÈGLES DU JEU
-    ====================================================== -->
-
-    <section
-        id="regles"
-        class="fade-section search-item">
-
-        <header>
-
-            <h2 data-i18n="regles-title">
-
-                ♔ Les règles du jeu
-
-            </h2>
-
-        </header>
-
-        <p data-i18n="regles-intro">
-
-            Une partie d'échecs oppose deux joueurs qui jouent alternativement,
-            les Blancs ayant toujours le premier coup. Chacun dispose de
-            <strong>16 pièces</strong> dont l'objectif commun est de placer
-            le <strong>roi adverse en échec et mat</strong>.
-
-        </p>
-
-        <h3 data-i18n="regles-h3-pieces">
-
-            Les pièces et leurs déplacements
-
-        </h3>
-
-        <table>
-
-            <thead>
-
-                <tr>
-
-                    <th data-i18n="regles-th-piece">Pièce</th>
-
-                    <th data-i18n="regles-th-valeur">Valeur</th>
-
-                    <th data-i18n="regles-th-deplacement">Déplacement</th>
-
-                </tr>
-
-            </thead>
-
-            <tbody>
-
-                <tr>
-
-                    <td data-i18n="regles-roi-nom">👑 Roi</td>
-
-                    <td>∞</td>
-
-                    <td data-i18n="regles-roi-dep">Une case dans toutes les directions.</td>
-
-                </tr>
-
-                <tr>
-
-                    <td data-i18n="regles-dame-nom">👸 Dame</td>
-
-                    <td>9</td>
-
-                    <td data-i18n="regles-dame-dep">Horizontalement, verticalement et en diagonale.</td>
-
-                </tr>
-
-                <tr>
-
-                    <td data-i18n="regles-tour-nom">🏰 Tour</td>
-
-                    <td>5</td>
-
-                    <td data-i18n="regles-tour-dep">Horizontalement et verticalement.</td>
-
-                </tr>
-
-                <tr>
-
-                    <td data-i18n="regles-fou-nom">⛪ Fou</td>
-
-                    <td>3</td>
-
-                    <td data-i18n="regles-fou-dep">En diagonale.</td>
-
-                </tr>
-
-                <tr>
-
-                    <td data-i18n="regles-cavalier-nom">🐴 Cavalier</td>
-
-                    <td>3</td>
-
-                    <td data-i18n="regles-cavalier-dep">En « L », en sautant les autres pièces.</td>
-
-                </tr>
-
-                <tr>
-
-                    <td data-i18n="regles-pion-nom">♟️ Pion</td>
-
-                    <td>1</td>
-
-                    <td data-i18n="regles-pion-dep">Avance d'une case et capture en diagonale.</td>
-
-                </tr>
-
-            </tbody>
-
-        </table>
-
-        <h3 data-i18n="regles-h3-particulieres">
-
-            Les règles particulières
-
-        </h3>
-
-        <ul>
-
-            <li data-i18n="regles-roque">
-
-                <strong>Le roque :</strong>
-                déplacement simultané du roi et d'une tour afin de mettre le roi en sécurité.
-
-            </li>
-
-            <li data-i18n="regles-passant">
-
-                <strong>La prise en passant :</strong>
-                capture exceptionnelle entre deux pions dans une situation précise.
-
-            </li>
-
-            <li data-i18n="regles-promotion">
-
-                <strong>La promotion :</strong>
-                lorsqu'un pion atteint la dernière rangée, il peut devenir une dame, une tour, un fou ou un cavalier.
-
-            </li>
-
-        </ul>
-
-        <h3 data-i18n="regles-h3-fin">
-
-            Fin d'une partie
-
-        </h3>
-
-        <ul>
-
-            <li data-i18n="regles-fin1">✔️ Échec et mat.</li>
-
-            <li data-i18n="regles-fin2">✔️ Abandon d'un joueur.</li>
-
-            <li data-i18n="regles-fin3">✔️ Match nul.</li>
-
-            <li data-i18n="regles-fin4">✔️ Pat.</li>
-
-            <li data-i18n="regles-fin5">✔️ Manque de matériel pour mater.</li>
-
-        </ul>
-
-        <h3 data-i18n="regles-h3-competitions">
-
-            Les compétitions officielles
-
-        </h3>
-
-        <p data-i18n="regles-competitions">
-
-            Les compétitions sont organisées par la
-            <strong>FIDE</strong> (Fédération Internationale des Échecs).
-            Les meilleurs joueurs obtiennent le prestigieux titre de
-            <strong>Grand Maître International</strong> et sont classés selon
-            le système <strong>Elo</strong>, qui permet d'évaluer leur niveau.
-
-        </p>
-
-    </section>
-    <!-- =====================================================
-         MODULE 8
-         LES PRINCIPALES OUVERTURES
-    ====================================================== -->
-
-    <section
-        id="ouvertures"
-        class="fade-section search-item">
-
-        <header>
-
-            <h2 data-i18n="ouv-title">
-
-                ♞ Les principales ouvertures
-
-            </h2>
-
-            <p data-i18n="ouv-intro">
-
-                L'ouverture correspond aux premiers coups d'une partie.
-                Elle conditionne souvent le développement des pièces,
-                le contrôle du centre et les plans stratégiques qui
-                suivront. Chaque système possède sa propre philosophie,
-                qu'elle soit offensive, positionnelle ou défensive.
-
-            </p>
-
-        </header>
-
-        <div class="galerie-ouvertures">
-
-            <!-- Ouverture Italienne -->
-
-            <article class="carte-ouverture">
-
-                <picture>
-                    <source srcset="images/italienne.webp" type="image/webp">
-                    <img
-                        src="images/italienne.png"
-                        alt="Position de l'Ouverture Italienne"
-                        class="card-visual"
-                        loading="lazy">
-                </picture>
-
-                <h3 data-i18n="ouv-italienne-titre">Ouverture Italienne</h3>
-
-                <p data-i18n="ouv-italienne-texte">
-                    Développement rapide des pièces et attaque du pion f7.
-                    Une ouverture idéale pour apprendre les principes
-                    fondamentaux.
-                </p>
-
-            </article>
-
-            <!-- Défense Sicilienne -->
-
-            <article class="carte-ouverture">
-
-                <picture>
-                    <source srcset="images/sicilienne.webp" type="image/webp">
-                    <img
-                        src="images/sicilienne.png"
-                        alt="Position de la Défense Sicilienne"
-                        class="card-visual"
-                        loading="lazy">
-                </picture>
-
-                <h3 data-i18n="ouv-sicilienne-titre">Défense Sicilienne</h3>
-
-                <p data-i18n="ouv-sicilienne-texte">
-                    Réponse dynamique à 1.e4 offrant des positions
-                    complexes et un important potentiel de contre-attaque.
-                </p>
-
-            </article>
-
-            <!-- Défense Française -->
-
-            <article class="carte-ouverture">
-
-                <picture>
-                    <source srcset="images/francaise.webp" type="image/webp">
-                    <img
-                        src="images/francaise.png"
-                        alt="Position de la Défense Française"
-                        class="card-visual"
-                        loading="lazy">
-                </picture>
-
-                <h3 data-i18n="ouv-francaise-titre">Défense Française</h3>
-
-                <p data-i18n="ouv-francaise-texte">
-                    Une défense solide qui privilégie la structure de pions
-                    et les manœuvres positionnelles.
-                </p>
-
-            </article>
-
-            <!-- Caro-Kann -->
-
-            <article class="carte-ouverture">
-
-                <picture>
-                    <source srcset="images/caro-kann.webp" type="image/webp">
-                    <img
-                        src="images/caro-kann.png"
-                        alt="Position de la Défense Caro-Kann"
-                        class="card-visual"
-                        loading="lazy">
-                </picture>
-
-                <h3 data-i18n="ouv-caro-kann-titre">Défense Caro-Kann</h3>
-
-                <p data-i18n="ouv-caro-kann-texte">
-                    Très appréciée pour sa robustesse, elle conduit
-                    généralement à des positions équilibrées.
-                </p>
-
-            </article>
-
-            <!-- Ouverture Anglaise -->
-
-            <article class="carte-ouverture">
-
-                <picture>
-                    <source srcset="images/anglaise.webp" type="image/webp">
-                    <img
-                        src="images/anglaise.png"
-                        alt="Position de l'Ouverture Anglaise"
-                        class="card-visual"
-                        loading="lazy">
-                </picture>
-
-                <h3 data-i18n="ouv-anglaise-titre">Ouverture Anglaise</h3>
-
-                <p data-i18n="ouv-anglaise-texte">
-                    Une ouverture flexible débutant par 1.c4, qui
-                    retarde l'affrontement central pour mieux le
-                    contrôler à distance.
-                </p>
-
-            </article>
-
-            <!-- Espagnole -->
-
-            <article class="carte-ouverture">
-
-                <picture>
-                    <source srcset="images/espagnole.webp" type="image/webp">
-                    <img
-                        src="images/espagnole.png"
-                        alt="Position de l'Ouverture Espagnole"
-                        class="card-visual"
-                        loading="lazy">
-                </picture>
-
-                <h3 data-i18n="ouv-espagnole-titre">Ouverture Espagnole</h3>
-
-                <p data-i18n="ouv-espagnole-texte">
-                    Aussi appelée Ruy López, elle reste l'une des
-                    ouvertures les plus étudiées de l'histoire.
-                </p>
-
-            </article>
-
-        </div>
-
-        <h3 data-i18n="ouv-echiquier-titre">
-
-            🎮 Échiquier interactif
-
-        </h3>
-
-        <p data-i18n="ouv-echiquier-desc">
-
-            Choisissez une ouverture et avancez coup par coup pour
-            visualiser comment la position se construit sur l'échiquier.
-
-        </p>
-
-        <div class="echiquier-widget">
-
-            <div class="echiquier-selecteur" id="echiquier-selecteur">
-
-                <button class="echiquier-onglet active" data-ouverture="italienne" data-i18n="tab-italienne">Italienne</button>
-
-                <button class="echiquier-onglet" data-ouverture="sicilienne" data-i18n="tab-sicilienne">Sicilienne</button>
-
-                <button class="echiquier-onglet" data-ouverture="francaise" data-i18n="tab-francaise">Française</button>
-
-                <button class="echiquier-onglet" data-ouverture="caro-kann" data-i18n="tab-caro-kann">Caro-Kann</button>
-
-                <button class="echiquier-onglet" data-ouverture="anglaise" data-i18n="tab-anglaise">Anglaise</button>
-
-                <button class="echiquier-onglet" data-ouverture="espagnole" data-i18n="tab-espagnole">Espagnole</button>
-
+            <div class="home-stage">
+            <h1 id="home-title" class="home-title">
+                <span class="sr-only" data-i18n="v7-hero-sr">Chess.dev Studio, l'univers des échecs</span>
+                <span class="home-title-word" aria-hidden="true" data-i18n="v7-hero-word">ÉCHECS</span>
+            </h1>
+
+            <div class="home-hero-king" aria-hidden="true">
+                <svg class="piece-sticker piece-sticker--king" viewBox="0 0 45 45"><use href="#pc-k"/></svg>
+            </div>
+            <div class="home-floaters" aria-hidden="true">
+                <svg class="floater floater--1 piece-sticker" viewBox="0 0 45 45"><use href="#pc-n"/></svg>
+                <svg class="floater floater--2 piece-sticker piece-sticker--dark" viewBox="0 0 45 45"><use href="#pc-p"/></svg>
+                <svg class="floater floater--3 piece-sticker" viewBox="0 0 45 45"><use href="#pc-r"/></svg>
+            </div>
             </div>
 
-            <div class="echiquier-corps">
-
-                <div id="echiquier-plateau" class="echiquier-plateau"></div>
-
-                <div class="echiquier-panneau">
-
-                    <p class="echiquier-titre" id="echiquier-titre"></p>
-
-                    <p class="echiquier-notation" id="echiquier-notation"></p>
-
-                    <div class="echiquier-controles">
-
-                        <button id="echiquier-precedent" class="echiquier-btn" data-i18n="echiquier-precedent">◀ Précédent</button>
-
-                        <span id="echiquier-compteur" class="echiquier-compteur">0 / 0</span>
-
-                        <button id="echiquier-suivant" class="echiquier-btn" data-i18n="echiquier-suivant">Suivant ▶</button>
-
+            <div class="home-hero-foot">
+                <div class="home-hero-intro">
+                    <p class="lead" data-i18n="v7-hero-lead">Puzzles, analyse Stockfish, ouvertures, histoire et grands champions : tout l'univers des échecs, directement dans votre navigateur.</p>
+                    <div class="btn-row">
+                        <a href="#/jouer" class="btn btn-primary"><span data-i18n="v7-hero-cta1">Commencer à jouer</span> <span class="arrow" aria-hidden="true">↗</span></a>
+                        <a href="#/apprendre" class="btn btn-ghost" data-i18n="v7-hero-cta2">Apprendre les bases</a>
                     </div>
-
-                    <button id="echiquier-reset" class="echiquier-btn echiquier-btn-reset" data-i18n="echiquier-reset">
-
-                        ↺ Réinitialiser
-
-                    </button>
-
                 </div>
-
+                <figure class="home-quote">
+                    <p class="eyebrow" data-i18n="v7-quote-label">Citation du jour</p>
+                    <blockquote id="quote">Chargement de la citation…</blockquote>
+                    <figcaption id="author"></figcaption>
+                </figure>
             </div>
-
-        </div>
-
-        <h3 data-i18n="ouv-choisir-titre">
-
-            Comment choisir son ouverture ?
-
-        </h3>
-
-        <p data-i18n="ouv-choisir-texte">
-
-            Il n'existe pas de meilleure ouverture universelle.
-            Le choix dépend avant tout du style de jeu recherché.
-            Les joueurs agressifs apprécieront généralement
-            l'Italienne ou la Sicilienne, tandis que ceux qui
-            privilégient la solidité préféreront la Caro-Kann,
-            la Défense Française ou l'Ouverture Anglaise.
-
-        </p>
-
-        <p class="internal-links" data-i18n="ouv-internal-links">
-
-            À voir aussi : découvrez comment
-            <a href="#champions">Garry Kasparov</a> et
-            <a href="#champions">Magnus Carlsen</a> ont exploité ces
-            ouvertures au plus haut niveau, ou explorez le rôle de
-            l'<a href="#ia">intelligence artificielle</a> dans l'analyse
-            moderne des ouvertures.
-
-        </p>
-
-    </section>
-    <!-- =====================================================
-         MODULE 9
-         LES CHAMPIONS DU MONDE
-    ====================================================== -->
-
-    <section
-        id="champions"
-        class="fade-section search-item">
-
-        <header>
-
-            <h2 data-i18n="champ-title">
-
-                🏆 Les plus grands champions du monde
-
-            </h2>
-
-            <p data-i18n="champ-intro">
-
-                Depuis 1886, plusieurs générations de champions ont marqué
-                l'histoire des échecs. Leur créativité, leur préparation
-                et leurs innovations stratégiques continuent d'inspirer
-                les joueurs du monde entier.
-
-            </p>
-
-        </header>
-
-        <div class="champions-grid">
-
-            <article class="champion-card">
-
-                <img
-                    src="images/carlsen.jpg"
-                    alt="Photo de Magnus Carlsen"
-                    class="card-visual"
-                    loading="lazy">
-
-                <h3>Magnus Carlsen</h3>
-
-                <span class="badge" data-i18n="champ-norvege">🇳🇴 Norvège</span>
-
-                <p data-i18n="champ-carlsen-p">
-
-                    Champion du monde de 2013 à 2023 et détenteur du
-                    record Elo de l'histoire avec 2882 points.
-
-                </p>
-
-            </article>
-
-            <article class="champion-card">
-
-                <img
-                    src="images/kasparov.jpg"
-                    alt="Photo de Garry Kasparov"
-                    class="card-visual"
-                    loading="lazy">
-
-                <h3>Garry Kasparov</h3>
-
-                <span class="badge" data-i18n="champ-russie">🇷🇺 Russie</span>
-
-                <p data-i18n="champ-kasparov-p">
-
-                    Considéré comme l'un des plus grands joueurs de tous
-                    les temps grâce à son style offensif et sa préparation.
-
-                </p>
-
-            </article>
-
-            <article class="champion-card">
-
-                <img
-                    src="images/fischer.jpg"
-                    alt="Photo de Bobby Fischer"
-                    class="card-visual"
-                    loading="lazy">
-
-                <h3>Bobby Fischer</h3>
-
-                <span class="badge" data-i18n="champ-etatsunis">🇺🇸 États-Unis</span>
-
-                <p data-i18n="champ-fischer-p">
-
-                    Vainqueur du mythique championnat du monde de 1972,
-                    il popularise les échecs dans le monde occidental.
-
-                </p>
-
-            </article>
-
-        </div>
-
-        <h3 data-i18n="champ-legendes-titre">
-
-            D'autres légendes des échecs
-
-        </h3>
-
-        <ul>
-
-            <li data-i18n="champ-l1"><strong>Wilhelm Steinitz</strong> — premier champion du monde officiel.</li>
-
-            <li data-i18n="champ-l2"><strong>Emanuel Lasker</strong> — champion durant vingt-sept ans.</li>
-
-            <li data-i18n="champ-l3"><strong>José Raúl Capablanca</strong> — maître incontesté des finales.</li>
-
-            <li data-i18n="champ-l4"><strong>Alexandre Alekhine</strong> — célèbre pour son imagination tactique.</li>
-
-            <li data-i18n="champ-l5"><strong>Mikhaïl Botvinnik</strong> — fondateur de l'école soviétique moderne.</li>
-
-            <li data-i18n="champ-l6"><strong>Anatoli Karpov</strong> — virtuose du jeu positionnel.</li>
-
-            <li data-i18n="champ-l7"><strong>Viswanathan Anand</strong> — premier champion du monde indien.</li>
-
-            <li data-i18n="champ-l8"><strong>Vladimir Kramnik</strong> — vainqueur de Kasparov en 2000.</li>
-
-            <li data-i18n="champ-l9"><strong>Magnus Carlsen</strong> — champion dominant du XXIᵉ siècle.</li>
-
-            <li data-i18n="champ-l10"><strong>Gukesh Dommaraju</strong> — plus jeune champion du monde de l'histoire.</li>
-
-        </ul>
-
-        <p data-i18n="champ-conclusion">
-
-            Chaque génération apporte de nouvelles idées, enrichissant sans
-            cesse la théorie et la compréhension du jeu. L'histoire des
-            échecs continue aujourd'hui avec l'émergence de jeunes talents
-            toujours plus précoces.
-
-        </p>
-
-    </section>
-    <!-- =====================================================
-         MODULE 10
-         LES BIENFAITS DES ÉCHECS
-    ====================================================== -->
-
-    <section
-        id="bienfaits"
-        class="fade-section search-item">
-
-        <header>
-
-            <h2 data-i18n="bienf-title">
-
-                🧠 Les bienfaits des échecs
-
-            </h2>
-
-            <p data-i18n="bienf-intro">
-
-                Bien plus qu'un jeu de stratégie, les échecs constituent un
-                excellent exercice intellectuel. Leur pratique régulière
-                développe de nombreuses compétences utiles dans la vie
-                quotidienne comme dans le milieu scolaire ou professionnel.
-
-            </p>
-
-        </header>
-
-        <div class="stats-grid">
-
-            <article class="stat-card">
-
-                <div class="stat-icon">🎯</div>
-
-                <h3 data-i18n="bienf-c1-titre">Concentration</h3>
-
-                <p data-i18n="bienf-c1-texte">
-
-                    Chaque coup demande une attention soutenue et une analyse
-                    précise de la position.
-
-                </p>
-
-            </article>
-
-            <article class="stat-card">
-
-                <div class="stat-icon">🧩</div>
-
-                <h3 data-i18n="bienf-c2-titre">Logique</h3>
-
-                <p data-i18n="bienf-c2-texte">
-
-                    Les échecs apprennent à résoudre des problèmes en évaluant
-                    plusieurs solutions avant de prendre une décision.
-
-                </p>
-
-            </article>
-
-            <article class="stat-card">
-
-                <div class="stat-icon">📚</div>
-
-                <h3 data-i18n="bienf-c3-titre">Mémoire</h3>
-
-                <p data-i18n="bienf-c3-texte">
-
-                    L'étude des ouvertures, des finales et des schémas tactiques
-                    renforce la mémoire à long terme.
-
-                </p>
-
-            </article>
-
-            <article class="stat-card">
-
-                <div class="stat-icon">⚡</div>
-
-                <h3 data-i18n="bienf-c4-titre">Décision</h3>
-
-                <p data-i18n="bienf-c4-texte">
-
-                    Chaque partie développe la capacité à choisir rapidement
-                    sous contrainte de temps.
-
-                </p>
-
-            </article>
-
-        </div>
-
-        <h3 data-i18n="bienf-outil-titre">
-
-            Un outil éducatif
-
-        </h3>
-
-        <p data-i18n="bienf-outil-texte">
-
-            De nombreuses écoles utilisent aujourd'hui les échecs comme support
-            pédagogique. Ils favorisent la patience, la persévérance, la
-            confiance en soi et le respect des règles tout en stimulant la
-            créativité et l'esprit critique.
-
-        </p>
-
-    </section>
-    <!-- =====================================================
-         MODULE 11
-         ÉCHECS & INTELLIGENCE ARTIFICIELLE
-    ====================================================== -->
-
-    <section
-        id="ia"
-        class="fade-section search-item">
-
-        <header>
-
-            <h2 data-i18n="ia-title">
-
-                🤖 Les échecs et l'intelligence artificielle
-
-            </h2>
-
-            <p data-i18n="ia-intro">
-
-                Les échecs ont joué un rôle majeur dans le développement de
-                l'intelligence artificielle. Depuis les premiers programmes
-                informatiques jusqu'aux réseaux neuronaux modernes, ils servent
-                de laboratoire pour tester de nouvelles approches de la prise de
-                décision.
-
-            </p>
-
-        </header>
-
-        <div class="timeline">
-
-            <article class="timeline-item">
-
-                <div class="timeline-date" data-i18n="ia-t1-date">
-
-                    1997
-
+        </section>
+
+        <!-- MANIFESTE : mots révélés au scroll, pièces dans la phrase -->
+        <section class="home-manifesto" aria-label="Présentation">
+            <p class="manifesto reveal-words" data-i18n="v7-manifesto">Ici, on apprend {K} l'histoire du jeu, on décortique les {N} ouvertures, on résout des {Q} puzzles et on analyse ses parties avec {R} Stockfish, sans rien installer.</p>
+        </section>
+
+        <!-- PORTAILS : deux univers -->
+        <section class="home-portals" aria-label="Choisir un espace">
+            <a href="#/jouer" class="portal portal--play">
+                <span class="portal-num">01</span>
+                <span class="portal-eyebrow eyebrow" data-i18n="v7-portal-play-eyebrow">Outils interactifs</span>
+                <span class="portal-title" data-i18n="v7-portal-play-title">Jouer</span>
+                <span class="portal-list" data-i18n="v7-portal-play-list">Puzzles · Analyse · Ouvertures · Quiz · Pendule</span>
+                <span class="portal-go" aria-hidden="true">↗</span>
+                <svg class="portal-piece piece-sticker" viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-q"/></svg>
+            </a>
+            <a href="#/apprendre" class="portal portal--learn">
+                <span class="portal-num">02</span>
+                <span class="portal-eyebrow eyebrow" data-i18n="v7-portal-learn-eyebrow">Le guide</span>
+                <span class="portal-title" data-i18n="v7-portal-learn-title">Apprendre</span>
+                <span class="portal-list" data-i18n="v7-portal-learn-list">Règles · Histoire · Ouvertures · Champions · IA</span>
+                <span class="portal-go" aria-hidden="true">↗</span>
+                <svg class="portal-piece piece-sticker piece-sticker--dark" viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-b"/></svg>
+            </a>
+        </section>
+
+        <!-- MARQUEE : ouvertures -->
+        <section class="marquee-band" aria-label="Ouvertures célèbres">
+            <div class="marquee" data-speed="38">
+                <div class="marquee-track">
+                    <a href="#/jouer/ouvertures" data-ouverture-link="italienne">Italienne</a><span class="marquee-sep" aria-hidden="true">↗</span>
+                    <a href="#/jouer/ouvertures" data-ouverture-link="sicilienne">Sicilienne</a><span class="marquee-sep" aria-hidden="true">↗</span>
+                    <a href="#/jouer/ouvertures" data-ouverture-link="francaise">Française</a><span class="marquee-sep" aria-hidden="true">↗</span>
+                    <a href="#/jouer/ouvertures" data-ouverture-link="caro-kann">Caro-Kann</a><span class="marquee-sep" aria-hidden="true">↗</span>
+                    <a href="#/jouer/ouvertures" data-ouverture-link="anglaise">Anglaise</a><span class="marquee-sep" aria-hidden="true">↗</span>
+                    <a href="#/jouer/ouvertures" data-ouverture-link="espagnole">Espagnole</a><span class="marquee-sep" aria-hidden="true">↗</span>
                 </div>
-
-                <div class="timeline-content">
-
-                    <h3 data-i18n="ia-t1-titre">
-
-                        💻 Deep Blue
-
-                    </h3>
-
-                    <p data-i18n="ia-t1-texte">
-
-                        Le superordinateur d'IBM bat Garry Kasparov lors d'un
-                        match officiel, démontrant la puissance du calcul
-                        informatique.
-
-                    </p>
-
-                </div>
-
-            </article>
-
-            <article class="timeline-item">
-
-                <div class="timeline-date" data-i18n="ia-t2-date">
-
-                    2017
-
-                </div>
-
-                <div class="timeline-content">
-
-                    <h3 data-i18n="ia-t2-titre">
-
-                        ♟️ AlphaZero
-
-                    </h3>
-
-                    <p data-i18n="ia-t2-texte">
-
-                        En apprenant uniquement les règles du jeu, AlphaZero
-                        développe un style original capable de surpasser les
-                        meilleurs moteurs traditionnels.
-
-                    </p>
-
-                </div>
-
-            </article>
-
-            <article class="timeline-item">
-
-                <div class="timeline-date" data-i18n="ia-t3-date">
-
-                    Aujourd'hui
-
-                </div>
-
-                <div class="timeline-content">
-
-                    <h3 data-i18n="ia-t3-titre">
-
-                        🚀 Stockfish & IA modernes
-
-                    </h3>
-
-                    <p data-i18n="ia-t3-texte">
-
-                        Les moteurs d'analyse assistent désormais les joueurs,
-                        les entraîneurs et les arbitres. Ils permettent
-                        d'étudier les parties avec une précision inégalée.
-
-                    </p>
-
-                </div>
-
-            </article>
-
-        </div>
-
-        <h3 data-i18n="ia-revolution-titre">
-
-            Une révolution pour les joueurs
-
-        </h3>
-
-        <p data-i18n="ia-p1">
-
-            Les intelligences artificielles ont profondément transformé
-            l'apprentissage des échecs. Elles permettent d'analyser une partie,
-            de détecter les erreurs, de proposer les meilleurs coups et
-            d'explorer des variantes jusque-là impossibles à calculer
-            manuellement.
-
-        </p>
-
-        <p data-i18n="ia-p2">
-
-            Malgré ces avancées, la créativité, l'intuition et le plaisir de
-            jouer restent au cœur des échecs. Les moteurs sont devenus des
-            partenaires d'entraînement plutôt que des remplaçants des joueurs.
-
-        </p>
-
-    </section>
-    <!-- =====================================================
-         MODULE 12
-         QUIZ TACTIQUE
-    ====================================================== -->
-
-    <section
-        id="quiz"
-        class="fade-section search-item">
-
-        <header>
-
-            <h2 data-i18n="quiz-title">
-
-                🧩 Testez vos connaissances
-
-            </h2>
-
-            <p data-i18n="quiz-intro">
-
-                Un petit quiz pour vérifier vos bases échiquéennes.
-
-            </p>
-
-        </header>
-
-        <div id="quiz-conteneur" class="quiz-conteneur" aria-live="polite"></div>
-
-    </section>
-    <!-- =====================================================
-         MODULE 13
-         ANALYSE DE PARTIE (FEN / PGN / Stockfish)
-    ====================================================== -->
-
-    <section
-        id="analyse"
-        class="fade-section search-item">
-
-        <header>
-
-            <h2 data-i18n="analyse-title">
-
-                🔬 Analyse de partie
-
-            </h2>
-
-            <p data-i18n="analyse-intro">
-
-                Chargez une position (FEN) ou une partie complète (PGN)
-                pour l'afficher sur l'échiquier et obtenir une évaluation
-                du moteur Stockfish, exécuté directement dans votre
-                navigateur.
-
-            </p>
-
-        </header>
-
-        <div class="analyse-entrees">
-
-            <div class="analyse-bloc">
-
-                <label for="analyse-fen-input" data-i18n="analyse-fen-label">
-
-                    Position FEN
-
-                </label>
-
-                <div class="analyse-fen-ligne">
-
-                    <input
-                        type="text"
-                        id="analyse-fen-input"
-                        data-i18n-placeholder="analyse-fen-placeholder"
-                        placeholder="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1">
-
-                    <button id="analyse-fen-charger" class="analyse-btn" data-i18n="analyse-fen-bouton">
-
-                        Charger
-
-                    </button>
-
-                </div>
-
             </div>
-
-            <div class="analyse-bloc">
-
-                <label for="analyse-pgn-input" data-i18n="analyse-pgn-label">
-
-                    Partie PGN
-
-                </label>
-
-                <textarea
-                    id="analyse-pgn-input"
-                    rows="4"
-                    data-i18n-placeholder="analyse-pgn-placeholder"
-                    placeholder="1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 ..."></textarea>
-
-                <div class="analyse-pgn-actions">
-
-                    <input type="file" id="analyse-pgn-fichier" accept=".pgn,.txt">
-
-                    <button id="analyse-pgn-charger" class="analyse-btn" data-i18n="analyse-pgn-bouton">
-
-                        Charger la partie
-
-                    </button>
-
+            <div class="marquee marquee--reverse marquee--outline" data-speed="46" aria-hidden="true">
+                <div class="marquee-track">
+                    <span>Mat en 1</span><span class="marquee-sep">✦</span>
+                    <span>Mat en 2</span><span class="marquee-sep">✦</span>
+                    <span>Tactique</span><span class="marquee-sep">✦</span>
+                    <span>Stockfish</span><span class="marquee-sep">✦</span>
+                    <span>FEN · PGN</span><span class="marquee-sep">✦</span>
+                    <span>Blitz 3+2</span><span class="marquee-sep">✦</span>
                 </div>
-
             </div>
+        </section>
 
-        </div>
-
-        <p id="analyse-erreur" class="analyse-erreur" hidden aria-live="polite"></p>
-
-        <div class="echiquier-widget">
-
-            <div class="echiquier-corps">
-
-                <div id="analyse-plateau" class="echiquier-plateau jouable"></div>
-
-                <div class="echiquier-panneau">
-
-                    <p class="echiquier-titre" id="analyse-fen-affichee" data-i18n="analyse-position-depart">
-
-                        Position de départ
-
-                    </p>
-
-                    <p class="echiquier-notation" id="analyse-coup-actuel"></p>
-
-                    <div id="analyse-promotion" class="promotion-selecteur" hidden>
-
-                        <p data-i18n="promotion-label">Promotion :</p>
-
-                        <button data-piece="Q">♛</button>
-                        <button data-piece="R">♜</button>
-                        <button data-piece="B">♝</button>
-                        <button data-piece="N">♞</button>
-
-                    </div>
-
-                    <div class="echiquier-controles">
-
-                        <button id="analyse-precedent" class="echiquier-btn" data-i18n="echiquier-precedent">◀ Précédent</button>
-
-                        <span id="analyse-compteur" class="echiquier-compteur">0 / 0</span>
-
-                        <button id="analyse-suivant" class="echiquier-btn" data-i18n="echiquier-suivant">Suivant ▶</button>
-
-                    </div>
-
-                    <div class="echiquier-controles">
-
-                        <button id="analyse-retourner" class="echiquier-btn" data-i18n="analyse-retourner">⇅ Retourner</button>
-
-                        <button id="analyse-export-fen" class="echiquier-btn" data-i18n="analyse-export-fen">📋 Copier FEN</button>
-
-                        <button id="analyse-export-pgn" class="echiquier-btn" data-i18n="analyse-export-pgn">⬇ Exporter PGN</button>
-
-                    </div>
-
-                    <p id="analyse-copie-confirmation" class="analyse-copie-confirmation" hidden aria-live="polite"></p>
-
-                    <div class="analyse-stockfish">
-
-                        <button id="analyse-stockfish-bouton" class="echiquier-btn" data-i18n="analyse-stockfish-bouton">
-
-                            🧠 Analyser avec Stockfish
-
-                        </button>
-
-                        <div id="analyse-stockfish-resultat" class="analyse-stockfish-resultat" aria-live="polite"></div>
-
-                    </div>
-
-                </div>
-
+        <!-- CHIFFRES CLÉS -->
+        <section class="home-stats" id="statistiques" aria-labelledby="stats-title">
+            <div class="home-stats-head">
+                <p class="eyebrow" data-i18n="v7-stats-eyebrow">En chiffres</p>
+                <h2 id="stats-title" class="display-md" data-i18n="stats-title">Les échecs en quelques chiffres</h2>
+                <p class="muted" data-i18n="stats-intro">Derrière un simple échiquier se cache l'un des jeux les plus pratiqués au monde, avec une communauté internationale toujours plus importante.</p>
             </div>
-
-        </div>
-
-        <p class="analyse-astuce" data-i18n="analyse-astuce">
-
-            💡 Vous pouvez aussi jouer directement sur l'échiquier : cliquez une pièce puis une case de destination.
-
-        </p>
-
-        <div class="historique-widget">
-
-            <h3 data-i18n="historique-title">💾 Mes parties sauvegardées</h3>
-
-            <div class="historique-sauvegarde">
-
-                <input
-                    type="text"
-                    id="historique-nom-input"
-                    data-i18n-placeholder="historique-nom-placeholder"
-                    placeholder="Nom de la partie (optionnel)">
-
-                <button id="historique-sauvegarder" class="analyse-btn" data-i18n="historique-sauvegarder">
-
-                    💾 Sauvegarder la partie affichée
-
-                </button>
-
-            </div>
-
-            <ul id="historique-liste" class="historique-liste"></ul>
-
-            <p id="historique-vide" class="historique-vide" data-i18n="historique-vide">
-
-                Aucune partie sauvegardée pour le moment.
-
-            </p>
-
-        </div>
-
-    </section>
-    <!-- =====================================================
-         MODULE 14
-         PUZZLES TACTIQUES
-    ====================================================== -->
-
-    <section
-        id="puzzles"
-        class="fade-section search-item">
-
-        <header>
-
-            <h2 data-i18n="puzzle-title">
-
-                ♟️ Puzzles tactiques
-
-            </h2>
-
-            <p data-i18n="puzzle-intro">
-
-                Choisissez une catégorie, cliquez une pièce blanche puis
-                jouez le coup demandé pour résoudre le puzzle.
-
-            </p>
-
-        </header>
-
-        <div class="echiquier-selecteur">
-
-            <button class="echiquier-onglet puzzle-onglet active" data-categorie="mat1" data-i18n="puzzle-cat-mat1">Mat en 1</button>
-
-            <button class="echiquier-onglet puzzle-onglet" data-categorie="mat2" data-i18n="puzzle-cat-mat2">Mat en 2</button>
-
-            <button class="echiquier-onglet puzzle-onglet" data-categorie="tactique" data-i18n="puzzle-cat-tactique">Tactique (Stockfish)</button>
-
-        </div>
-
-        <div class="puzzle-widget">
-
-            <div class="puzzle-entete">
-
-                <span id="puzzle-theme" class="puzzle-theme"></span>
-
-                <span id="puzzle-compteur" class="puzzle-compteur">1 / 8</span>
-
-            </div>
-
-            <div class="echiquier-corps">
-
-                <div id="puzzle-plateau" class="echiquier-plateau jouable"></div>
-
-                <div class="echiquier-panneau">
-
-                    <p id="puzzle-message" class="puzzle-message" aria-live="polite"></p>
-
-                    <div id="puzzle-promotion" class="promotion-selecteur" hidden>
-
-                        <p data-i18n="promotion-label">Promotion :</p>
-
-                        <button data-piece="Q">♛</button>
-                        <button data-piece="R">♜</button>
-                        <button data-piece="B">♝</button>
-                        <button data-piece="N">♞</button>
-
-                    </div>
-
-                    <div class="puzzle-controles">
-
-                        <button id="puzzle-precedent" class="echiquier-btn" data-i18n="echiquier-precedent">◀ Précédent</button>
-
-                        <button id="puzzle-reset" class="echiquier-btn" data-i18n="puzzle-reset">↺ Recommencer</button>
-
-                        <button id="puzzle-suivant" class="echiquier-btn" data-i18n="puzzle-suivant">Suivant ▶</button>
-
-                    </div>
-
-                </div>
-
-            </div>
-
-        </div>
-
-    </section>
-    <!-- =====================================================
-         MODULE 15
-         HORLOGE D'ÉCHECS
-    ====================================================== -->
-
-    <section
-        id="horloge"
-        class="fade-section search-item">
-
-        <header>
-
-            <h2 data-i18n="horloge-title">
-
-                ⏱️ Horloge d'échecs
-
-            </h2>
-
-            <p data-i18n="horloge-intro">
-
-                Pour jouer à deux sur un vrai échiquier : réglez le temps de
-                départ, puis appuyez sur votre pendule après chaque coup
-                pour lancer le temps de l'adversaire.
-
-            </p>
-
-        </header>
-
-        <div class="horloge-widget">
-
-            <div class="horloge-reglages">
-
-                <label for="horloge-minutes" data-i18n="horloge-minutes-label">Minutes par joueur</label>
-
-                <select id="horloge-minutes">
-                    <option value="1">1</option>
-                    <option value="3">3</option>
-                    <option value="5" selected>5</option>
-                    <option value="10">10</option>
-                    <option value="15">15</option>
-                    <option value="30">30</option>
-                    <option value="60">60</option>
-                </select>
-
-                <label for="horloge-increment" data-i18n="horloge-increment-label">Incrément (secondes)</label>
-
-                <select id="horloge-increment">
-                    <option value="0" selected>0</option>
-                    <option value="2">2</option>
-                    <option value="3">3</option>
-                    <option value="5">5</option>
-                    <option value="10">10</option>
-                </select>
-
-                <button id="horloge-appliquer" class="analyse-btn" data-i18n="horloge-appliquer">Appliquer</button>
-
-            </div>
-
-            <div class="horloge-pendules">
-
-                <button id="horloge-joueur1" class="horloge-pendule" disabled>
-
-                    <span class="horloge-nom" data-i18n="horloge-joueur1">Joueur 1</span>
-                    <span id="horloge-temps1" class="horloge-temps">05:00</span>
-
-                </button>
-
-                <button id="horloge-joueur2" class="horloge-pendule" disabled>
-
-                    <span class="horloge-nom" data-i18n="horloge-joueur2">Joueur 2</span>
-                    <span id="horloge-temps2" class="horloge-temps">05:00</span>
-
-                </button>
-
-            </div>
-
-            <p id="horloge-message" class="puzzle-message" aria-live="polite"></p>
-
-            <div class="horloge-controles">
-
-                <button id="horloge-demarrer" class="echiquier-btn" data-i18n="horloge-demarrer">▶ Démarrer</button>
-
-                <button id="horloge-pause" class="echiquier-btn" data-i18n="horloge-pause">⏸ Pause</button>
-
-                <button id="horloge-reset" class="echiquier-btn" data-i18n="horloge-reset">↺ Réinitialiser</button>
-
-            </div>
-
-        </div>
-
-    </section>
-    <!-- =====================================================
-         MODULE 16
-         BIBLIOGRAPHIE & RESSOURCES
-    ====================================================== -->
-
-    <section
-        id="bibliographie"
-        class="fade-section search-item">
-
-        <header>
-
-            <h2 data-i18n="biblio-title">
-
-                📚 Pour aller plus loin
-
-            </h2>
-
-            <p data-i18n="biblio-intro">
-
-                Les échecs possèdent une littérature exceptionnelle.
-                Des ouvrages historiques aux manuels de stratégie,
-                ces références permettent d'approfondir tous les aspects
-                du jeu, quel que soit votre niveau.
-
-            </p>
-
-        </header>
-
-        <div class="nations-grid">
-
-            <article class="nation-card">
-
-                <div class="nation-body">
-
-                    <h3 data-i18n="biblio-livres-titre">
-
-                        📖 Livres incontournables
-
-                    </h3>
-
-                    <ul>
-
-                        <li>My System — Aron Nimzowitsch</li>
-
-                        <li>Think Like a Grandmaster — Alexander Kotov</li>
-
-                        <li>My 60 Memorable Games — Bobby Fischer</li>
-
-                        <li>Zurich 1953 — David Bronstein</li>
-
-                        <li>Silman's Complete Endgame Course — Jeremy Silman</li>
-
-                    </ul>
-
-                </div>
-
-            </article>
-
-            <article class="nation-card">
-
-                <div class="nation-body">
-
-                    <h3 data-i18n="biblio-plateformes-titre">
-
-                        🌐 Plateformes de référence
-
-                    </h3>
-
-                    <ul>
-
-                        <li><a href="https://www.chess.com" target="_blank" rel="noopener noreferrer">Chess.com</a></li>
-
-                        <li><a href="https://lichess.org" target="_blank" rel="noopener noreferrer">Lichess</a></li>
-
-                        <li><a href="https://www.fide.com" target="_blank" rel="noopener noreferrer">FIDE</a></li>
-
-                        <li><a href="https://2700chess.com" target="_blank" rel="noopener noreferrer">2700Chess</a></li>
-
-                        <li><a href="https://www.chessbase.com" target="_blank" rel="noopener noreferrer">ChessBase</a></li>
-
-                    </ul>
-
-                </div>
-
-            </article>
-
-            <article class="nation-card">
-
-                <div class="nation-body">
-
-                    <h3 data-i18n="biblio-progresser-titre">
-
-                        🎓 Pour progresser
-
-                    </h3>
-
-                    <p data-i18n="biblio-progresser-texte">
-
-                        La progression repose avant tout sur une pratique
-                        régulière. Jouer, analyser ses parties,
-                        résoudre des exercices tactiques et étudier les
-                        finales restent les méthodes les plus efficaces
-                        pour améliorer durablement son niveau.
-
-                    </p>
-
-                </div>
-
-            </article>
-
-        </div>
-
-    </section>
-    <!-- =====================================================
-         MODULE 17
-         CONCLUSION
-    ====================================================== -->
-
-    <section
-        id="conclusion"
-        class="fade-section search-item">
-
-        <header>
-
-            <h2>
-
-                ♟️ Conclusion
-
-            </h2>
-
-        </header>
-
-        <p data-i18n="concl-p1">
-
-            Depuis plus de quinze siècles, les échecs traversent les
-            civilisations sans perdre leur capacité à fasciner. Leur
-            richesse stratégique, leur dimension culturelle et leur
-            universalité en font bien davantage qu'un simple jeu.
-
-        </p>
-
-        <p data-i18n="concl-p2">
-
-            Des premiers joueurs du Chaturanga aux champions du monde
-            contemporains, des affrontements historiques aux moteurs
-            d'intelligence artificielle, les échecs n'ont cessé
-            d'évoluer tout en conservant leur essence : apprendre,
-            réfléchir et créer.
-
-        </p>
-
-        <p data-i18n="concl-p3">
-
-            Que vous soyez débutant, joueur de club ou compétiteur,
-            chaque partie représente une nouvelle occasion de progresser.
-            Chaque position est une énigme, chaque erreur une leçon,
-            chaque victoire une récompense.
-
-        </p>
-
-        <blockquote id="quote-box">
-
-            <p data-i18n="concl-citation">
-
-                « Les échecs sont le gymnase de l'esprit. »
-
-            </p>
-
-            <footer data-i18n="concl-citation-note">
-
-                — Citation traditionnellement attribuée à Blaise Pascal,
-                mais dont l'origine exacte n'est pas confirmée par les
-                sources historiques.
-
-            </footer>
-
-        </blockquote>
-
-    </section>
-    <!-- =====================================================
-         FOOTER
-    ====================================================== -->
-
-    <footer>
-
-        <h2>
-
-            Chess.dev Studio
-
-        </h2>
-
-        <p data-i18n="footer-p">
-
-            © 2026 • Créé avec passion pour partager
-            l'histoire, la stratégie et la culture des échecs.
-
-        </p>
-
-        <p class="last-updated">
-
-            <span data-i18n="footer-updated">Dernière mise à jour :</span> <time datetime="2026-08-04">4 août 2026</time>
-
-        </p>
-
-        <button id="revoir-tutoriel" class="footer-lien-tutoriel" data-i18n="revoir-tutoriel">
-
-            🎓 Revoir le tutoriel
-
-        </button>
-
-    </footer>
-
-</main>
-    <!-- ==========================================
-         Retour en haut
-    =========================================== -->
-
-    <button
-        id="back-to-top"
-        class="back-to-top"
-        aria-label="Retour en haut de la page">
-
-        ↑
-
-    </button>
-
-    <!-- ==========================================
-         Barre de navigation mobile
-    =========================================== -->
-
-    <nav id="mobile-tabbar" class="mobile-tabbar" aria-label="Navigation rapide">
-
-        <a href="#top" class="mobile-tab" data-cible="top">
-
-            <span class="mobile-tab-icone">♟</span>
-            <span class="mobile-tab-label" data-i18n="tab-accueil">Accueil</span>
-
-        </a>
-
-        <a href="#ouvertures" class="mobile-tab" data-cible="ouvertures">
-
-            <span class="mobile-tab-icone">♞</span>
-            <span class="mobile-tab-label" data-i18n="tab-ouvertures">Ouvertures</span>
-
-        </a>
-
-        <a href="#analyse" class="mobile-tab" data-cible="analyse">
-
-            <span class="mobile-tab-icone">🔬</span>
-            <span class="mobile-tab-label" data-i18n="tab-analyse">Analyse</span>
-
-        </a>
-
-        <a href="#puzzles" class="mobile-tab" data-cible="puzzles">
-
-            <span class="mobile-tab-icone">♛</span>
-            <span class="mobile-tab-label" data-i18n="tab-puzzles">Puzzles</span>
-
-        </a>
-
-        <button type="button" id="mobile-tab-menu" class="mobile-tab" aria-label="Ouvrir le menu complet">
-
-            <span class="mobile-tab-icone">☰</span>
-            <span class="mobile-tab-label" data-i18n="tab-menu">Menu</span>
-
-        </button>
-
-    </nav>
-
-    <!-- ==========================================
-         Tutoriel interactif (première visite)
-    =========================================== -->
-
-    <div id="tutoriel-modal" class="modal" role="dialog" aria-modal="true" aria-labelledby="tutoriel-titre">
-
-        <div class="modal-content tutoriel-content">
-
-            <button id="tutoriel-fermer" class="tutoriel-fermer" aria-label="Fermer le tutoriel">✕</button>
-
-            <div class="tutoriel-etape-icone" id="tutoriel-icone">♟️</div>
-
-            <h2 id="tutoriel-titre"></h2>
-
-            <p id="tutoriel-texte"></p>
-
-            <div class="tutoriel-points" id="tutoriel-points"></div>
-
-            <div class="tutoriel-controles">
-
-                <button id="tutoriel-precedent" class="echiquier-btn">◀</button>
-
-                <button id="tutoriel-suivant" class="echiquier-btn echiquier-btn-reset"></button>
-
-            </div>
-
-        </div>
-
+            <ol class="stats-list">
+                <li class="stat">
+                    <span class="stat-num"><span class="counter" data-counter="600">0</span><small>M</small></span>
+                    <span class="stat-label" data-i18n="stats-joueurs">Millions de joueurs</span>
+                </li>
+                <li class="stat">
+                    <span class="stat-num"><span class="counter" data-counter="2050">0</span></span>
+                    <span class="stat-label" data-i18n="stats-gm">Grands Maîtres</span>
+                </li>
+                <li class="stat">
+                    <span class="stat-num"><span class="counter" data-counter="190">0</span></span>
+                    <span class="stat-label" data-i18n="stats-federations">Fédérations affiliées à la FIDE</span>
+                </li>
+                <li class="stat">
+                    <span class="stat-num">10<sup>120</sup></span>
+                    <span class="stat-label" data-i18n="stats-positions">Positions théoriques possibles</span>
+                </li>
+            </ol>
+        </section>
     </div>
 
     <!-- =====================================================
-         MODULE 18
-         JAVASCRIPT
+         VUE 2 — JOUER (bleu électrique + jaune)
     ====================================================== -->
+    <div class="view" data-view="play" id="view-play" hidden>
 
+        <nav class="subnav" aria-label="Outils">
+            <div class="subnav-track">
+                <a href="#/jouer" class="subnav-link" data-tool-link="hub" data-i18n="v7-tools-all">Tous les outils</a>
+                <a href="#/jouer/puzzles" class="subnav-link" data-tool-link="puzzles" data-i18n="nav-puzzles">Puzzles</a>
+                <a href="#/jouer/analyse" class="subnav-link" data-tool-link="analyse" data-i18n="nav-analyse">Analyse</a>
+                <a href="#/jouer/ouvertures" class="subnav-link" data-tool-link="ouvertures" data-i18n="nav-ouvertures">Ouvertures</a>
+                <a href="#/jouer/quiz" class="subnav-link" data-tool-link="quiz">Quiz</a>
+                <a href="#/jouer/pendule" class="subnav-link" data-tool-link="pendule" data-i18n="v7-tool-pendule">Pendule</a>
+            </div>
+        </nav>
+
+        <!-- HUB : bento d'outils -->
+        <section class="play-hub tool-panel" data-tool="hub" aria-labelledby="play-title">
+            <header class="play-hero">
+                <p class="eyebrow" data-i18n="v7-play-eyebrow">Espace d'entraînement</p>
+                <h1 id="play-title" class="play-title">
+                    <span class="line" data-i18n="v7-play-title1">Jouer</span>
+                    <span class="line line--outline" data-i18n="v7-play-title2">S'entraîner</span>
+                </h1>
+                <p class="lead" data-i18n="v7-play-lead">Cinq outils, zéro installation. Choisissez une carte et lancez-vous.</p>
+                <div class="play-floaters" aria-hidden="true">
+                    <svg class="floater floater--a piece-sticker" viewBox="0 0 45 45"><use href="#pc-n"/></svg>
+                    <svg class="floater floater--b piece-sticker piece-sticker--dark" viewBox="0 0 45 45"><use href="#pc-k"/></svg>
+                    <svg class="floater floater--c piece-sticker" viewBox="0 0 45 45"><use href="#pc-p"/></svg>
+                </div>
+            </header>
+
+            <div class="bento">
+                <a href="#/jouer/puzzles" class="bento-card bento-card--puzzles">
+                    <span class="bento-num">01</span>
+                    <span class="bento-title" data-i18n="nav-puzzles">Puzzles</span>
+                    <span class="bento-text" data-i18n="v7-bento-puzzles">Mat en 1, mat en 2 et tactiques vérifiées par Stockfish.</span>
+                    <span class="bento-mini-board" aria-hidden="true"></span>
+                    <span class="bento-go" aria-hidden="true">↗</span>
+                </a>
+                <a href="#/jouer/analyse" class="bento-card bento-card--analyse">
+                    <span class="bento-num">02</span>
+                    <span class="bento-title" data-i18n="nav-analyse">Analyse</span>
+                    <span class="bento-text" data-i18n="v7-bento-analyse">Collez une FEN ou un PGN, rejouez et demandez son avis au moteur.</span>
+                    <span class="bento-eval" aria-hidden="true"><span>+0.8</span></span>
+                    <span class="bento-go" aria-hidden="true">↗</span>
+                </a>
+                <a href="#/jouer/ouvertures" class="bento-card bento-card--ouvertures">
+                    <span class="bento-num">03</span>
+                    <span class="bento-title" data-i18n="nav-ouvertures">Ouvertures</span>
+                    <span class="bento-text" data-i18n="v7-bento-ouvertures">Six grands systèmes, coup par coup sur l'échiquier.</span>
+                    <span class="bento-go" aria-hidden="true">↗</span>
+                </a>
+                <a href="#/jouer/quiz" class="bento-card bento-card--quiz">
+                    <span class="bento-num">04</span>
+                    <span class="bento-title">Quiz</span>
+                    <span class="bento-text" data-i18n="v7-bento-quiz">Vérifiez vos bases en quelques questions.</span>
+                    <span class="bento-go" aria-hidden="true">↗</span>
+                </a>
+                <a href="#/jouer/pendule" class="bento-card bento-card--pendule">
+                    <span class="bento-num">05</span>
+                    <span class="bento-title" data-i18n="v7-tool-pendule">Pendule</span>
+                    <span class="bento-clock" aria-hidden="true">05:00</span>
+                    <span class="bento-text" data-i18n="v7-bento-pendule">Pour jouer à deux sur un vrai échiquier.</span>
+                    <span class="bento-go" aria-hidden="true">↗</span>
+                </a>
+            </div>
+        </section>
+
+        <!-- OUTIL : PUZZLES -->
+        <section class="tool-panel" data-tool="puzzles" id="puzzles" aria-labelledby="puzzle-titre" hidden>
+            <header class="tool-head">
+                <span class="tool-num">01</span>
+                <h1 id="puzzle-titre" class="tool-title" data-i18n="puzzle-title">Puzzles tactiques</h1>
+                <p class="tool-lead" data-i18n="puzzle-intro">Choisissez une catégorie, cliquez une pièce blanche puis jouez le coup demandé pour résoudre le puzzle.</p>
+            </header>
+            <div class="tool-window">
+                <div class="segmented echiquier-selecteur" role="group" aria-label="Catégorie">
+                    <button class="echiquier-onglet puzzle-onglet active" data-categorie="mat1" data-i18n="puzzle-cat-mat1">Mat en 1</button>
+                    <button class="echiquier-onglet puzzle-onglet" data-categorie="mat2" data-i18n="puzzle-cat-mat2">Mat en 2</button>
+                    <button class="echiquier-onglet puzzle-onglet" data-categorie="tactique" data-i18n="puzzle-cat-tactique">Tactique (Stockfish)</button>
+                </div>
+                <div class="puzzle-widget board-layout">
+                    <div class="board-col">
+                        <div id="puzzle-plateau" class="echiquier-plateau jouable"></div>
+                    </div>
+                    <div class="side-col">
+                        <div class="puzzle-entete">
+                            <span id="puzzle-theme" class="puzzle-theme tag"></span>
+                            <span id="puzzle-compteur" class="puzzle-compteur counter-tag">1 / 8</span>
+                        </div>
+                        <p id="puzzle-message" class="puzzle-message" aria-live="polite"></p>
+                        <div id="puzzle-promotion" class="promotion-selecteur" hidden>
+                            <p data-i18n="promotion-label">Promotion :</p>
+                            <button data-piece="Q">♛</button>
+                            <button data-piece="R">♜</button>
+                            <button data-piece="B">♝</button>
+                            <button data-piece="N">♞</button>
+                        </div>
+                        <div class="puzzle-controles control-row">
+                            <button id="puzzle-precedent" class="echiquier-btn btn-prev" data-i18n="echiquier-precedent">Précédent</button>
+                            <button id="puzzle-reset" class="echiquier-btn" data-i18n="puzzle-reset">Recommencer</button>
+                            <button id="puzzle-suivant" class="echiquier-btn btn-next" data-i18n="puzzle-suivant">Suivant</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- OUTIL : ANALYSE -->
+        <section class="tool-panel" data-tool="analyse" id="analyse" aria-labelledby="analyse-titre" hidden>
+            <header class="tool-head">
+                <span class="tool-num">02</span>
+                <h1 id="analyse-titre" class="tool-title" data-i18n="analyse-title">Analyse de partie</h1>
+                <p class="tool-lead" data-i18n="analyse-intro">Chargez une position (FEN) ou une partie complète (PGN) pour l'afficher sur l'échiquier et obtenir une évaluation du moteur Stockfish, exécuté directement dans votre navigateur.</p>
+            </header>
+            <div class="tool-window">
+                <div class="board-layout">
+                    <div class="board-col">
+                        <div id="analyse-plateau" class="echiquier-plateau jouable"></div>
+                        <div class="echiquier-controles control-row">
+                            <button id="analyse-precedent" class="echiquier-btn btn-prev" data-i18n="echiquier-precedent">Précédent</button>
+                            <span id="analyse-compteur" class="echiquier-compteur counter-tag">0 / 0</span>
+                            <button id="analyse-suivant" class="echiquier-btn btn-next" data-i18n="echiquier-suivant">Suivant</button>
+                        </div>
+                        <p class="analyse-astuce hint" data-i18n="analyse-astuce">Vous pouvez aussi jouer directement sur l'échiquier : cliquez une pièce puis une case de destination.</p>
+                    </div>
+                    <div class="side-col">
+                        <div class="engine-card">
+                            <p class="eyebrow">Stockfish</p>
+                            <p class="echiquier-titre" id="analyse-fen-affichee" data-i18n="analyse-position-depart">Position de départ</p>
+                            <p class="echiquier-notation" id="analyse-coup-actuel"></p>
+                            <div id="analyse-stockfish-resultat" class="analyse-stockfish-resultat" aria-live="polite"></div>
+                            <button id="analyse-stockfish-bouton" class="btn btn-accent btn-block" data-i18n="analyse-stockfish-bouton">Analyser avec Stockfish</button>
+                        </div>
+                        <div id="analyse-promotion" class="promotion-selecteur" hidden>
+                            <p data-i18n="promotion-label">Promotion :</p>
+                            <button data-piece="Q">♛</button>
+                            <button data-piece="R">♜</button>
+                            <button data-piece="B">♝</button>
+                            <button data-piece="N">♞</button>
+                        </div>
+                        <div class="control-row control-row--wrap">
+                            <button id="analyse-retourner" class="echiquier-btn" data-i18n="analyse-retourner">Retourner</button>
+                            <button id="analyse-export-fen" class="echiquier-btn" data-i18n="analyse-export-fen">Copier FEN</button>
+                            <button id="analyse-export-pgn" class="echiquier-btn" data-i18n="analyse-export-pgn">Exporter PGN</button>
+                        </div>
+                        <p id="analyse-copie-confirmation" class="analyse-copie-confirmation" hidden aria-live="polite"></p>
+
+                        <details class="drawer" open>
+                            <summary><span data-i18n="v7-analyse-charger">Charger une position</span><span class="drawer-icon" aria-hidden="true"></span></summary>
+                            <div class="drawer-body">
+                                <label for="analyse-fen-input" class="field-label" data-i18n="analyse-fen-label">Position FEN</label>
+                                <div class="field-row">
+                                    <input type="text" id="analyse-fen-input" class="field" data-i18n-placeholder="analyse-fen-placeholder" placeholder="rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1">
+                                    <button id="analyse-fen-charger" class="btn btn-primary btn-sm" data-i18n="analyse-fen-bouton">Charger</button>
+                                </div>
+                                <label for="analyse-pgn-input" class="field-label" data-i18n="analyse-pgn-label">Partie PGN</label>
+                                <textarea id="analyse-pgn-input" class="field" rows="3" data-i18n-placeholder="analyse-pgn-placeholder" placeholder="1. e4 e5 2. Nf3 Nc6 3. Bb5 a6 ..."></textarea>
+                                <div class="field-row">
+                                    <input type="file" id="analyse-pgn-fichier" class="field-file" accept=".pgn,.txt">
+                                    <button id="analyse-pgn-charger" class="btn btn-primary btn-sm" data-i18n="analyse-pgn-bouton">Charger la partie</button>
+                                </div>
+                                <p id="analyse-erreur" class="analyse-erreur" hidden aria-live="polite"></p>
+                            </div>
+                        </details>
+
+                        <details class="drawer historique-widget">
+                            <summary><span data-i18n="historique-title">Mes parties sauvegardées</span><span class="drawer-icon" aria-hidden="true"></span></summary>
+                            <div class="drawer-body">
+                                <div class="field-row historique-sauvegarde">
+                                    <input type="text" id="historique-nom-input" class="field" data-i18n-placeholder="historique-nom-placeholder" placeholder="Nom de la partie (optionnel)">
+                                    <button id="historique-sauvegarder" class="btn btn-primary btn-sm" data-i18n="historique-sauvegarder">Sauvegarder la partie affichée</button>
+                                </div>
+                                <ul id="historique-liste" class="historique-liste"></ul>
+                                <p id="historique-vide" class="historique-vide hint" data-i18n="historique-vide">Aucune partie sauvegardée pour le moment.</p>
+                            </div>
+                        </details>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- OUTIL : OUVERTURES -->
+        <section class="tool-panel" data-tool="ouvertures" aria-labelledby="ouv-outil-titre" hidden>
+            <header class="tool-head">
+                <span class="tool-num">03</span>
+                <h1 id="ouv-outil-titre" class="tool-title" data-i18n="v7-ouv-outil-titre">Explorateur d'ouvertures</h1>
+                <p class="tool-lead" data-i18n="ouv-echiquier-desc">Choisissez une ouverture et avancez coup par coup pour visualiser comment la position se construit sur l'échiquier.</p>
+            </header>
+            <div class="tool-window">
+                <div class="echiquier-widget">
+                    <div class="segmented segmented--scroll echiquier-selecteur" id="echiquier-selecteur" role="group" aria-label="Ouverture">
+                        <button class="echiquier-onglet active" data-ouverture="italienne" data-i18n="tab-italienne">Italienne</button>
+                        <button class="echiquier-onglet" data-ouverture="sicilienne" data-i18n="tab-sicilienne">Sicilienne</button>
+                        <button class="echiquier-onglet" data-ouverture="francaise" data-i18n="tab-francaise">Française</button>
+                        <button class="echiquier-onglet" data-ouverture="caro-kann" data-i18n="tab-caro-kann">Caro-Kann</button>
+                        <button class="echiquier-onglet" data-ouverture="anglaise" data-i18n="tab-anglaise">Anglaise</button>
+                        <button class="echiquier-onglet" data-ouverture="espagnole" data-i18n="tab-espagnole">Espagnole</button>
+                    </div>
+                    <div class="board-layout">
+                        <div class="board-col">
+                            <div id="echiquier-plateau" class="echiquier-plateau"></div>
+                        </div>
+                        <div class="side-col">
+                            <p class="echiquier-titre opening-name" id="echiquier-titre"></p>
+                            <p class="echiquier-notation opening-moves" id="echiquier-notation"></p>
+                            <div class="echiquier-controles control-row">
+                                <button id="echiquier-precedent" class="echiquier-btn btn-prev" data-i18n="echiquier-precedent">Précédent</button>
+                                <span id="echiquier-compteur" class="echiquier-compteur counter-tag">0 / 0</span>
+                                <button id="echiquier-suivant" class="echiquier-btn btn-next" data-i18n="echiquier-suivant">Suivant</button>
+                            </div>
+                            <button id="echiquier-reset" class="echiquier-btn echiquier-btn-reset" data-i18n="echiquier-reset">Réinitialiser</button>
+                            <a href="#/apprendre/ouvertures" class="text-link"><span data-i18n="v7-ouv-lire">Lire le guide des ouvertures</span> <span aria-hidden="true">↗</span></a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- OUTIL : QUIZ -->
+        <section class="tool-panel" data-tool="quiz" id="quiz" aria-labelledby="quiz-titre" hidden>
+            <header class="tool-head">
+                <span class="tool-num">04</span>
+                <h1 id="quiz-titre" class="tool-title" data-i18n="quiz-title">Testez vos connaissances</h1>
+                <p class="tool-lead" data-i18n="quiz-intro">Un petit quiz pour vérifier vos bases échiquéennes.</p>
+            </header>
+            <div class="tool-window tool-window--narrow">
+                <div id="quiz-conteneur" class="quiz-conteneur" aria-live="polite"></div>
+            </div>
+        </section>
+
+        <!-- OUTIL : PENDULE -->
+        <section class="tool-panel" data-tool="pendule" id="horloge" aria-labelledby="horloge-titre" hidden>
+            <header class="tool-head">
+                <span class="tool-num">05</span>
+                <h1 id="horloge-titre" class="tool-title" data-i18n="horloge-title">Horloge d'échecs</h1>
+                <p class="tool-lead" data-i18n="horloge-intro">Pour jouer à deux sur un vrai échiquier : réglez le temps de départ, puis appuyez sur votre pendule après chaque coup pour lancer le temps de l'adversaire.</p>
+            </header>
+            <div class="tool-window">
+                <div class="horloge-widget">
+                    <div class="horloge-reglages">
+                        <label for="horloge-minutes" class="field-label" data-i18n="horloge-minutes-label">Minutes par joueur</label>
+                        <select id="horloge-minutes" class="field">
+                            <option value="1">1</option>
+                            <option value="3">3</option>
+                            <option value="5" selected>5</option>
+                            <option value="10">10</option>
+                            <option value="15">15</option>
+                            <option value="30">30</option>
+                            <option value="60">60</option>
+                        </select>
+                        <label for="horloge-increment" class="field-label" data-i18n="horloge-increment-label">Incrément (secondes)</label>
+                        <select id="horloge-increment" class="field">
+                            <option value="0" selected>0</option>
+                            <option value="2">2</option>
+                            <option value="3">3</option>
+                            <option value="5">5</option>
+                            <option value="10">10</option>
+                        </select>
+                        <button id="horloge-appliquer" class="btn btn-primary btn-sm" data-i18n="horloge-appliquer">Appliquer</button>
+                    </div>
+                    <div class="horloge-pendules">
+                        <button id="horloge-joueur1" class="horloge-pendule" disabled>
+                            <span class="horloge-nom" data-i18n="horloge-joueur1">Joueur 1</span>
+                            <span id="horloge-temps1" class="horloge-temps">05:00</span>
+                        </button>
+                        <button id="horloge-joueur2" class="horloge-pendule" disabled>
+                            <span class="horloge-nom" data-i18n="horloge-joueur2">Joueur 2</span>
+                            <span id="horloge-temps2" class="horloge-temps">05:00</span>
+                        </button>
+                    </div>
+                    <p id="horloge-message" class="puzzle-message" aria-live="polite"></p>
+                    <div class="horloge-controles control-row">
+                        <button id="horloge-demarrer" class="btn btn-accent" data-i18n="horloge-demarrer">Démarrer</button>
+                        <button id="horloge-pause" class="echiquier-btn" data-i18n="horloge-pause">Pause</button>
+                        <button id="horloge-reset" class="echiquier-btn" data-i18n="horloge-reset">Réinitialiser</button>
+                    </div>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    <!-- =====================================================
+         VUE 3 — APPRENDRE (terracotta, sable, encre)
+    ====================================================== -->
+    <div class="view" data-view="learn" id="view-learn" hidden>
+
+        <nav class="subnav subnav--learn" aria-label="Chapitres">
+            <div class="subnav-track">
+                <a href="#/apprendre/bases" class="subnav-link" data-chapter-link="bases"><span class="subnav-num">01</span> <span data-i18n="v7-ch-bases">Les bases</span></a>
+                <a href="#/apprendre/histoire" class="subnav-link" data-chapter-link="histoire"><span class="subnav-num">02</span> <span data-i18n="nav-histoire">Histoire</span></a>
+                <a href="#/apprendre/ouvertures" class="subnav-link" data-chapter-link="ouvertures"><span class="subnav-num">03</span> <span data-i18n="nav-ouvertures">Ouvertures</span></a>
+                <a href="#/apprendre/champions" class="subnav-link" data-chapter-link="champions"><span class="subnav-num">04</span> <span data-i18n="nav-champions">Champions</span></a>
+                <a href="#/apprendre/ia" class="subnav-link" data-chapter-link="ia"><span class="subnav-num">05</span> <span data-i18n="v7-ch-ia">IA</span></a>
+                <a href="#/apprendre/bienfaits" class="subnav-link" data-chapter-link="bienfaits"><span class="subnav-num">06</span> <span data-i18n="som-bienfaits">Bienfaits</span></a>
+                <a href="#/apprendre/ressources" class="subnav-link" data-chapter-link="ressources"><span class="subnav-num">07</span> <span data-i18n="nav-ressources">Ressources</span></a>
+            </div>
+            <div class="read-progress" aria-hidden="true"><span class="read-progress-bar"></span></div>
+        </nav>
+
+        <!-- HERO APPRENDRE : photo/plan premium -->
+        <header class="learn-hero" aria-labelledby="learn-title">
+            <div class="learn-hero-grid" aria-hidden="true"></div>
+            <p class="eyebrow learn-hero-eyebrow" data-i18n="v7-learn-eyebrow">Le guide · 7 chapitres</p>
+            <h1 id="learn-title" class="learn-title">
+                <span class="line" data-i18n="v7-learn-title1">Quinze siècles</span>
+                <span class="line line--accent" data-i18n="v7-learn-title2">de stratégie</span>
+            </h1>
+            <div class="learn-hero-card">
+                <svg class="board-drawing" viewBox="0 0 80 80" aria-hidden="true">
+                    <rect x="1" y="1" width="78" height="78" fill="none" stroke="currentColor" stroke-width="1"/>
+                    <path d="M11 1V79M21 1V79M31 1V79M41 1V79M51 1V79M61 1V79M71 1V79M1 11H79M1 21H79M1 31H79M1 41H79M1 51H79M1 61H79M1 71H79" stroke="currentColor" stroke-width=".4" opacity=".7"/>
+                    <path d="M41 21 L61 31 M41 21 L31 41" stroke="currentColor" stroke-width="1" stroke-dasharray="2 2"/>
+                    <circle cx="41" cy="21" r="3" fill="currentColor"/>
+                </svg>
+                <div>
+                    <p class="learn-hero-big">64 <small data-i18n="v7-learn-cases">cases</small></p>
+                    <p class="learn-hero-small" data-i18n="v7-learn-card">32 pièces · 10<sup>120</sup> parties possibles · une seule règle d'or : le mat.</p>
+                </div>
+            </div>
+            <p class="learn-hero-lead" data-i18n="welcome-p1">Les échecs constituent l'un des plus anciens jeux de stratégie encore pratiqués aujourd'hui. Depuis plus de quinze siècles, ils fascinent aussi bien les débutants que les champions du monde grâce à leur profondeur tactique et stratégique.</p>
+        </header>
+
+        <!-- CHAPITRE 01 : LES BASES (intro + règles) -->
+        <section class="chapter" data-chapter="bases" id="regles" aria-labelledby="ch-bases-title">
+            <header class="chapter-head">
+                <span class="chapter-num">01</span>
+                <h2 id="ch-bases-title" class="chapter-title" data-i18n="regles-title">Les règles du jeu</h2>
+            </header>
+            <div class="chapter-body">
+                <div class="prose prose--lead" id="introduction">
+                    <p data-i18n="welcome-p2">Une partie oppose deux joueurs disposant chacun de <strong>16 pièces</strong> sur un échiquier de <strong>64 cases</strong>. L'objectif consiste à placer le <strong>roi adverse en échec et mat</strong>, c'est-à-dire dans une position dont aucune défense légale n'est possible.</p>
+                    <p data-i18n="regles-intro">Une partie d'échecs oppose deux joueurs qui jouent alternativement, les Blancs ayant toujours le premier coup. Chacun dispose de <strong>16 pièces</strong> dont l'objectif commun est de placer le <strong>roi adverse en échec et mat</strong>.</p>
+                </div>
+
+                <h3 class="sub-title" data-i18n="regles-h3-pieces">Les pièces et leurs déplacements</h3>
+                <ul class="pieces-grid">
+                    <li class="piece-card"><svg viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-k"/></svg><span class="piece-value">∞</span><strong data-i18n="regles-roi-nom">Roi</strong><span data-i18n="regles-roi-dep">Une case dans toutes les directions.</span></li>
+                    <li class="piece-card"><svg viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-q"/></svg><span class="piece-value">9</span><strong data-i18n="regles-dame-nom">Dame</strong><span data-i18n="regles-dame-dep">Horizontalement, verticalement et en diagonale.</span></li>
+                    <li class="piece-card"><svg viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-r"/></svg><span class="piece-value">5</span><strong data-i18n="regles-tour-nom">Tour</strong><span data-i18n="regles-tour-dep">Horizontalement et verticalement.</span></li>
+                    <li class="piece-card"><svg viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-b"/></svg><span class="piece-value">3</span><strong data-i18n="regles-fou-nom">Fou</strong><span data-i18n="regles-fou-dep">En diagonale.</span></li>
+                    <li class="piece-card"><svg viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-n"/></svg><span class="piece-value">3</span><strong data-i18n="regles-cavalier-nom">Cavalier</strong><span data-i18n="regles-cavalier-dep">En « L », en sautant les autres pièces.</span></li>
+                    <li class="piece-card"><svg viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-p"/></svg><span class="piece-value">1</span><strong data-i18n="regles-pion-nom">Pion</strong><span data-i18n="regles-pion-dep">Avance d'une case et capture en diagonale.</span></li>
+                </ul>
+
+                <div class="accordion">
+                    <details class="acc-item">
+                        <summary><span class="acc-num">A</span><span data-i18n="regles-h3-particulieres">Les règles particulières</span><span class="acc-icon" aria-hidden="true"></span></summary>
+                        <ul class="acc-body list-clean">
+                            <li data-i18n="regles-roque"><strong>Le roque :</strong> déplacement simultané du roi et d'une tour afin de mettre le roi en sécurité.</li>
+                            <li data-i18n="regles-passant"><strong>La prise en passant :</strong> capture exceptionnelle entre deux pions dans une situation précise.</li>
+                            <li data-i18n="regles-promotion"><strong>La promotion :</strong> lorsqu'un pion atteint la dernière rangée, il peut devenir une dame, une tour, un fou ou un cavalier.</li>
+                        </ul>
+                    </details>
+                    <details class="acc-item">
+                        <summary><span class="acc-num">B</span><span data-i18n="regles-h3-fin">Fin d'une partie</span><span class="acc-icon" aria-hidden="true"></span></summary>
+                        <ul class="acc-body list-clean list-check">
+                            <li data-i18n="regles-fin1">Échec et mat.</li>
+                            <li data-i18n="regles-fin2">Abandon d'un joueur.</li>
+                            <li data-i18n="regles-fin3">Match nul.</li>
+                            <li data-i18n="regles-fin4">Pat.</li>
+                            <li data-i18n="regles-fin5">Manque de matériel pour mater.</li>
+                        </ul>
+                    </details>
+                    <details class="acc-item">
+                        <summary><span class="acc-num">C</span><span data-i18n="regles-h3-competitions">Les compétitions officielles</span><span class="acc-icon" aria-hidden="true"></span></summary>
+                        <div class="acc-body">
+                            <p data-i18n="regles-competitions">Les compétitions sont organisées par la <strong>FIDE</strong> (Fédération Internationale des Échecs). Les meilleurs joueurs obtiennent le prestigieux titre de <strong>Grand Maître International</strong> et sont classés selon le système <strong>Elo</strong>, qui permet d'évaluer leur niveau.</p>
+                        </div>
+                    </details>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPITRE 02 : HISTOIRE (frise horizontale épinglée + origines) -->
+        <section class="chapter chapter--history" data-chapter="histoire" id="histoire" aria-labelledby="ch-hist-title">
+            <header class="chapter-head">
+                <span class="chapter-num">02</span>
+                <h2 id="ch-hist-title" class="chapter-title" data-i18n="hist-title">La grande histoire des échecs</h2>
+                <p class="chapter-lead" data-i18n="hist-intro">De l'Inde antique aux championnats du monde modernes, les échecs ont traversé les civilisations, accompagné les évolutions culturelles et inspiré des générations de joueurs. Cette frise retrace les principales étapes de leur histoire.</p>
+            </header>
+            <div class="hscroll" data-hscroll>
+                <ol class="hscroll-track timeline">
+                    <li class="era"><span class="era-date" data-i18n="hist-t1-date">VIᵉ siècle</span><h3 data-i18n="hist-t1-titre">Le Chaturanga</h3><p data-i18n="hist-t1-texte">Apparition en Inde du Chaturanga, considéré comme l'ancêtre direct des échecs modernes.</p></li>
+                    <li class="era"><span class="era-date" data-i18n="hist-t2-date">VIIᵉ siècle</span><h3 data-i18n="hist-t2-titre">Le Chatrang</h3><p data-i18n="hist-t2-texte">Le jeu arrive en Perse où les règles commencent progressivement à évoluer.</p></li>
+                    <li class="era"><span class="era-date" data-i18n="hist-t3-date">IXᵉ siècle</span><h3 data-i18n="hist-t3-titre">Le Shatranj</h3><p data-i18n="hist-t3-texte">Les savants du monde arabe développent la théorie échiquéenne et diffusent largement le jeu.</p></li>
+                    <li class="era"><span class="era-date" data-i18n="hist-t4-date">1475</span><h3 data-i18n="hist-t4-titre">Les règles modernes</h3><p data-i18n="hist-t4-texte">La Dame acquiert sa puissance actuelle, donnant naissance aux échecs modernes.</p></li>
+                    <li class="era"><span class="era-date" data-i18n="hist-t5-date">1886</span><h3 data-i18n="hist-t5-titre">Premier championnat du monde</h3><p data-i18n="hist-t5-texte">Wilhelm Steinitz devient le premier champion du monde officiel.</p></li>
+                    <li class="era"><span class="era-date" data-i18n="hist-t6-date">1972</span><h3 data-i18n="hist-t6-titre">Fischer vs Spassky</h3><p data-i18n="hist-t6-texte">Le « Match du siècle » dépasse le cadre sportif et devient un symbole de la Guerre froide.</p></li>
+                    <li class="era"><span class="era-date" data-i18n="hist-t7-date">1997</span><h3 data-i18n="hist-t7-titre">Deep Blue</h3><p data-i18n="hist-t7-texte">L'ordinateur d'IBM bat Garry Kasparov, marquant une étape majeure dans l'histoire de l'intelligence artificielle.</p></li>
+                    <li class="era"><span class="era-date" data-i18n="hist-t8-date">2013</span><h3 data-i18n="hist-t8-titre">Magnus Carlsen</h3><p data-i18n="hist-t8-texte">À 22 ans, Magnus Carlsen devient champion du monde et domine les échecs durant plus d'une décennie.</p></li>
+                    <li class="era"><span class="era-date" data-i18n="hist-t9-date">2024</span><h3 data-i18n="hist-t9-titre">Gukesh Dommaraju</h3><p data-i18n="hist-t9-texte">À seulement 18 ans, Gukesh devient le plus jeune champion du monde de l'histoire des échecs.</p></li>
+                </ol>
+            </div>
+            <div class="chapter-body chapter-body--split" id="origines">
+                <h3 class="sub-title sticky-title" data-i18n="orig-title">Les origines des échecs</h3>
+                <div class="prose">
+                    <p data-i18n="orig-p1">L'histoire des échecs débute en Inde vers le VIᵉ siècle avec le <strong>Chaturanga</strong>, un jeu inspiré de l'organisation de l'armée indienne. Chaque type de pièce représentait une composante militaire : l'infanterie, la cavalerie, les éléphants et les chars.</p>
+                    <p data-i18n="orig-p2">Le jeu se diffuse ensuite en Perse, où il prend le nom de <strong>Chatrang</strong>, avant d'être adopté par le monde arabe sous le nom de <strong>Shatranj</strong>. Durant cette période, les premières analyses stratégiques apparaissent et les règles continuent d'évoluer.</p>
+                    <p data-i18n="orig-p3">À partir du Moyen Âge, les échecs gagnent progressivement toute l'Europe. Les pièces changent de nom, les mouvements deviennent plus dynamiques et, vers la fin du XVe siècle, la Dame acquiert sa puissance actuelle, donnant naissance aux règles modernes.</p>
+                    <p data-i18n="orig-p4">Aujourd'hui, les échecs sont pratiqués sur tous les continents. Ils réunissent des millions de joueurs, des compétitions internationales prestigieuses et une immense communauté en ligne.</p>
+                    <p class="sources-note" data-i18n="orig-sources">Sources générales : Fédération Internationale des Échecs (<a href="https://www.fide.com" target="_blank" rel="noopener noreferrer">FIDE</a>), <a href="https://www.britannica.com/topic/chess" target="_blank" rel="noopener noreferrer">Encyclopædia Britannica — Chess</a>.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPITRE 03 : OUVERTURES (éventail de cartes) -->
+        <section class="chapter chapter--openings" data-chapter="ouvertures" id="ouvertures" aria-labelledby="ch-ouv-title">
+            <header class="chapter-head">
+                <span class="chapter-num">03</span>
+                <h2 id="ch-ouv-title" class="chapter-title" data-i18n="ouv-title">Les principales ouvertures</h2>
+                <p class="chapter-lead" data-i18n="ouv-intro">L'ouverture correspond aux premiers coups d'une partie. Elle conditionne souvent le développement des pièces, le contrôle du centre et les plans stratégiques qui suivront. Chaque système possède sa propre philosophie, qu'elle soit offensive, positionnelle ou défensive.</p>
+            </header>
+            <div class="fan" data-fan>
+                <article class="fan-card">
+                    <picture><source srcset="images/italienne.webp" type="image/webp"><img src="images/italienne.png" alt="Position de l'Ouverture Italienne" loading="lazy" width="562" height="561"></picture>
+                    <div class="fan-card-body"><h3 data-i18n="ouv-italienne-titre">Ouverture Italienne</h3><p data-i18n="ouv-italienne-texte">Développement rapide des pièces et attaque du pion f7. Une ouverture idéale pour apprendre les principes fondamentaux.</p><a href="#/jouer/ouvertures" class="text-link" data-ouverture-link="italienne"><span data-i18n="v7-ouv-voir">Voir sur l'échiquier</span> ↗</a></div>
+                </article>
+                <article class="fan-card">
+                    <picture><source srcset="images/sicilienne.webp" type="image/webp"><img src="images/sicilienne.png" alt="Position de la Défense Sicilienne" loading="lazy" width="560" height="558"></picture>
+                    <div class="fan-card-body"><h3 data-i18n="ouv-sicilienne-titre">Défense Sicilienne</h3><p data-i18n="ouv-sicilienne-texte">Réponse dynamique à 1.e4 offrant des positions complexes et un important potentiel de contre-attaque.</p><a href="#/jouer/ouvertures" class="text-link" data-ouverture-link="sicilienne"><span data-i18n="v7-ouv-voir">Voir sur l'échiquier</span> ↗</a></div>
+                </article>
+                <article class="fan-card">
+                    <picture><source srcset="images/francaise.webp" type="image/webp"><img src="images/francaise.png" alt="Position de la Défense Française" loading="lazy" width="558" height="558"></picture>
+                    <div class="fan-card-body"><h3 data-i18n="ouv-francaise-titre">Défense Française</h3><p data-i18n="ouv-francaise-texte">Une défense solide qui privilégie la structure de pions et les manœuvres positionnelles.</p><a href="#/jouer/ouvertures" class="text-link" data-ouverture-link="francaise"><span data-i18n="v7-ouv-voir">Voir sur l'échiquier</span> ↗</a></div>
+                </article>
+                <article class="fan-card">
+                    <picture><source srcset="images/caro-kann.webp" type="image/webp"><img src="images/caro-kann.png" alt="Position de la Défense Caro-Kann" loading="lazy" width="557" height="560"></picture>
+                    <div class="fan-card-body"><h3 data-i18n="ouv-caro-kann-titre">Défense Caro-Kann</h3><p data-i18n="ouv-caro-kann-texte">Très appréciée pour sa robustesse, elle conduit généralement à des positions équilibrées.</p><a href="#/jouer/ouvertures" class="text-link" data-ouverture-link="caro-kann"><span data-i18n="v7-ouv-voir">Voir sur l'échiquier</span> ↗</a></div>
+                </article>
+                <article class="fan-card">
+                    <picture><source srcset="images/anglaise.webp" type="image/webp"><img src="images/anglaise.png" alt="Position de l'Ouverture Anglaise" loading="lazy" width="557" height="558"></picture>
+                    <div class="fan-card-body"><h3 data-i18n="ouv-anglaise-titre">Ouverture Anglaise</h3><p data-i18n="ouv-anglaise-texte">Une ouverture flexible débutant par 1.c4, qui retarde l'affrontement central pour mieux le contrôler à distance.</p><a href="#/jouer/ouvertures" class="text-link" data-ouverture-link="anglaise"><span data-i18n="v7-ouv-voir">Voir sur l'échiquier</span> ↗</a></div>
+                </article>
+                <article class="fan-card">
+                    <picture><source srcset="images/espagnole.webp" type="image/webp"><img src="images/espagnole.png" alt="Position de l'Ouverture Espagnole" loading="lazy" width="557" height="560"></picture>
+                    <div class="fan-card-body"><h3 data-i18n="ouv-espagnole-titre">Ouverture Espagnole</h3><p data-i18n="ouv-espagnole-texte">Aussi appelée Ruy López, elle reste l'une des ouvertures les plus étudiées de l'histoire.</p><a href="#/jouer/ouvertures" class="text-link" data-ouverture-link="espagnole"><span data-i18n="v7-ouv-voir">Voir sur l'échiquier</span> ↗</a></div>
+                </article>
+            </div>
+            <div class="chapter-body chapter-body--split">
+                <h3 class="sub-title sticky-title" data-i18n="ouv-choisir-titre">Comment choisir son ouverture ?</h3>
+                <div class="prose">
+                    <p data-i18n="ouv-choisir-texte">Il n'existe pas de meilleure ouverture universelle. Le choix dépend avant tout du style de jeu recherché. Les joueurs agressifs apprécieront généralement l'Italienne ou la Sicilienne, tandis que ceux qui privilégient la solidité préféreront la Caro-Kann, la Défense Française ou l'Ouverture Anglaise.</p>
+                    <p class="internal-links" data-i18n="ouv-internal-links">À voir aussi : découvrez comment <a href="#champions">Garry Kasparov</a> et <a href="#champions">Magnus Carlsen</a> ont exploité ces ouvertures au plus haut niveau, ou explorez le rôle de l'<a href="#ia">intelligence artificielle</a> dans l'analyse moderne des ouvertures.</p>
+                    <a href="#/jouer/ouvertures" class="btn btn-primary"><span data-i18n="v7-ouv-cta">Ouvrir l'explorateur</span> <span class="arrow" aria-hidden="true">↗</span></a>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPITRE 04 : CHAMPIONS (nom géant derrière le portrait) -->
+        <section class="chapter chapter--champions" data-chapter="champions" id="champions" aria-labelledby="ch-champ-title">
+            <header class="chapter-head">
+                <span class="chapter-num">04</span>
+                <h2 id="ch-champ-title" class="chapter-title" data-i18n="champ-title">Les plus grands champions du monde</h2>
+                <p class="chapter-lead" data-i18n="champ-intro">Depuis 1886, plusieurs générations de champions ont marqué l'histoire des échecs. Leur créativité, leur préparation et leurs innovations stratégiques continuent d'inspirer les joueurs du monde entier.</p>
+            </header>
+
+            <article class="champion">
+                <p class="champion-giant" aria-hidden="true">Carlsen</p>
+                <figure class="champion-photo"><img src="images/carlsen.jpg" alt="Portrait de Magnus Carlsen" loading="lazy" width="375" height="375"></figure>
+                <div class="champion-info">
+                    <span class="champion-stat">2882<small>Elo</small></span>
+                    <h3>Magnus Carlsen</h3>
+                    <span class="tag" data-i18n="champ-norvege">Norvège</span>
+                    <p data-i18n="champ-carlsen-p">Champion du monde de 2013 à 2023 et détenteur du record Elo de l'histoire avec 2882 points.</p>
+                </div>
+            </article>
+            <article class="champion champion--flip">
+                <p class="champion-giant" aria-hidden="true">Kasparov</p>
+                <figure class="champion-photo"><img src="images/kasparov.jpg" alt="Portrait de Garry Kasparov" loading="lazy" width="638" height="480"></figure>
+                <div class="champion-info">
+                    <span class="champion-stat">1985<small data-i18n="v7-champ-titre">titre</small></span>
+                    <h3>Garry Kasparov</h3>
+                    <span class="tag" data-i18n="champ-russie">Russie</span>
+                    <p data-i18n="champ-kasparov-p">Considéré comme l'un des plus grands joueurs de tous les temps grâce à son style offensif et sa préparation.</p>
+                </div>
+            </article>
+            <article class="champion">
+                <p class="champion-giant" aria-hidden="true">Fischer</p>
+                <figure class="champion-photo"><img src="images/fischer.jpg" alt="Portrait de Bobby Fischer" loading="lazy" width="674" height="455"></figure>
+                <div class="champion-info">
+                    <span class="champion-stat">1972<small data-i18n="v7-champ-titre">titre</small></span>
+                    <h3>Bobby Fischer</h3>
+                    <span class="tag" data-i18n="champ-etatsunis">États-Unis</span>
+                    <p data-i18n="champ-fischer-p">Vainqueur du mythique championnat du monde de 1972, il popularise les échecs dans le monde occidental.</p>
+                </div>
+            </article>
+
+            <div class="chapter-body chapter-body--split">
+                <h3 class="sub-title sticky-title" data-i18n="champ-legendes-titre">D'autres légendes des échecs</h3>
+                <div>
+                    <ol class="legend-list">
+                        <li data-i18n="champ-l1"><strong>Wilhelm Steinitz</strong> — premier champion du monde officiel.</li>
+                        <li data-i18n="champ-l2"><strong>Emanuel Lasker</strong> — champion durant vingt-sept ans.</li>
+                        <li data-i18n="champ-l3"><strong>José Raúl Capablanca</strong> — maître incontesté des finales.</li>
+                        <li data-i18n="champ-l4"><strong>Alexandre Alekhine</strong> — célèbre pour son imagination tactique.</li>
+                        <li data-i18n="champ-l5"><strong>Mikhaïl Botvinnik</strong> — fondateur de l'école soviétique moderne.</li>
+                        <li data-i18n="champ-l6"><strong>Anatoli Karpov</strong> — virtuose du jeu positionnel.</li>
+                        <li data-i18n="champ-l7"><strong>Viswanathan Anand</strong> — premier champion du monde indien.</li>
+                        <li data-i18n="champ-l8"><strong>Vladimir Kramnik</strong> — vainqueur de Kasparov en 2000.</li>
+                        <li data-i18n="champ-l9"><strong>Magnus Carlsen</strong> — champion dominant du XXIᵉ siècle.</li>
+                        <li data-i18n="champ-l10"><strong>Gukesh Dommaraju</strong> — plus jeune champion du monde de l'histoire.</li>
+                    </ol>
+                    <p class="prose" data-i18n="champ-conclusion">Chaque génération apporte de nouvelles idées, enrichissant sans cesse la théorie et la compréhension du jeu. L'histoire des échecs continue aujourd'hui avec l'émergence de jeunes talents toujours plus précoces.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPITRE 05 : IA (section encre) -->
+        <section class="chapter chapter--dark" data-chapter="ia" id="ia" aria-labelledby="ch-ia-title">
+            <header class="chapter-head">
+                <span class="chapter-num">05</span>
+                <h2 id="ch-ia-title" class="chapter-title" data-i18n="ia-title">Les échecs et l'intelligence artificielle</h2>
+                <p class="chapter-lead" data-i18n="ia-intro">Les échecs ont joué un rôle majeur dans le développement de l'intelligence artificielle. Depuis les premiers programmes informatiques jusqu'aux réseaux neuronaux modernes, ils servent de laboratoire pour tester de nouvelles approches de la prise de décision.</p>
+            </header>
+            <ol class="ai-steps">
+                <li class="ai-step"><span class="ai-date" data-i18n="ia-t1-date">1997</span><h3 data-i18n="ia-t1-titre">Deep Blue</h3><p data-i18n="ia-t1-texte">Le superordinateur d'IBM bat Garry Kasparov lors d'un match officiel, démontrant la puissance du calcul informatique.</p></li>
+                <li class="ai-step"><span class="ai-date" data-i18n="ia-t2-date">2017</span><h3 data-i18n="ia-t2-titre">AlphaZero</h3><p data-i18n="ia-t2-texte">En apprenant uniquement les règles du jeu, AlphaZero développe un style original capable de surpasser les meilleurs moteurs traditionnels.</p></li>
+                <li class="ai-step"><span class="ai-date" data-i18n="ia-t3-date">Aujourd'hui</span><h3 data-i18n="ia-t3-titre">Stockfish &amp; IA modernes</h3><p data-i18n="ia-t3-texte">Les moteurs d'analyse assistent désormais les joueurs, les entraîneurs et les arbitres. Ils permettent d'étudier les parties avec une précision inégalée.</p></li>
+            </ol>
+            <div class="chapter-body chapter-body--split">
+                <h3 class="sub-title sticky-title" data-i18n="ia-revolution-titre">Une révolution pour les joueurs</h3>
+                <div class="prose">
+                    <p data-i18n="ia-p1">Les intelligences artificielles ont profondément transformé l'apprentissage des échecs. Elles permettent d'analyser une partie, de détecter les erreurs, de proposer les meilleurs coups et d'explorer des variantes jusque-là impossibles à calculer manuellement.</p>
+                    <p data-i18n="ia-p2">Malgré ces avancées, la créativité, l'intuition et le plaisir de jouer restent au cœur des échecs. Les moteurs sont devenus des partenaires d'entraînement plutôt que des remplaçants des joueurs.</p>
+                    <a href="#/jouer/analyse" class="btn btn-accent"><span data-i18n="v7-ia-cta">Analyser une partie avec Stockfish</span> <span class="arrow" aria-hidden="true">↗</span></a>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPITRE 06 : BIENFAITS -->
+        <section class="chapter" data-chapter="bienfaits" id="bienfaits" aria-labelledby="ch-bienf-title">
+            <header class="chapter-head">
+                <span class="chapter-num">06</span>
+                <h2 id="ch-bienf-title" class="chapter-title" data-i18n="bienf-title">Les bienfaits des échecs</h2>
+                <p class="chapter-lead" data-i18n="bienf-intro">Bien plus qu'un jeu de stratégie, les échecs constituent un excellent exercice intellectuel. Leur pratique régulière développe de nombreuses compétences utiles dans la vie quotidienne comme dans le milieu scolaire ou professionnel.</p>
+            </header>
+            <ol class="benefits">
+                <li class="benefit"><span class="benefit-num">01</span><h3 data-i18n="bienf-c1-titre">Concentration</h3><p data-i18n="bienf-c1-texte">Chaque coup demande une attention soutenue et une analyse précise de la position.</p></li>
+                <li class="benefit"><span class="benefit-num">02</span><h3 data-i18n="bienf-c2-titre">Logique</h3><p data-i18n="bienf-c2-texte">Les échecs apprennent à résoudre des problèmes en évaluant plusieurs solutions avant de prendre une décision.</p></li>
+                <li class="benefit"><span class="benefit-num">03</span><h3 data-i18n="bienf-c3-titre">Mémoire</h3><p data-i18n="bienf-c3-texte">L'étude des ouvertures, des finales et des schémas tactiques renforce la mémoire à long terme.</p></li>
+                <li class="benefit"><span class="benefit-num">04</span><h3 data-i18n="bienf-c4-titre">Décision</h3><p data-i18n="bienf-c4-texte">Chaque partie développe la capacité à choisir rapidement sous contrainte de temps.</p></li>
+            </ol>
+            <div class="chapter-body chapter-body--split">
+                <h3 class="sub-title sticky-title" data-i18n="bienf-outil-titre">Un outil éducatif</h3>
+                <div class="prose">
+                    <p data-i18n="bienf-outil-texte">De nombreuses écoles utilisent aujourd'hui les échecs comme support pédagogique. Ils favorisent la patience, la persévérance, la confiance en soi et le respect des règles tout en stimulant la créativité et l'esprit critique.</p>
+                    <p data-i18n="welcome-p3">Bien plus qu'un simple jeu, les échecs développent la réflexion, la mémoire, l'analyse, la créativité et la prise de décision. Ils sont aujourd'hui enseignés dans de nombreuses écoles, présents dans les plus grandes compétitions internationales et accessibles à tous grâce aux plateformes en ligne.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- CHAPITRE 07 : RESSOURCES + CONCLUSION -->
+        <section class="chapter" data-chapter="ressources" id="bibliographie" aria-labelledby="ch-res-title">
+            <header class="chapter-head">
+                <span class="chapter-num">07</span>
+                <h2 id="ch-res-title" class="chapter-title" data-i18n="biblio-title">Pour aller plus loin</h2>
+                <p class="chapter-lead" data-i18n="biblio-intro">Les échecs possèdent une littérature exceptionnelle. Des ouvrages historiques aux manuels de stratégie, ces références permettent d'approfondir tous les aspects du jeu, quel que soit votre niveau.</p>
+            </header>
+            <div class="resources">
+                <div class="resource-col">
+                    <h3 data-i18n="biblio-livres-titre">Livres incontournables</h3>
+                    <ul class="list-clean list-lines">
+                        <li><strong>My System</strong> — Aron Nimzowitsch</li>
+                        <li><strong>Think Like a Grandmaster</strong> — Alexander Kotov</li>
+                        <li><strong>My 60 Memorable Games</strong> — Bobby Fischer</li>
+                        <li><strong>Zurich 1953</strong> — David Bronstein</li>
+                        <li><strong>Silman's Complete Endgame Course</strong> — Jeremy Silman</li>
+                    </ul>
+                </div>
+                <div class="resource-col">
+                    <h3 data-i18n="biblio-plateformes-titre">Plateformes de référence</h3>
+                    <ul class="list-clean list-lines list-links">
+                        <li><a href="https://www.chess.com" target="_blank" rel="noopener noreferrer">Chess.com <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://lichess.org" target="_blank" rel="noopener noreferrer">Lichess <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://www.fide.com" target="_blank" rel="noopener noreferrer">FIDE <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://2700chess.com" target="_blank" rel="noopener noreferrer">2700Chess <span aria-hidden="true">↗</span></a></li>
+                        <li><a href="https://www.chessbase.com" target="_blank" rel="noopener noreferrer">ChessBase <span aria-hidden="true">↗</span></a></li>
+                    </ul>
+                </div>
+                <div class="resource-col resource-col--accent">
+                    <h3 data-i18n="biblio-progresser-titre">Pour progresser</h3>
+                    <p data-i18n="biblio-progresser-texte">La progression repose avant tout sur une pratique régulière. Jouer, analyser ses parties, résoudre des exercices tactiques et étudier les finales restent les méthodes les plus efficaces pour améliorer durablement son niveau.</p>
+                    <a href="#/jouer/puzzles" class="btn btn-primary btn-sm"><span data-i18n="v7-cta-puzzle">Un puzzle</span> <span class="arrow" aria-hidden="true">↗</span></a>
+                </div>
+            </div>
+
+            <div class="conclusion" id="conclusion">
+                <blockquote class="big-quote">
+                    <p data-i18n="concl-citation">« Les échecs sont le gymnase de l'esprit. »</p>
+                    <footer data-i18n="concl-citation-note">— Citation traditionnellement attribuée à Blaise Pascal, mais dont l'origine exacte n'est pas confirmée par les sources historiques.</footer>
+                </blockquote>
+                <div class="prose conclusion-text">
+                    <p data-i18n="concl-p1">Depuis plus de quinze siècles, les échecs traversent les civilisations sans perdre leur capacité à fasciner. Leur richesse stratégique, leur dimension culturelle et leur universalité en font bien davantage qu'un simple jeu.</p>
+                    <p data-i18n="concl-p2">Des premiers joueurs du Chaturanga aux champions du monde contemporains, des affrontements historiques aux moteurs d'intelligence artificielle, les échecs n'ont cessé d'évoluer tout en conservant leur essence : apprendre, réfléchir et créer.</p>
+                    <p data-i18n="concl-p3">Que vous soyez débutant, joueur de club ou compétiteur, chaque partie représente une nouvelle occasion de progresser. Chaque position est une énigme, chaque erreur une leçon, chaque victoire une récompense.</p>
+                </div>
+            </div>
+        </section>
+    </div>
+
+    </main>
+
+    <!-- =====================================================
+         PIED DE PAGE (commun)
+    ====================================================== -->
+    <footer class="site-footer">
+        <div class="footer-top">
+            <div class="footer-cta">
+                <p class="eyebrow" data-i18n="v7-footer-eyebrow">Prochain coup ?</p>
+                <p class="footer-big" data-i18n="v7-footer-big">À vous de jouer.</p>
+                <a href="#/jouer" class="btn btn-primary"><span data-i18n="v7-hero-cta1">Commencer à jouer</span> <span class="arrow" aria-hidden="true">↗</span></a>
+            </div>
+            <nav class="footer-cols" aria-label="Plan du site">
+                <div>
+                    <p class="eyebrow" data-i18n="v7-nav-jouer">Jouer</p>
+                    <a href="#/jouer/puzzles" data-i18n="nav-puzzles">Puzzles</a>
+                    <a href="#/jouer/analyse" data-i18n="nav-analyse">Analyse</a>
+                    <a href="#/jouer/ouvertures" data-i18n="nav-ouvertures">Ouvertures</a>
+                    <a href="#/jouer/quiz">Quiz</a>
+                    <a href="#/jouer/pendule" data-i18n="v7-tool-pendule">Pendule</a>
+                </div>
+                <div>
+                    <p class="eyebrow" data-i18n="v7-nav-apprendre">Apprendre</p>
+                    <a href="#/apprendre/bases" data-i18n="v7-ch-bases">Les bases</a>
+                    <a href="#/apprendre/histoire" data-i18n="nav-histoire">Histoire</a>
+                    <a href="#/apprendre/champions" data-i18n="nav-champions">Champions</a>
+                    <a href="#/apprendre/ia" data-i18n="v7-ch-ia">IA</a>
+                    <a href="#/apprendre/ressources" data-i18n="nav-ressources">Ressources</a>
+                </div>
+            </nav>
+        </div>
+        <div class="footer-meta">
+            <p data-i18n="footer-p">© 2026 • Créé avec passion pour partager l'histoire, la stratégie et la culture des échecs.</p>
+            <p><span data-i18n="footer-updated">Dernière mise à jour :</span> <time datetime="2026-12-16">16 décembre 2026</time></p>
+        </div>
+        <p class="footer-giant" aria-hidden="true">Chess.dev</p>
+    </footer>
+
+    <!-- =====================================================
+         BARRE D'ONGLETS MOBILE
+    ====================================================== -->
+    <nav class="tabbar" aria-label="Navigation principale">
+        <a href="#/" class="tabbar-link" data-universe-link="home">
+            <svg viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-k"/></svg>
+            <span data-i18n="tab-accueil">Accueil</span>
+        </a>
+        <a href="#/jouer" class="tabbar-link" data-universe-link="play">
+            <svg viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-n"/></svg>
+            <span data-i18n="v7-nav-jouer">Jouer</span>
+        </a>
+        <a href="#/apprendre" class="tabbar-link" data-universe-link="learn">
+            <svg viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-b"/></svg>
+            <span data-i18n="v7-nav-apprendre">Apprendre</span>
+        </a>
+    </nav>
+
+    <!-- =====================================================
+         SCRIPTS
+    ====================================================== -->
+    <script src="vendor/gsap.min.js"></script>
+    <script src="vendor/ScrollTrigger.min.js"></script>
     <script src="script.js"></script>
-
+    <script src="app.js"></script>
 </body>
-
 </html>
