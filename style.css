@@ -4543,3 +4543,103 @@ body.dark-mode .echiquier-onglet[aria-pressed="true"]{
     .echiquier-plateau.flash-ok,
     .echiquier-plateau.flash-ko{ animation:none; }
 }
+
+/* =====================================================
+   STICKERS DU HERO (pièces en tuiles : contour épais,
+   ombre dure, inclinaison ; se redressent au survol)
+   L'animation GSAP reste sur le conteneur (.floater,
+   .home-hero-king) : la tuile garde son « rotate » CSS.
+===================================================== */
+.sticker{
+    --st-bg:var(--yellow);
+    --st-piece:var(--white);
+    --st-detail:var(--ink);
+    --st-r:-3deg;
+    --st-bw:3px;
+    --st-sh:4px;
+    display:block;
+    aspect-ratio:1;
+    padding:11%;
+    border:var(--st-bw) solid #0f0f0f;
+    border-radius:24%;
+    background:var(--st-bg);
+    box-shadow:var(--st-sh) var(--st-sh) 0 #0f0f0f;
+    rotate:var(--st-r);
+    pointer-events:auto;
+    transition:rotate .16s ease, box-shadow .16s ease, translate .16s ease;
+}
+
+.sticker:hover{
+    rotate:0deg;
+    translate:calc(var(--st-sh) / -2) calc(var(--st-sh) / -2);
+    box-shadow:calc(var(--st-sh) * 2) calc(var(--st-sh) * 2) 0 #0f0f0f;
+}
+
+.sticker svg{
+    display:block;
+    width:100%;
+    height:100%;
+    overflow:visible;
+    fill:var(--st-piece);
+    stroke:#0f0f0f;
+    stroke-width:1.3;
+    stroke-linejoin:round;
+    --pc-detail:var(--st-detail);
+}
+
+.sticker--yellow{ --st-bg:var(--yellow); }
+.sticker--blue{ --st-bg:var(--blue); --st-r:-8deg; }
+.sticker--terra{ --st-bg:var(--terra); --st-r:7deg; }
+.sticker--ink{ --st-bg:#0f0f0f; --st-piece:var(--paper); --st-r:6deg; }
+.sticker--white{ --st-bg:#fff; --st-piece:#0f0f0f; --st-detail:#fff; --st-r:8deg; }
+
+.sticker--xl{
+    --st-bw:clamp(3px, .45vw, 6px);
+    --st-sh:clamp(6px, .9vw, 12px);
+    --st-r:-4deg;
+    padding:10%;
+}
+
+.sticker--xl svg{
+    stroke-width:1;
+}
+
+/* Taille des tuiles : un peu plus compactes que les pièces seules */
+.home-hero-king{
+    width:clamp(120px, min(20vw, 32vh), 300px);
+}
+
+.home-floaters .floater{
+    display:block;
+}
+
+.home-floaters .floater--1{ width:clamp(58px, 7vw, 108px); transform:none; top:6%; }
+.home-floaters .floater--2{ width:clamp(46px, 5vw, 80px); transform:none; }
+.home-floaters .floater--3{ width:clamp(52px, 6vw, 96px); transform:none; }
+
+/* Mode sombre : l'ombre passe en clair pour rester visible */
+body.dark-mode .sticker{
+    box-shadow:var(--st-sh) var(--st-sh) 0 var(--paper);
+}
+
+body.dark-mode .sticker:hover{
+    box-shadow:calc(var(--st-sh) * 2) calc(var(--st-sh) * 2) 0 var(--paper);
+}
+
+body.dark-mode .sticker--ink{
+    --st-bg:var(--paper);
+    --st-piece:#0f0f0f;
+    --st-detail:var(--paper);
+}
+
+@media (max-width:899px){
+    .home-hero-king{ width:clamp(120px, 34vw, 200px); }
+}
+
+@media (hover:none){
+    .sticker:hover{
+        rotate:var(--st-r);
+        translate:none;
+        box-shadow:var(--st-sh) var(--st-sh) 0 #0f0f0f;
+    }
+}
