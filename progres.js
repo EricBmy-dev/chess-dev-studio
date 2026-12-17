@@ -295,8 +295,11 @@
 
         if(effacer) effacer.addEventListener("click", () => {
             if(!window.confirm(T().confirmer)) return;
+            // Le parcours d'apprentissage est gardé : ce n'est pas une statistique
+            const parcours = lireProgres().parcours;
             ["chessdev-progres", "chessdev-historique", "chessdev-rush-record", "chessdev-rush-parties", "chessdev-daily"]
                 .forEach(k => { try{ localStorage.removeItem(k); }catch(e){} });
+            if(parcours) ecrire(CLE, { parcours });
             rendre();
         });
 
@@ -311,5 +314,348 @@
     else rendre();
 
     window.ChessStats = { rendre };
+
+})();
+
+/* =====================================================
+   PARCOURS D'APPRENTISSAGE (espace Apprendre)
+   Dix leçons courtes, chacune terminée par un exercice
+===================================================== */
+
+(function(){
+
+    if(typeof parserFEN !== "function") return;
+
+    const $ = (sel, root = document) => root.querySelector(sel);
+    const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
+    const en = () => (typeof langueActuelle !== "undefined") && langueActuelle === "en";
+
+    const DEPART = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+
+    // type "quiz" : bonne réponse = indice dans choix ; type "coup" : coups UCI acceptés ; type "mat" : tout mat en 1
+    const LECONS = [
+        {
+            id: "echiquier", type: "quiz", fen: DEPART, bonne: 1,
+            fr: { titre: "L'échiquier", texte: ["L'échiquier est un carré de 8 colonnes (a à h) et 8 rangées (1 à 8). Chaque case a un nom : la colonne puis la rangée, comme e4.", "On le pose toujours avec une case blanche dans le coin en bas à droite. Les blancs commencent la partie."], question: "Combien de cases compte un échiquier ?", choix: ["32", "64", "100"], bravo: "Exact : 8 × 8 = 64 cases, 32 claires et 32 foncées." },
+            en: { titre: "The board", texte: ["The board is a square of 8 files (a to h) and 8 ranks (1 to 8). Each square has a name: the file then the rank, like e4.", "It is always set with a light square in the bottom-right corner. White moves first."], question: "How many squares are on a chessboard?", choix: ["32", "64", "100"], bravo: "Right: 8 × 8 = 64 squares, 32 light and 32 dark." }
+        },
+        {
+            id: "pieces", type: "coup", fen: "4k3/8/8/3q4/8/2N5/8/4K3 w - - 0 1", attendus: ["c3d5"],
+            fr: { titre: "Comment bougent les pièces", texte: ["La tour va en ligne droite, le fou en diagonale, la dame fait les deux. Le roi avance d'une seule case dans toutes les directions.", "Le cavalier est à part : il saute en « L » (deux cases puis une sur le côté), par-dessus les autres pièces."], question: "Avec le cavalier, capturez la dame noire.", bravo: "Bien vu : le cavalier saute de c3 à d5 et prend la dame." },
+            en: { titre: "How the pieces move", texte: ["The rook moves in straight lines, the bishop diagonally, the queen both. The king steps one square in any direction.", "The knight is different: it jumps in an \u201cL\u201d (two squares, then one to the side), over other pieces."], question: "With the knight, capture the black queen.", bravo: "Nice: the knight jumps from c3 to d5 and takes the queen." }
+        },
+        {
+            id: "valeur", type: "quiz", fen: "4k3/8/8/8/8/8/8/R2BK1N1 w - - 0 1", bonne: 0,
+            fr: { titre: "La valeur des pièces", texte: ["Pour savoir si un échange est bon, on compte en points : pion 1, cavalier 3, fou 3, tour 5, dame 9. Le roi n'a pas de prix : le perdre, c'est perdre la partie.", "Ce n'est qu'un repère : une pièce active vaut souvent plus qu'une pièce passive."], question: "Qu'est-ce qui vaut le plus de points ?", choix: ["Une tour", "Un fou et un pion", "Un cavalier"], bravo: "Oui : la tour vaut 5, contre 4 pour fou + pion et 3 pour le cavalier." },
+            en: { titre: "Piece values", texte: ["To judge a trade, count points: pawn 1, knight 3, bishop 3, rook 5, queen 9. The king is priceless: losing it means losing the game.", "It's only a guide: an active piece is often worth more than a passive one."], question: "Which is worth the most points?", choix: ["A rook", "A bishop and a pawn", "A knight"], bravo: "Yes: the rook is worth 5, against 4 for bishop + pawn and 3 for the knight." }
+        },
+        {
+            id: "promotion", type: "coup", fen: "8/4P1k1/8/8/8/8/8/4K3 w - - 0 1", attendus: ["e7e8q"],
+            fr: { titre: "La promotion", texte: ["Le pion avance d'une case (deux depuis sa case de départ) et prend en diagonale. Il ne recule jamais.", "Quand il atteint la dernière rangée, il se transforme : presque toujours en dame, la pièce la plus forte."], question: "Poussez le pion jusqu'à la 8e rangée pour en faire une dame.", bravo: "Promotion ! Le pion devient une dame (ici, elle est choisie automatiquement)." },
+            en: { titre: "Promotion", texte: ["The pawn moves one square forward (two from its starting square) and captures diagonally. It never moves back.", "When it reaches the last rank it is promoted: almost always to a queen, the strongest piece."], question: "Push the pawn to the 8th rank to make a queen.", bravo: "Promotion! The pawn becomes a queen (chosen automatically here)." }
+        },
+        {
+            id: "mat-pat", type: "quiz", fen: "7k/5Q2/6K1/8/8/8/8/8 b - - 0 1", bonne: 2,
+            fr: { titre: "Échec, mat et pat", texte: ["Le roi est en échec quand il est attaqué : il faut aussitôt parer. S'il n'y a aucune parade, c'est échec et mat et la partie est finie.", "Attention au pat : le camp au trait n'est pas en échec mais n'a aucun coup légal. La partie est alors nulle."], question: "Sur l'échiquier, c'est aux noirs de jouer. Qu'est-ce que c'est ?", choix: ["Échec", "Échec et mat", "Pat"], bravo: "Pat : le roi noir n'est pas attaqué mais ne peut aller nulle part. Nulle !" },
+            en: { titre: "Check, mate and stalemate", texte: ["The king is in check when it is attacked: you must deal with it at once. If there is no way out, it's checkmate and the game is over.", "Beware of stalemate: the side to move is not in check but has no legal move. The game is then a draw."], question: "On the board, it's Black to move. What is it?", choix: ["Check", "Checkmate", "Stalemate"], bravo: "Stalemate: the black king isn't attacked but has nowhere to go. A draw!" }
+        },
+        {
+            id: "roque", type: "coup", fen: "r3k2r/pppq1ppp/2np1n2/2b1p3/2B1P1b1/2NP1N2/PPPBQPPP/R3K2R w KQkq - 0 1", attendus: ["e1g1"],
+            fr: { titre: "Le roque", texte: ["Le roque met le roi à l'abri et active une tour, en un seul coup : le roi glisse de deux cases vers la tour, qui passe de l'autre côté.", "Conditions : ni le roi ni la tour n'ont bougé, rien entre eux, et le roi n'est pas en échec ni ne traverse une case attaquée."], question: "Roquez côté roi : déplacez le roi de deux cases vers la droite.", bravo: "Petit roque : roi en g1, tour en f1. Le roi est à l'abri." },
+            en: { titre: "Castling", texte: ["Castling tucks the king away and activates a rook in one move: the king slides two squares toward the rook, which jumps to the other side.", "Conditions: neither king nor rook has moved, nothing between them, and the king is not in check and doesn't cross an attacked square."], question: "Castle kingside: move the king two squares to the right.", bravo: "Kingside castling: king on g1, rook on f1. The king is safe." }
+        },
+        {
+            id: "en-passant", type: "coup", fen: "4k3/8/8/3pP3/8/8/8/4K3 w - d6 0 2", attendus: ["e5d6"],
+            fr: { titre: "La prise en passant", texte: ["Quand un pion avance de deux cases et se retrouve à côté d'un pion adverse, celui-ci peut le prendre comme s'il n'avait avancé que d'une case.", "C'est permis seulement au coup suivant, jamais plus tard."], question: "Les noirs viennent de jouer d7-d5. Prenez ce pion en passant avec le pion e5.", bravo: "En passant ! Le pion e5 va en d6 et le pion d5 disparaît." },
+            en: { titre: "En passant", texte: ["When a pawn moves two squares and lands next to an enemy pawn, that pawn may capture it as if it had moved only one square.", "It's allowed on the very next move only, never later."], question: "Black just played d7-d5. Capture that pawn en passant with the e5 pawn.", bravo: "En passant! The e5 pawn goes to d6 and the d5 pawn disappears." }
+        },
+        {
+            id: "couloir", type: "mat", fen: "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1",
+            fr: { titre: "Le mat du couloir", texte: ["Un roi qui a roqué est souvent enfermé derrière ses propres pions. Si la dernière rangée n'est pas protégée, une tour ou une dame peut y donner mat.", "C'est l'un des mats les plus fréquents chez les débutants… et même chez les forts joueurs."], question: "Donnez mat en un coup.", bravo: "Ta8# : le roi noir est bloqué par ses pions f7, g7 et h7." },
+            en: { titre: "Back-rank mate", texte: ["A castled king is often boxed in by its own pawns. If the back rank is unguarded, a rook or queen can mate there.", "It's one of the most common mates for beginners… and even for strong players."], question: "Deliver mate in one.", bravo: "Ra8#: the black king is trapped by its own f7, g7 and h7 pawns." }
+        },
+        {
+            id: "fourchette", type: "coup", fen: "r3k3/pp6/8/1N6/8/8/PP6/4K3 w - - 0 1", attendus: ["b5c7"],
+            fr: { titre: "La fourchette", texte: ["Une fourchette, c'est une pièce qui attaque deux cibles à la fois. L'adversaire ne peut en sauver qu'une.", "Le cavalier est le roi des fourchettes : ses sauts sont difficiles à anticiper."], question: "Trouvez la fourchette de cavalier qui attaque le roi et la tour.", bravo: "Cc7+ ! Le roi doit bouger, puis le cavalier prend la tour a8." },
+            en: { titre: "The fork", texte: ["A fork is one piece attacking two targets at once. Your opponent can only save one.", "The knight is the king of forks: its jumps are hard to see coming."], question: "Find the knight fork that attacks the king and the rook.", bravo: "Nc7+! The king must move, then the knight takes the a8 rook." }
+        },
+        {
+            id: "centre", type: "quiz", fen: DEPART, bonne: 0,
+            fr: { titre: "Bien commencer une partie", texte: ["Trois principes pour l'ouverture : occuper le centre avec un pion, sortir ses cavaliers et ses fous, puis roquer.", "Évitez de sortir la dame trop tôt et de jouer plusieurs fois la même pièce."], question: "Quel premier coup suit le mieux ces principes ?", choix: ["e2-e4", "a2-a4", "h2-h4"], bravo: "e4 occupe le centre et libère la dame et le fou f1. C'est le coup le plus joué de l'histoire." },
+            en: { titre: "Starting a game well", texte: ["Three opening principles: take the center with a pawn, develop your knights and bishops, then castle.", "Don't bring the queen out too early, and don't move the same piece twice."], question: "Which first move follows these principles best?", choix: ["e2-e4", "a2-a4", "h2-h4"], bravo: "e4 takes the center and frees the queen and the f1 bishop. It's the most played move in history." }
+        }
+    ];
+
+    const UI = {
+        fr: { lecon: (n, t) => `Leçon ${n} / ${t}`, exercice: "À vous", rate: "Pas tout à fait. Réessayez !", suivante: "Leçon suivante", recommencer: "Recommencer", fini: "Parcours terminé, bravo ! Entraînez-vous maintenant avec les puzzles.", puzzles: "Aller aux puzzles", progression: (n, t) => `${n} / ${t} leçons terminées`, faite: "terminée" },
+        en: { lecon: (n, t) => `Lesson ${n} / ${t}`, exercice: "Your turn", rate: "Not quite. Try again!", suivante: "Next lesson", recommencer: "Try again", fini: "Path complete, well done! Now practice with the puzzles.", puzzles: "Go to puzzles", progression: (n, t) => `${n} / ${t} lessons done`, faite: "done" }
+    };
+
+    const U = () => UI[en() ? "en" : "fr"];
+
+    const etat = { index: 0, position: null, sel: null, coups: [], reussi: false, bloque: false };
+
+    const faites = () => (window.ChessProgres && ChessProgres.lire().parcours) || {};
+
+    function marquerFaite(id){
+        if(window.ChessProgres) ChessProgres.changer(p => { p.parcours = p.parcours || {}; p.parcours[id] = true; });
+    }
+
+    function construirePlateau(plateau){
+
+        plateau.innerHTML = "";
+
+        for(let r = 8; r >= 1; r--){
+            for(let f = 0; f < 8; f++){
+                const sq = "abcdefgh"[f] + r;
+                const c = document.createElement("div");
+                c.className = "echiquier-case " + ((f + r) % 2 === 0 ? "claire" : "sombre");
+                c.dataset.square = sq;
+                c.tabIndex = 0;
+                c.setAttribute("role", "button");
+                c.setAttribute("aria-label", sq);
+                c.addEventListener("click", () => clic(sq));
+                c.addEventListener("keydown", e => { if(e.key === "Enter" || e.key === " "){ e.preventDefault(); clic(sq); } });
+                plateau.appendChild(c);
+            }
+        }
+
+    }
+
+    function peindre(dernier){
+
+        const plateau = $("#parcours-plateau");
+        if(!plateau) return;
+
+        $$(".echiquier-case", plateau).forEach(c => {
+            const sq = c.dataset.square;
+            const p = etat.position.board[sq];
+            c.classList.remove("case-selectionnee", "coup-possible", "coup-capture", "derniere-de", "derniere-a", "case-echec");
+            c.innerHTML = p ? htmlPiece(p) : "";
+            if(etat.sel === sq) c.classList.add("case-selectionnee");
+            const coup = etat.coups.find(m => m.to === sq);
+            if(coup){ c.classList.add("coup-possible"); if(coup.capture) c.classList.add("coup-capture"); }
+            if(dernier && dernier.from === sq) c.classList.add("derniere-de");
+            if(dernier && dernier.to === sq) c.classList.add("derniere-a");
+            if(p && p[1] === "K" && p[0] === etat.position.turn && estEnEchec(etat.position, etat.position.turn)) c.classList.add("case-echec");
+        });
+
+        plateau.classList.toggle("is-static", LECONS[etat.index].type === "quiz");
+
+    }
+
+    function clic(sq){
+
+        const lecon = LECONS[etat.index];
+
+        if(lecon.type === "quiz" || etat.reussi || etat.bloque) return;
+
+        const pos = etat.position;
+        const candidats = etat.coups.filter(m => m.to === sq);
+
+        if(etat.sel && candidats.length){
+            jouer(candidats.find(c => c.promotion === "Q") || candidats[0]);
+            return;
+        }
+
+        const p = pos.board[sq];
+
+        if(p && p[0] === pos.turn && etat.sel !== sq){
+            etat.sel = sq;
+            etat.coups = genererCoupsLegaux(pos).filter(m => m.from === sq);
+        }else{
+            etat.sel = null;
+            etat.coups = [];
+        }
+
+        peindre();
+
+    }
+
+    function jouer(coup){
+
+        const lecon = LECONS[etat.index];
+        const avant = etat.position;
+        const apres = appliquerCoup(avant, coup);
+        const uci = coup.from + coup.to + (coup.promotion ? coup.promotion.toLowerCase() : "");
+
+        etat.position = apres;
+        etat.sel = null;
+        etat.coups = [];
+        peindre(coup);
+
+        const ok = lecon.type === "mat"
+            ? estEnEchec(apres, apres.turn) && genererCoupsLegaux(apres).length === 0
+            : lecon.attendus.includes(uci);
+
+        if(ok) reussir();
+        else{
+            etat.bloque = true;
+            retour(U().rate, false);
+            if(window.ChessSons) ChessSons.jouer("erreur");
+            setTimeout(() => {
+                if(LECONS[etat.index] !== lecon) return;
+                etat.position = parserFEN(lecon.fen);
+                etat.bloque = false;
+                peindre();
+            }, 900);
+        }
+
+    }
+
+    function retour(texte, ok){
+
+        const el = $("#parcours-retour");
+        if(!el) return;
+        el.textContent = texte;
+        el.className = "parcours-retour " + (ok ? "is-ok" : "is-ko");
+        el.hidden = false;
+
+    }
+
+    function reussir(){
+
+        const lecon = LECONS[etat.index];
+        etat.reussi = true;
+        marquerFaite(lecon.id);
+        retour(lecon[en() ? "en" : "fr"].bravo, true);
+        if(window.ChessSons) ChessSons.jouer("succes");
+        rendre(false);
+
+    }
+
+    function ouvrir(i){
+
+        etat.index = Math.max(0, Math.min(LECONS.length - 1, i));
+        etat.position = parserFEN(LECONS[etat.index].fen);
+        etat.sel = null;
+        etat.coups = [];
+        etat.reussi = false;
+        etat.bloque = false;
+
+        const el = $("#parcours-retour");
+        if(el){ el.hidden = true; el.textContent = ""; }
+
+        rendre(true);
+
+    }
+
+    function rendre(nouvelle){
+
+        const racine = $("#parcours");
+        if(!racine || !etat.position) return;
+
+        const lecon = LECONS[etat.index];
+        const t = lecon[en() ? "en" : "fr"];
+        const u = U();
+        const f = faites();
+        const nbFaites = LECONS.filter(l => f[l.id]).length;
+
+        // Étapes
+        $("#parcours-etapes").innerHTML = LECONS.map((l, i) => {
+            const tt = l[en() ? "en" : "fr"];
+            const cls = (i === etat.index ? " is-current" : "") + (f[l.id] ? " is-done" : "");
+            return `<li><button type="button" class="parcours-etape${cls}" data-lecon="${i}"${i === etat.index ? ' aria-current="step"' : ""}>` +
+                `<span class="parcours-etape-num">${f[l.id] ? "✓" : i + 1}</span><span class="parcours-etape-titre">${tt.titre}</span>` +
+                (f[l.id] ? `<span class="sr-only"> (${u.faite})</span>` : "") + `</button></li>`;
+        }).join("");
+
+        $("#parcours-progression").textContent = u.progression(nbFaites, LECONS.length);
+        $("#parcours-barre").style.width = (nbFaites / LECONS.length * 100) + "%";
+
+        $("#parcours-num").textContent = u.lecon(etat.index + 1, LECONS.length);
+        $("#parcours-titre").textContent = t.titre;
+        $("#parcours-texte").innerHTML = t.texte.map(p => `<p>${p}</p>`).join("");
+        $("#parcours-question").textContent = t.question;
+        $("#parcours-exercice-label").textContent = u.exercice;
+
+        const choix = $("#parcours-choix");
+
+        if(lecon.type === "quiz"){
+            choix.hidden = false;
+            if(nouvelle || !choix.children.length || choix.dataset.idLecon !== lecon.id || choix.dataset.langue !== (en() ? "en" : "fr")){
+                choix.dataset.idLecon = lecon.id;
+                choix.dataset.langue = en() ? "en" : "fr";
+                choix.innerHTML = t.choix.map((c, i) => `<button type="button" class="parcours-choix-btn" data-choix="${i}">${c}</button>`).join("");
+            }
+            if(etat.reussi) $$("[data-choix]", choix).forEach(b => { b.disabled = true; b.classList.toggle("is-ok", Number(b.dataset.choix) === lecon.bonne); });
+        }else{
+            choix.hidden = true;
+            choix.innerHTML = "";
+        }
+
+        const suiv = $("#parcours-suivante");
+        const derniere = etat.index === LECONS.length - 1;
+        suiv.hidden = !etat.reussi && !f[lecon.id];
+        suiv.textContent = derniere ? u.puzzles : u.suivante;
+        suiv.dataset.fin = derniere ? "1" : "";
+
+        $("#parcours-recommencer").textContent = u.recommencer;
+        $("#parcours-recommencer").hidden = lecon.type === "quiz";
+
+        const fin = $("#parcours-fin");
+        fin.hidden = nbFaites < LECONS.length;
+        fin.textContent = u.fini;
+
+        if(etat.reussi && el()) el().hidden = false;
+
+        peindre();
+
+    }
+
+    const el = () => $("#parcours-retour");
+
+    function init(){
+
+        const racine = $("#parcours");
+        const plateau = $("#parcours-plateau");
+        if(!racine || !plateau) return;
+
+        construirePlateau(plateau);
+
+        racine.addEventListener("click", e => {
+
+            const etape = e.target.closest("button[data-lecon]");
+            if(etape){ ouvrir(Number(etape.dataset.lecon)); return; }
+
+            const c = e.target.closest("[data-choix]");
+            if(c && !etat.reussi){
+                const lecon = LECONS[etat.index];
+                if(Number(c.dataset.choix) === lecon.bonne){ c.classList.add("is-ok"); reussir(); }
+                else{
+                    c.classList.add("is-ko");
+                    c.disabled = true;
+                    retour(U().rate, false);
+                    if(window.ChessSons) ChessSons.jouer("erreur");
+                }
+            }
+
+        });
+
+        $("#parcours-suivante").addEventListener("click", e => {
+            if(e.currentTarget.dataset.fin){ location.hash = "#/jouer/puzzles"; return; }
+            ouvrir(etat.index + 1);
+            const tete = $("#parcours-lecon");
+            if(tete && tete.getBoundingClientRect().top < 0) tete.scrollIntoView({ block: "start" });
+        });
+
+        $("#parcours-recommencer").addEventListener("click", () => ouvrir(etat.index));
+
+        // Reprendre à la première leçon non terminée
+        const f = faites();
+        const premiere = LECONS.findIndex(l => !f[l.id]);
+        ouvrir(premiere === -1 ? 0 : premiere);
+
+        document.addEventListener("langue:change", () => {
+            rendre(false);
+            if(etat.reussi) retour(LECONS[etat.index][en() ? "en" : "fr"].bravo, true);
+        });
+
+    }
+
+    if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
+    else init();
+
+    window.ChessParcours = { LECONS, ouvrir, etat };
 
 })();

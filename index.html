@@ -784,6 +784,7 @@
 
         <nav class="subnav subnav--learn" aria-label="Chapitres">
             <div class="subnav-track">
+                <a href="#/apprendre/parcours" class="subnav-link" data-chapter-link="parcours"><span class="subnav-num">00</span> <span data-i18n="v10-ch-parcours">Parcours</span></a>
                 <a href="#/apprendre/bases" class="subnav-link" data-chapter-link="bases"><span class="subnav-num">01</span> <span data-i18n="v7-ch-bases">Les bases</span></a>
                 <a href="#/apprendre/histoire" class="subnav-link" data-chapter-link="histoire"><span class="subnav-num">02</span> <span data-i18n="nav-histoire">Histoire</span></a>
                 <a href="#/apprendre/ouvertures" class="subnav-link" data-chapter-link="ouvertures"><span class="subnav-num">03</span> <span data-i18n="nav-ouvertures">Ouvertures</span></a>
@@ -798,7 +799,7 @@
         <!-- HERO APPRENDRE : photo/plan premium -->
         <header class="learn-hero" aria-labelledby="learn-title">
             <div class="learn-hero-grid" aria-hidden="true"></div>
-            <p class="eyebrow learn-hero-eyebrow" data-i18n="v7-learn-eyebrow">Le guide · 7 chapitres</p>
+            <p class="eyebrow learn-hero-eyebrow" data-i18n="v7-learn-eyebrow">Le guide · 7 chapitres + un parcours</p>
             <h1 id="learn-title" class="learn-title">
                 <span class="line" data-i18n="v7-learn-title1">Quinze siècles</span>
                 <span class="line line--accent" data-i18n="v7-learn-title2">de stratégie</span>
@@ -818,6 +819,43 @@
             </div>
             <p class="learn-hero-lead" data-i18n="welcome-p1">Les échecs constituent l'un des plus anciens jeux de stratégie encore pratiqués aujourd'hui. Depuis plus de quinze siècles, ils fascinent aussi bien les débutants que les champions du monde grâce à leur profondeur tactique et stratégique.</p>
         </header>
+
+        <!-- CHAPITRE 00 : PARCOURS (leçons interactives) -->
+        <section class="chapter chapter--parcours" data-chapter="parcours" id="parcours" aria-labelledby="ch-parcours-title">
+            <header class="chapter-head">
+                <span class="chapter-num">00</span>
+                <h2 id="ch-parcours-title" class="chapter-title" data-i18n="v10-parcours-title">Parcours débutant</h2>
+                <p class="chapter-lead" data-i18n="v10-parcours-intro">Dix leçons de deux minutes, de l'échiquier à la fourchette. Chacune se termine par un exercice sur l'échiquier ou une question. Votre progression est gardée sur cet appareil.</p>
+            </header>
+            <div class="chapter-body parcours">
+                <div class="parcours-suivi">
+                    <p class="parcours-progression" id="parcours-progression"></p>
+                    <div class="parcours-jauge" aria-hidden="true"><span id="parcours-barre"></span></div>
+                    <ol class="parcours-etapes" id="parcours-etapes"></ol>
+                </div>
+                <article class="parcours-lecon" id="parcours-lecon" aria-labelledby="parcours-titre">
+                    <div class="parcours-contenu">
+                        <p class="eyebrow parcours-num" id="parcours-num"></p>
+                        <h3 class="parcours-titre" id="parcours-titre"></h3>
+                        <div class="parcours-texte prose" id="parcours-texte"></div>
+                        <div class="parcours-exercice">
+                            <p class="parcours-exercice-label" id="parcours-exercice-label"></p>
+                            <p class="parcours-question" id="parcours-question"></p>
+                            <div class="parcours-choix" id="parcours-choix" hidden></div>
+                            <p class="parcours-retour" id="parcours-retour" aria-live="polite" hidden></p>
+                            <div class="control-row control-row--wrap">
+                                <button type="button" class="btn btn-primary" id="parcours-suivante" hidden></button>
+                                <button type="button" class="echiquier-btn" id="parcours-recommencer"></button>
+                            </div>
+                            <p class="parcours-fin" id="parcours-fin" hidden></p>
+                        </div>
+                    </div>
+                    <div class="parcours-plateau-col">
+                        <div id="parcours-plateau" class="echiquier-plateau jouable" aria-label="Échiquier de la leçon" data-i18n-aria="v10-parcours-board"></div>
+                    </div>
+                </article>
+            </div>
+        </section>
 
         <!-- CHAPITRE 01 : LES BASES (intro + règles) -->
         <section class="chapter" data-chapter="bases" id="regles" aria-labelledby="ch-bases-title">

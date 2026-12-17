@@ -153,6 +153,8 @@ html{
     -webkit-text-size-adjust:100%;
     text-size-adjust:100%;
     scroll-padding-top:calc(var(--topbar-h) + var(--subnav-h) + 16px);
+    /* Les éléments épinglés par ScrollTrigger peuvent dépasser de quelques pixels */
+    overflow-x:clip;
 }
 
 body{
@@ -5457,4 +5459,224 @@ body.dark-mode .puzzle-delta.is-down{ color:#ff8a7a; }
     background:#c9f2b4;
     color:#0f0f0f;
     font-size:.78rem;
+}
+
+/* =====================================================
+   V10 · Parcours d'apprentissage (Apprendre)
+===================================================== */
+
+.parcours{
+    display:grid;
+    grid-template-columns:minmax(220px, 3fr) minmax(0, 9fr);
+    gap:clamp(1.5rem, 4vw, 3.5rem);
+    align-items:start;
+}
+
+.parcours-suivi{
+    position:sticky;
+    top:calc(var(--topbar-h, 64px) + 4.5rem);
+    display:grid;
+    gap:.7rem;
+}
+
+.parcours-progression{
+    margin:0;
+    font-weight:700;
+    font-size:.9rem;
+}
+
+.parcours-jauge{
+    height:8px;
+    overflow:hidden;
+    border-radius:99px;
+    background:var(--line);
+}
+
+.parcours-jauge span{
+    display:block;
+    width:0;
+    height:100%;
+    background:var(--primary);
+    transition:width .5s ease;
+}
+
+.parcours-etapes{
+    display:grid;
+    gap:.15rem;
+    margin:0;
+    padding:0;
+    list-style:none;
+}
+
+.parcours-etape{
+    display:flex;
+    align-items:center;
+    gap:.7rem;
+    width:100%;
+    padding:.45rem .6rem;
+    border:0;
+    border-radius:10px;
+    background:transparent;
+    color:inherit;
+    font:inherit;
+    font-size:.92rem;
+    text-align:left;
+    cursor:pointer;
+}
+
+.parcours-etape:hover{
+    background:var(--line);
+}
+
+.parcours-etape-num{
+    display:grid;
+    place-items:center;
+    flex:none;
+    width:1.8rem;
+    height:1.8rem;
+    border:2px solid currentColor;
+    border-radius:50%;
+    font-size:.78rem;
+    font-weight:800;
+}
+
+.parcours-etape.is-done .parcours-etape-num{
+    border-color:var(--primary);
+    background:var(--primary);
+    color:var(--primary-fg);
+}
+
+.parcours-etape.is-current{
+    background:var(--surface);
+    box-shadow:inset 0 0 0 2px currentColor;
+    font-weight:700;
+}
+
+.parcours-lecon{
+    display:grid;
+    grid-template-columns:minmax(0, 1fr) minmax(0, min(440px, 46vh));
+    gap:clamp(1.2rem, 3vw, 2.5rem);
+    align-items:start;
+    padding:clamp(1.2rem, 3vw, 2.2rem);
+    border:2px solid currentColor;
+    border-radius:clamp(18px, 2.5vw, 28px);
+    background:var(--surface);
+    color:var(--surface-fg);
+    scroll-margin-top:calc(var(--topbar-h, 64px) + 4rem);
+}
+
+.parcours-contenu{
+    display:grid;
+    align-content:start;
+    gap:.8rem;
+}
+
+.parcours-num{
+    margin:0;
+}
+
+.parcours-titre{
+    margin:0;
+    font-size:clamp(1.6rem, 3vw, 2.3rem);
+    line-height:1.05;
+}
+
+.parcours-texte p{
+    margin:0 0 .6rem;
+}
+
+.parcours-exercice{
+    display:grid;
+    gap:.7rem;
+    padding-top:1rem;
+    border-top:1px solid var(--line);
+}
+
+.parcours-exercice-label{
+    margin:0;
+    font-size:.75rem;
+    font-weight:800;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    color:var(--primary);
+}
+
+.parcours-question{
+    margin:0;
+    font-weight:700;
+    font-size:1.08rem;
+}
+
+.parcours-choix{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.5rem;
+}
+
+.parcours-choix[hidden]{
+    display:none;
+}
+
+.parcours-choix-btn{
+    padding:.6rem 1.1rem;
+    border:2px solid currentColor;
+    border-radius:99px;
+    background:transparent;
+    color:inherit;
+    font:inherit;
+    font-weight:700;
+    cursor:pointer;
+}
+
+.parcours-choix-btn:hover:not(:disabled){
+    background:var(--line);
+}
+
+.parcours-choix-btn.is-ok{
+    border-color:#1d7a37;
+    background:#c9f2b4;
+    color:#0f0f0f;
+}
+
+.parcours-choix-btn.is-ko{
+    border-color:#b8321f;
+    background:#ffd9d2;
+    color:#0f0f0f;
+    text-decoration:line-through;
+}
+
+.parcours-choix-btn:disabled{
+    cursor:default;
+}
+
+.parcours-retour{
+    margin:0;
+    padding:.6rem .9rem;
+    border-radius:10px;
+    font-weight:600;
+}
+
+.parcours-retour.is-ok{ background:#c9f2b4; color:#0f0f0f; }
+.parcours-retour.is-ko{ background:#ffd9d2; color:#0f0f0f; }
+
+.parcours-fin{
+    margin:0;
+    font-weight:700;
+}
+
+.parcours-plateau-col .echiquier-plateau.is-static .echiquier-case{
+    cursor:default;
+}
+
+@media (max-width: 1024px){
+    .parcours{ grid-template-columns:minmax(0, 1fr); }
+    .parcours-suivi{ position:static; }
+    .parcours-etapes{ display:flex; gap:.35rem; overflow-x:auto; padding-bottom:.3rem; }
+    .parcours-etape{ width:auto; }
+    .parcours-etape-titre{ display:none; }
+    .parcours-etape.is-current .parcours-etape-titre{ display:inline; }
+}
+
+@media (max-width: 760px){
+    .parcours-lecon{ grid-template-columns:minmax(0, 1fr); }
 }

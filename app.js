@@ -68,7 +68,7 @@ if(typeof traductionsEN !== "undefined"){
         "v7-ouv-cta": "Open the explorer",
         "v7-ch-bases": "The basics",
         "v7-ch-ia": "AI",
-        "v7-learn-eyebrow": "The guide · 7 chapters",
+        "v7-learn-eyebrow": "The guide · 7 chapters + a learning path",
         "v7-learn-title1": "Fifteen centuries",
         "v7-learn-title2": "of strategy",
         "v7-learn-cases": "squares",
@@ -109,7 +109,7 @@ const ChessApp = (() => {
 
     const TOOLS = ["hub","partie","puzzles","rush","analyse","ouvertures","quiz","pendule","stats"];
 
-    const CHAPTERS = ["bases","histoire","ouvertures","champions","ia","bienfaits","ressources"];
+    const CHAPTERS = ["parcours","bases","histoire","ouvertures","champions","ia","bienfaits","ressources"];
 
     /* Ancres de la V6 (liens internes, favoris) -> nouvelles routes */
     const LEGACY = {
