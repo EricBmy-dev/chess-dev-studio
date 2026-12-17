@@ -447,7 +447,7 @@
             <header class="tool-head">
                 <span class="tool-num">06</span>
                 <h1 id="partie-titre" class="tool-title" data-i18n="v8-partie-title">Jouer une partie</h1>
-                <p class="tool-lead" data-i18n="v8-partie-intro">Affrontez Stockfish, du niveau débutant au niveau maître, ou jouez à deux sur le même écran, avec une pendule si vous voulez. La partie est gardée sur cet appareil.</p>
+                <p class="tool-lead" data-i18n="v8-partie-intro">Affrontez Stockfish, du niveau débutant au niveau maître, ou jouez à deux sur le même écran. Pendule, indices et export PGN inclus ; la partie est gardée sur cet appareil.</p>
             </header>
             <div class="tool-window">
                 <div class="board-layout partie-widget">
@@ -462,6 +462,7 @@
                                 <p class="turn-hint" id="partie-message" aria-live="polite"></p>
                             </div>
                         </div>
+                        <p class="partie-ouverture" id="partie-ouverture" aria-live="polite" hidden><span data-i18n="v9-partie-ouverture">Ouverture</span> <strong></strong></p>
                         <div class="partie-pendules" id="partie-pendules" hidden>
                             <p class="partie-pendule" data-couleur="w"><span data-i18n="v9-partie-blancs">Blancs</span> <strong>5:00</strong></p>
                             <p class="partie-pendule" data-couleur="b"><span data-i18n="v9-partie-noirs">Noirs</span> <strong>5:00</strong></p>
@@ -473,7 +474,7 @@
                                 <button type="button" class="echiquier-onglet" data-mode="deux" aria-pressed="false" data-i18n="v9-partie-deux">À deux, même écran</button>
                             </div>
                         </fieldset>
-                        <fieldset class="partie-reglage partie-reglage--deux" hidden>
+                        <fieldset class="partie-reglage partie-reglage--pendule">
                             <legend class="field-label" data-i18n="v9-partie-pendule">Pendule</legend>
                             <div class="segmented partie-cadences" role="group">
                                 <button type="button" class="echiquier-onglet" data-cadence="0" aria-pressed="true" data-i18n="v9-partie-sans">Sans</button>
@@ -511,9 +512,14 @@
                         </div>
                         <ol id="partie-coups" class="partie-coups" aria-label="Coups joués" data-i18n-aria="v8-partie-coups"></ol>
                         <div class="control-row control-row--wrap">
+                            <button type="button" id="partie-indice" class="echiquier-btn" data-i18n="v9-partie-indice">Indice</button>
                             <button type="button" id="partie-annuler" class="echiquier-btn" data-i18n="v8-partie-annuler">Annuler le coup</button>
                             <button type="button" id="partie-abandon" class="echiquier-btn" data-i18n="v8-partie-abandon">Abandonner</button>
                             <button type="button" id="partie-analyser" class="echiquier-btn" data-i18n="v8-partie-analyser">Analyser la partie</button>
+                        </div>
+                        <div class="control-row control-row--wrap">
+                            <button type="button" id="partie-pgn-copier" class="echiquier-btn" data-i18n="v9-partie-pgn-copier">Copier le PGN</button>
+                            <button type="button" id="partie-pgn-telecharger" class="echiquier-btn" data-i18n="v9-partie-pgn-telecharger">Télécharger le PGN</button>
                         </div>
                     </div>
                 </div>

@@ -26,7 +26,7 @@
             "v8-bento-partie": "Against Stockfish, from beginner to master, or two players on one screen.",
             "v8-bento-rush": "As many mates as you can in 3 minutes. Three mistakes and you're out.",
             "v8-partie-title": "Play a game",
-            "v8-partie-intro": "Take on Stockfish, from beginner to master level, or play two players on the same screen, with a clock if you like. The game is saved on this device.",
+            "v8-partie-intro": "Take on Stockfish, from beginner to master level, or play two players on the same screen. Clock, hints and PGN export included; the game is saved on this device.",
             "v9-partie-adversaire": "Opponent",
             "v9-partie-ordi": "Computer",
             "v9-partie-deux": "Two players, one screen",
@@ -34,6 +34,10 @@
             "v9-partie-sans": "None",
             "v9-partie-blancs": "White",
             "v9-partie-noirs": "Black",
+            "v9-partie-indice": "Hint",
+            "v9-partie-pgn-copier": "Copy PGN",
+            "v9-partie-pgn-telecharger": "Download PGN",
+            "v9-partie-ouverture": "Opening",
             "v9-404-eyebrow": "Illegal move",
             "v9-404-texte": "This page doesn't exist, or no longer does. Don't worry: the game goes on elsewhere.",
             "v9-404-accueil": "Back to home",
@@ -159,7 +163,8 @@
         2: { skill: 2,  depth: 2,  hasard: 0.15, nom: ["Facile", "Easy"] },
         3: { skill: 6,  depth: 5,  hasard: 0,    nom: ["Intermédiaire", "Intermediate"] },
         4: { skill: 12, depth: 9,  hasard: 0,    nom: ["Fort", "Strong"] },
-        5: { skill: 20, movetime: 1200, hasard: 0, nom: ["Maître", "Master"] }
+        5: { skill: 20, movetime: 1200, hasard: 0, nom: ["Maître", "Master"] },
+        indice: { skill: 20, depth: 12 }
     };
 
     const TXT = {
@@ -189,7 +194,17 @@
             abandonDeux: c => c === "w" ? "Les blancs abandonnent." : "Les noirs abandonnent.",
             temps: c => c === "w" ? "Temps écoulé pour les blancs." : "Temps écoulé pour les noirs.",
             tempsPerdu: "Temps écoulé : l'ordinateur gagne.",
-            mode: "Le changement s'appliquera à la prochaine partie."
+            tempsGagne: "L'ordinateur n'a plus de temps : vous gagnez !",
+            mode: "Le changement s'appliquera à la prochaine partie.",
+            indiceCalcul: "Stockfish cherche un indice…",
+            indice: san => `Indice : ${san} (flèche verte).`,
+            indiceKo: "Indice indisponible pour le moment.",
+            pgnCopie: "PGN copié dans le presse-papiers.",
+            pgnKo: "Copie impossible : utilisez « Télécharger le PGN ».",
+            vous: "Vous",
+            stockfish: n => `Stockfish (niveau ${n})`,
+            blancs: "Blancs",
+            noirs: "Noirs"
         },
         en: {
             aVous: "Your move",
@@ -217,7 +232,17 @@
             abandonDeux: c => c === "w" ? "White resigns." : "Black resigns.",
             temps: c => c === "w" ? "White ran out of time." : "Black ran out of time.",
             tempsPerdu: "Out of time: the computer wins.",
-            mode: "The change will apply to the next game."
+            tempsGagne: "The computer ran out of time: you win!",
+            mode: "The change will apply to the next game.",
+            indiceCalcul: "Stockfish is looking for a hint…",
+            indice: san => `Hint: ${san} (green arrow).`,
+            indiceKo: "No hint available right now.",
+            pgnCopie: "PGN copied to the clipboard.",
+            pgnKo: "Couldn't copy: use “Download PGN”.",
+            vous: "You",
+            stockfish: n => `Stockfish (level ${n})`,
+            blancs: "White",
+            noirs: "Black"
         }
     };
 
@@ -240,14 +265,18 @@
         message: "",
         mode: "ordi",       // "ordi" ou "deux" (deux joueurs, même écran)
         modeChoisi: "ordi",
-        cadence: 0,         // minutes par joueur (partie à deux), 0 = sans pendule
-        horloge: null       // { base, w, b, depuis } en millisecondes
+        cadence: 0,         // minutes par joueur, 0 = sans pendule
+        horloge: null,      // { base, w, b, depuis } en millisecondes
+        indices: 0,         // indices demandés pendant la partie
+        fleche: null,       // { fen, from, to } : indice affiché
+        enregistre: false,  // résultat déjà compté dans l'historique
+        debut: 0            // horodatage du début de la partie
     };
 
     // Le camp au trait est-il joué par un humain ?
     const humain = couleur => partie.mode === "deux" || couleur === partie.joueur;
 
-    /* -------- Pendule (partie à deux) -------- */
+    /* -------- Pendule (à deux ou contre l'ordinateur) -------- */
 
     const restant = couleur => {
         const h = partie.horloge;
@@ -309,7 +338,11 @@
                 partie.horloge[c] = 0;
                 partie.horloge.depuis = null;
                 partie.fin = { type: "temps", gagnant: c === "w" ? "b" : "w", perdant: c };
-                Sons.jouer("fin");
+                // Contre l'ordinateur : sa recherche en cours ne doit plus jouer
+                partie.gen++;
+                moteurAnnuler();
+                partie.reflexion = false;
+                Sons.jouer(partie.mode === "ordi" && c === partie.joueur ? "erreur" : "fin");
                 partie.sel = null;
                 partie.coups = [];
                 sauver();
@@ -520,6 +553,8 @@
 
     function sauver(){
 
+        enregistrerResultat();
+
         ecrire(CLE_PARTIE, {
             coups: partie.positions.slice(1).map(p => versUCI(p.coup)),
             joueur: partie.joueur,
@@ -529,7 +564,10 @@
             mode: partie.mode,
             modeChoisi: partie.modeChoisi,
             cadence: partie.cadence,
-            horloge: partie.horloge ? { base: partie.horloge.base, w: restant("w"), b: restant("b"), actif: !!partie.horloge.depuis } : null
+            horloge: partie.horloge ? { base: partie.horloge.base, w: restant("w"), b: restant("b"), actif: !!partie.horloge.depuis } : null,
+            indices: partie.indices,
+            enregistre: partie.enregistre,
+            debut: partie.debut
         });
 
         dernierSave = Date.now();
@@ -551,7 +589,10 @@
         partie.mode = s.mode === "deux" ? "deux" : "ordi";
         partie.modeChoisi = s.modeChoisi === "deux" ? "deux" : (s.modeChoisi === "ordi" ? "ordi" : partie.mode);
         partie.cadence = [0, 3, 5, 10].includes(s.cadence) ? s.cadence : 0;
-        partie.horloge = s.horloge && partie.mode === "deux"
+        partie.indices = Number(s.indices) || 0;
+        partie.enregistre = s.enregistre === undefined ? !!s.fin : !!s.enregistre;
+        partie.debut = Number(s.debut) || Date.now();
+        partie.horloge = s.horloge
             ? { base: s.horloge.base, w: s.horloge.w, b: s.horloge.b, depuis: s.horloge.actif && !partie.fin ? Date.now() : null }
             : null;
 
@@ -582,7 +623,7 @@
         partie.mode = partie.modeChoisi;
         partie.joueur = partie.mode === "deux" ? "w"
             : partie.couleurChoisie === "x" ? (Math.random() < 0.5 ? "w" : "b") : partie.couleurChoisie;
-        partie.horloge = partie.mode === "deux" && partie.cadence
+        partie.horloge = partie.cadence
             ? { base: partie.cadence * 60000, w: partie.cadence * 60000, b: partie.cadence * 60000, depuis: null }
             : null;
         partie.positions = [{ etat: parserFEN(DEPART), coup: null, san: null }];
@@ -591,6 +632,10 @@
         partie.coups = [];
         partie.reflexion = false;
         partie.message = "";
+        partie.indices = 0;
+        partie.fleche = null;
+        partie.enregistre = false;
+        partie.debut = Date.now();
 
         sauver();
         rendrePartie();
@@ -602,6 +647,9 @@
     function jouerPartie(coup){
 
         const etat = etatCourant();
+
+        // Un indice ne vaut que pour la position où il a été demandé
+        if(partie.fleche){ partie.fleche = null; partie.message = ""; }
 
         // Pendule : le temps du joueur qui vient de jouer s'arrête, celui de l'autre démarre
         if(partie.horloge){
@@ -793,6 +841,307 @@
 
     }
 
+    /* -------- Nom de l'ouverture (reconnu par position : gère les transpositions) -------- */
+
+    const OUVERTURES_NOMS = [
+        ["e4", "Ouverture du pion roi", "King's Pawn Opening"],
+        ["d4", "Ouverture du pion dame", "Queen's Pawn Opening"],
+        ["c4", "Ouverture anglaise", "English Opening"],
+        ["Nf3", "Ouverture Réti", "Réti Opening"],
+        ["g3", "Ouverture hongroise", "Hungarian Opening"],
+        ["b3", "Ouverture Larsen", "Nimzo-Larsen Attack"],
+        ["f4", "Ouverture Bird", "Bird's Opening"],
+        ["e4 e5", "Partie ouverte", "Open Game"],
+        ["e4 e5 Nf3 Nc6 Bb5", "Partie espagnole", "Ruy Lopez"],
+        ["e4 e5 Nf3 Nc6 Bb5 a6", "Partie espagnole, défense Morphy", "Ruy Lopez, Morphy Defense"],
+        ["e4 e5 Nf3 Nc6 Bb5 Nf6", "Partie espagnole, défense berlinoise", "Ruy Lopez, Berlin Defense"],
+        ["e4 e5 Nf3 Nc6 Bb5 a6 Bxc6", "Partie espagnole, variante d'échange", "Ruy Lopez, Exchange Variation"],
+        ["e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7", "Partie espagnole fermée", "Closed Ruy Lopez"],
+        ["e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Nxe4", "Partie espagnole ouverte", "Open Ruy Lopez"],
+        ["e4 e5 Nf3 Nc6 Bb5 a6 Ba4 Nf6 O-O Be7 Re1 b5 Bb3 O-O c3 d5", "Gambit Marshall", "Marshall Attack"],
+        ["e4 e5 Nf3 Nc6 Bc4", "Partie italienne", "Italian Game"],
+        ["e4 e5 Nf3 Nc6 Bc4 Bc5", "Giuoco piano", "Giuoco Piano"],
+        ["e4 e5 Nf3 Nc6 Bc4 Bc5 b4", "Gambit Evans", "Evans Gambit"],
+        ["e4 e5 Nf3 Nc6 Bc4 Nf6", "Défense des deux cavaliers", "Two Knights Defense"],
+        ["e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5", "Deux cavaliers, attaque Cg5", "Two Knights, Knight Attack"],
+        ["e4 e5 Nf3 Nc6 Bc4 Nf6 Ng5 d5 exd5 Nxd5 Nxf7", "Attaque Fegatello", "Fried Liver Attack"],
+        ["e4 e5 Nf3 Nc6 d4", "Partie écossaise", "Scotch Game"],
+        ["e4 e5 Nf3 Nc6 Nc3 Nf6", "Partie des quatre cavaliers", "Four Knights Game"],
+        ["e4 e5 Nf3 Nc6 c3", "Partie Ponziani", "Ponziani Opening"],
+        ["e4 e5 Nf3 Nf6", "Défense russe", "Petrov's Defense"],
+        ["e4 e5 Nf3 d6", "Défense Philidor", "Philidor Defense"],
+        ["e4 e5 f4", "Gambit du roi", "King's Gambit"],
+        ["e4 e5 f4 exf4", "Gambit du roi accepté", "King's Gambit Accepted"],
+        ["e4 e5 Nc3", "Partie viennoise", "Vienna Game"],
+        ["e4 e5 Bc4", "Début du fou", "Bishop's Opening"],
+        ["e4 e5 d4 exd4", "Partie du centre", "Center Game"],
+        ["e4 c5", "Défense sicilienne", "Sicilian Defense"],
+        ["e4 c5 Nf3 d6 d4 cxd4 Nxd4", "Sicilienne ouverte", "Open Sicilian"],
+        ["e4 c5 Nf3 Nc6 d4 cxd4 Nxd4", "Sicilienne ouverte", "Open Sicilian"],
+        ["e4 c5 Nf3 e6 d4 cxd4 Nxd4", "Sicilienne ouverte", "Open Sicilian"],
+        ["e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 a6", "Sicilienne Najdorf", "Sicilian, Najdorf Variation"],
+        ["e4 c5 Nf3 d6 d4 cxd4 Nxd4 Nf6 Nc3 g6", "Sicilienne dragon", "Sicilian, Dragon Variation"],
+        ["e4 c5 Nf3 Nc6 d4 cxd4 Nxd4 Nf6 Nc3 e5", "Sicilienne Svechnikov", "Sicilian, Sveshnikov Variation"],
+        ["e4 c5 Nf3 Nc6 Bb5", "Sicilienne Rossolimo", "Sicilian, Rossolimo Variation"],
+        ["e4 c5 c3", "Sicilienne Alapine", "Sicilian, Alapine Variation"],
+        ["e4 c5 Nc3", "Sicilienne fermée", "Closed Sicilian"],
+        ["e4 c5 d4 cxd4 c3", "Gambit Morra", "Smith-Morra Gambit"],
+        ["e4 e6", "Défense française", "French Defense"],
+        ["e4 e6 d4 d5 e5", "Française, variante d'avance", "French, Advance Variation"],
+        ["e4 e6 d4 d5 exd5 exd5", "Française, variante d'échange", "French, Exchange Variation"],
+        ["e4 e6 d4 d5 Nd2", "Française, variante Tarrasch", "French, Tarrasch Variation"],
+        ["e4 e6 d4 d5 Nc3 Bb4", "Française, variante Winawer", "French, Winawer Variation"],
+        ["e4 e6 d4 d5 Nc3 Nf6", "Française classique", "French, Classical Variation"],
+        ["e4 c6", "Défense Caro-Kann", "Caro-Kann Defense"],
+        ["e4 c6 d4 d5 e5", "Caro-Kann, variante d'avance", "Caro-Kann, Advance Variation"],
+        ["e4 c6 d4 d5 Nc3 dxe4 Nxe4", "Caro-Kann classique", "Caro-Kann, Classical Variation"],
+        ["e4 d5", "Défense scandinave", "Scandinavian Defense"],
+        ["e4 Nf6", "Défense Alekhine", "Alekhine's Defense"],
+        ["e4 d6", "Défense Pirc", "Pirc Defense"],
+        ["e4 g6", "Défense moderne", "Modern Defense"],
+        ["d4 d5 c4", "Gambit dame", "Queen's Gambit"],
+        ["d4 d5 c4 dxc4", "Gambit dame accepté", "Queen's Gambit Accepted"],
+        ["d4 d5 c4 e6", "Gambit dame refusé", "Queen's Gambit Declined"],
+        ["d4 d5 c4 c6", "Défense slave", "Slav Defense"],
+        ["d4 d5 c4 c6 Nf3 Nf6 Nc3 e6", "Défense semi-slave", "Semi-Slav Defense"],
+        ["d4 d5 Bf4", "Système de Londres", "London System"],
+        ["d4 Nf6 Bf4", "Système de Londres", "London System"],
+        ["d4 d5 Nf3 Nf6 Bf4", "Système de Londres", "London System"],
+        ["d4 Nf6", "Défense indienne", "Indian Defense"],
+        ["d4 Nf6 Bg5", "Attaque Trompowsky", "Trompowsky Attack"],
+        ["d4 Nf6 c4 g6 Nc3 Bg7 e4 d6", "Défense est-indienne", "King's Indian Defense"],
+        ["d4 Nf6 c4 g6 Nc3 d5", "Défense Grünfeld", "Grünfeld Defense"],
+        ["d4 Nf6 c4 e6 Nc3 Bb4", "Défense nimzo-indienne", "Nimzo-Indian Defense"],
+        ["d4 Nf6 c4 e6 Nf3 b6", "Défense ouest-indienne", "Queen's Indian Defense"],
+        ["d4 Nf6 c4 e6 g3", "Ouverture catalane", "Catalan Opening"],
+        ["d4 Nf6 c4 c5 d5 b5", "Gambit Benko", "Benko Gambit"],
+        ["d4 Nf6 c4 c5 d5 e6", "Défense Benoni moderne", "Modern Benoni"],
+        ["d4 f5", "Défense hollandaise", "Dutch Defense"],
+        ["c4 e5", "Anglaise, sicilienne inversée", "English, Reversed Sicilian"],
+        ["c4 c5", "Anglaise symétrique", "Symmetrical English"],
+        ["Nf3 d5 c4", "Ouverture Réti", "Réti Opening"]
+    ];
+
+    let indexOuvertures = null;
+
+    function construireIndexOuvertures(){
+
+        indexOuvertures = new Map();
+
+        for(const [ligne, fr, enNom] of OUVERTURES_NOMS){
+
+            let etat = parserFEN(DEPART);
+            let ok = true;
+
+            for(const san of ligne.split(" ")){
+                const coup = sanVersCoup(etat, san);
+                if(!coup){ ok = false; break; }
+                etat = appliquerCoup(etat, coup);
+            }
+
+            if(ok) indexOuvertures.set(cleRepetition(etat), [fr, enNom]);
+
+        }
+
+    }
+
+    // La dernière position de la partie qui correspond à une ouverture connue
+    function nomOuverture(positions = partie.positions){
+
+        if(!indexOuvertures) construireIndexOuvertures();
+
+        for(let i = positions.length - 1; i > 0; i--){
+            const nom = indexOuvertures.get(cleRepetition(positions[i].etat));
+            if(nom) return nom[en() ? 1 : 0];
+        }
+
+        return null;
+
+    }
+
+    /* -------- Indice : le meilleur coup de Stockfish, en flèche -------- */
+
+    function demanderIndice(){
+
+        const etat = etatCourant();
+
+        if(partie.fin || partie.reflexion || !humain(etat.turn)) return;
+
+        const fen = exporterFEN(etat);
+
+        const montrer = coup => {
+            if(!coup || partie.fin || exporterFEN(etatCourant()) !== fen) return;
+            partie.fleche = { fen, from: coup.from, to: coup.to };
+            partie.indices++;
+            partie.message = T().indice(coupVersSAN(etat, coup, en()));
+            sauver();
+            rendrePartie();
+        };
+
+        partie.message = T().indiceCalcul;
+        rendrePartie();
+
+        moteurCoup(fen, "indice")
+            .then(uci => {
+                if(uci === null){
+                    if(exporterFEN(etatCourant()) === fen && partie.message === T().indiceCalcul){ partie.message = ""; rendrePartie(); }
+                    return;
+                }
+                montrer(coupUCIVersObjet(etat, uci) || coupSecours(etat));
+            })
+            .catch(() => { moteur.secours = true; montrer(coupSecours(etat)); });
+
+    }
+
+    /* -------- Export PGN -------- */
+
+    function resultatPGN(){
+
+        const f = partie.fin;
+        if(!f) return "*";
+        return f.gagnant === "w" ? "1-0" : f.gagnant === "b" ? "0-1" : "1/2-1/2";
+
+    }
+
+    function pgnPartie(){
+
+        const t = T();
+        const d = new Date(partie.debut || Date.now());
+        const date = d.getFullYear() + "." + String(d.getMonth() + 1).padStart(2, "0") + "." + String(d.getDate()).padStart(2, "0");
+
+        let blancs, noirs;
+
+        if(partie.mode === "deux"){ blancs = t.blancs; noirs = t.noirs; }
+        else{
+            const sf = t.stockfish(partie.niveau);
+            blancs = partie.joueur === "w" ? t.vous : sf;
+            noirs = partie.joueur === "b" ? t.vous : sf;
+        }
+
+        const echapper = v => String(v).replace(/\\/g, "\\\\").replace(/"/g, '\\"');
+        const res = resultatPGN();
+
+        const entetes = [
+            ["Event", "Chess.dev Studio"],
+            ["Site", location.origin + location.pathname],
+            ["Date", date],
+            ["White", blancs],
+            ["Black", noirs],
+            ["Result", res]
+        ];
+
+        const ouv = nomOuverture();
+        if(ouv) entetes.push(["Opening", ouv]);
+        if(partie.horloge) entetes.push(["TimeControl", String(partie.horloge.base / 1000)]);
+
+        // Coups en notation anglaise (standard PGN), lignes de 80 caractères au plus
+        let etat = parserFEN(DEPART);
+        const jetons = [];
+
+        partie.positions.slice(1).forEach((p, i) => {
+            if(i % 2 === 0) jetons.push((i / 2 + 1) + ".");
+            jetons.push(coupVersSAN(etat, p.coup, true));
+            etat = p.etat;
+        });
+
+        jetons.push(res);
+
+        const lignes = [];
+        let ligne = "";
+
+        for(const j of jetons){
+            if(ligne && (ligne + " " + j).length > 80){ lignes.push(ligne); ligne = j; }
+            else ligne = ligne ? ligne + " " + j : j;
+        }
+
+        if(ligne) lignes.push(ligne);
+
+        return entetes.map(([k, v]) => `[${k} "${echapper(v)}"]`).join("\n") + "\n\n" + lignes.join("\n") + "\n";
+
+    }
+
+    function copierPGN(){
+
+        if(partie.positions.length < 2) return;
+
+        const texte = pgnPartie();
+
+        const ok = () => { partie.message = T().pgnCopie; rendrePartie(); };
+
+        const secours = () => {
+            const zone = document.createElement("textarea");
+            zone.value = texte;
+            zone.setAttribute("readonly", "");
+            zone.style.position = "fixed";
+            zone.style.opacity = "0";
+            document.body.appendChild(zone);
+            zone.select();
+            let reussi = false;
+            try{ reussi = document.execCommand("copy"); }catch(e){ /* refusé */ }
+            zone.remove();
+            partie.message = reussi ? T().pgnCopie : T().pgnKo;
+            rendrePartie();
+        };
+
+        if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(ok, secours);
+        else secours();
+
+    }
+
+    function telechargerPGN(){
+
+        if(partie.positions.length < 2) return;
+
+        const d = new Date(partie.debut || Date.now());
+        const nom = "chessdev-partie-" + d.getFullYear() + String(d.getMonth() + 1).padStart(2, "0") + String(d.getDate()).padStart(2, "0") + ".pgn";
+        const url = URL.createObjectURL(new Blob([pgnPartie()], { type: "application/x-chess-pgn" }));
+        const a = document.createElement("a");
+
+        a.href = url;
+        a.download = nom;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    }
+
+    /* -------- Historique des parties (page « Mes stats ») -------- */
+
+    const CLE_HISTORIQUE = "chessdev-historique";
+
+    function enregistrerResultat(){
+
+        if(!partie.fin || partie.enregistre) return;
+
+        partie.enregistre = true;
+
+        const f = partie.fin;
+        const resultat = f.gagnant === null ? "n"
+            : partie.mode === "deux" ? f.gagnant
+            : (f.gagnant === partie.joueur ? "g" : "p");
+
+        const h = lire(CLE_HISTORIQUE, []);
+        const liste = Array.isArray(h) ? h : [];
+
+        liste.push({
+            date: Date.now(),
+            mode: partie.mode,
+            niveau: partie.mode === "ordi" ? partie.niveau : null,
+            couleur: partie.mode === "ordi" ? partie.joueur : null,
+            resultat,
+            fin: f.type,
+            coups: partie.positions.length - 1,
+            indices: partie.indices,
+            cadence: partie.horloge ? partie.horloge.base / 60000 : 0
+        });
+
+        ecrire(CLE_HISTORIQUE, liste.slice(-300));
+
+        document.dispatchEvent(new CustomEvent("partie:terminee"));
+
+    }
+
     /* -------- Affichage -------- */
 
     function peindrePartie(){
@@ -804,6 +1153,22 @@
         const dernier = partie.positions[partie.positions.length - 1].coup;
 
         peindre(plateau, etatCourant(), { sel: partie.sel, coups: partie.coups, dernier });
+
+        // Flèche de l'indice, seulement dans la position où il a été demandé
+        let calque = plateau.querySelector(".fleches");
+
+        if(!calque){
+            calque = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            calque.setAttribute("class", "fleches");
+            calque.setAttribute("viewBox", "0 0 100 100");
+            calque.setAttribute("aria-hidden", "true");
+            plateau.appendChild(calque);
+        }
+
+        const f = partie.fleche;
+        const visible = f && !partie.fin && f.fen === exporterFEN(etatCourant()) && typeof svgFleche === "function";
+
+        calque.innerHTML = visible ? svgFleche(f.from, f.to, "fleche fleche--moteur") : "";
 
     }
 
@@ -819,7 +1184,7 @@
 
         if(f.type === "mat") return t.mat(f.gagnant === partie.joueur);
 
-        if(f.type === "temps") return t.tempsPerdu;
+        if(f.type === "temps") return (f.perdant ? f.perdant === partie.joueur : f.gagnant !== partie.joueur) ? t.tempsPerdu : t.tempsGagne;
 
         return t[f.type] || t.fini;
 
@@ -883,7 +1248,6 @@
         $$(".partie-modes [data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === partie.modeChoisi)));
         $$(".partie-cadences [data-cadence]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.cadence) === partie.cadence)));
         $$(".partie-reglage--ordi").forEach(f => { f.hidden = partie.modeChoisi !== "ordi"; });
-        $$(".partie-reglage--deux").forEach(f => { f.hidden = partie.modeChoisi !== "deux"; });
 
         peindreHorloge();
         battreHorloge();
@@ -925,6 +1289,17 @@
         set("#partie-annuler", partie.positions.length < 2);
         set("#partie-abandon", !!partie.fin || partie.positions.length < 2);
         set("#partie-analyser", partie.positions.length < 2);
+        set("#partie-indice", !!partie.fin || partie.reflexion || !humain(etat.turn));
+        set("#partie-pgn-copier", partie.positions.length < 2);
+        set("#partie-pgn-telecharger", partie.positions.length < 2);
+
+        // Ouverture reconnue
+        const ouv = $("#partie-ouverture");
+        if(ouv){
+            const nom = nomOuverture();
+            ouv.hidden = !nom;
+            if(nom) ouv.querySelector("strong").textContent = nom;
+        }
 
     }
 
@@ -980,6 +1355,9 @@
         on("#partie-annuler", annulerCoup);
         on("#partie-abandon", abandonner);
         on("#partie-analyser", analyserPartie);
+        on("#partie-indice", demanderIndice);
+        on("#partie-pgn-copier", copierPGN);
+        on("#partie-pgn-telecharger", telechargerPGN);
 
         rendrePartie();
 
