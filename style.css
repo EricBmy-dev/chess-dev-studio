@@ -5844,3 +5844,28 @@ body.dark-mode .puzzle-delta.is-down{ color:#ff8a7a; }
 @media (max-width: 640px){
     .stats-carte--badges{ grid-column:auto; }
 }
+
+/* Puzzles : filtre par motif */
+
+.puzzle-motif{
+    flex:0 1 15rem;
+}
+
+.puzzle-motif[hidden]{ display:none; }
+
+.puzzle-motif .field{
+    min-height:42px;
+    padding:.45rem .9rem;
+    border-color:var(--ink);
+    font-weight:700;
+    cursor:pointer;
+}
+
+.puzzle-aucun{
+    margin:0;
+    padding:.8rem 1rem;
+    border:2px dashed currentColor;
+    border-radius:var(--radius-sm);
+}
+
+.puzzle-aucun[hidden]{ display:none; }

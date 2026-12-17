@@ -1280,7 +1280,7 @@ const traductionsEN = {
     "promotion-label": "Promote to:",
     "nav-puzzles": "Puzzles",
     "puzzle-title": "Tactical puzzles",
-    "puzzle-intro": "Over 160 puzzles, from easiest to hardest. Pick a category and a level, then play the move (drag the piece or click). Your rating changes with every first attempt.",
+    "puzzle-intro": "Over 160 puzzles, from easiest to hardest. Pick a category, a level and a theme (fork, back-rank mate…), then play the move by dragging the piece or clicking. Your rating changes with every first attempt, and your own mistakes come back to be practised.",
     "puzzle-cat-mat1": "Mate in 1",
     "puzzle-cat-mat2": "Mate in 2",
     "puzzle-cat-tactique": "Tactic (Stockfish)",
@@ -1435,6 +1435,8 @@ function appliquerLangue(langue){
         afficherInfosPuzzle();
 
         if(puzzleEtatActuel) afficherTraitPuzzle();
+
+        remplirMotifsPuzzle();
 
     }
 
@@ -3516,10 +3518,119 @@ function niveauPuzzle(p, cat){
 
 }
 
+/* -------- Motifs tactiques : déduits de la solution et du titre de chaque puzzle -------- */
+
+let puzzleMotif = "tous";
+
+const MOTIFS_PUZZLE = {
+    couloir: ["Mat du couloir", "Back-rank mate"],
+    celebres: ["Mats célèbres", "Famous mates"],
+    dame: ["Mat à la dame", "Queen mate"],
+    tour: ["Mat à la tour", "Rook mate"],
+    cavalier: ["Mat au cavalier", "Knight mate"],
+    fou: ["Mat au fou", "Bishop mate"],
+    promotion: ["Promotion", "Promotion"],
+    sacrifice: ["Sacrifice", "Sacrifice"],
+    "echecs-forces": ["Échecs forcés", "Forcing checks"],
+    tranquille: ["Coup tranquille", "Quiet move"],
+    "roi-seul": ["Mater le roi seul", "Mating a lone king"],
+    fourchette: ["Fourchette", "Fork"],
+    clouage: ["Clouage et enfilade", "Pin and skewer"],
+    "en-prise": ["Pièce en prise", "Hanging piece"]
+};
+
+function motifsPuzzle(p){
+
+    if(p._motifs) return p._motifs;
+
+    const m = new Set();
+    const t = (p.theme || "").toLowerCase();
+
+    if(/couloir/.test(t)) m.add("couloir");
+    if(/mat (de |d'|d’)|anastasia|boden|opéra|morphy|épaulette|arabe|philidor|étouffé/.test(t)) m.add("celebres");
+    if(/promotion/.test(t)) m.add("promotion");
+    if(/sacrifice/.test(t)) m.add("sacrifice");
+    if(/échecs forcés/.test(t)) m.add("echecs-forces");
+    if(/tranquille/.test(t)) m.add("tranquille");
+    if(/fourchette|double attaque/.test(t)) m.add("fourchette");
+    if(/clouage|enfilade/.test(t)) m.add("clouage");
+    if(/en prise|non défendu|gagner une pièce|échange gagnant|colonne ouverte/.test(t)) m.add("en-prise");
+
+    try{
+
+        const etat = parserFEN(p.fen);
+        const adverses = Object.values(etat.board).filter(x => x && x[0] !== etat.turn);
+
+        // Le camp qui se défend n'a que son roi (et parfois des pions bloqués)
+        if(adverses.every(x => x[1] === "K" || x[1] === "P") && /coin|technique|acculé|escalier|rapprochée|roi au coin|en diagonale|dame et roi|tour \(|dame à distance|dame proche|tour déjà/.test(t)) m.add("roi-seul");
+
+        // Mat en 1 : la pièce qui donne mat, et le mat du couloir reconnu sur l'échiquier
+        const mats = genererCoupsLegaux(etat).filter(c => {
+            const apres = appliquerCoup(etat, c);
+            return estEnEchec(apres, apres.turn) && genererCoupsLegaux(apres).length === 0;
+        });
+
+        if(mats.length){
+            const c = mats[0];
+            const type = c.promotion || c.piece[1];
+            const noms = { Q: "dame", R: "tour", N: "cavalier", B: "fou" };
+            if(noms[type]) m.add(noms[type]);
+            if(c.promotion) m.add("promotion");
+            const apres = appliquerCoup(etat, c);
+            const roi = Object.keys(apres.board).find(sq => apres.board[sq] === apres.turn + "K");
+            const rangee = apres.turn === "b" ? "8" : "1";
+            if(roi && roi[1] === rangee && c.to[1] === rangee && (type === "R" || type === "Q")) m.add("couloir");
+        }
+
+    }catch(e){ /* position illisible : seuls les motifs du titre comptent */ }
+
+    p._motifs = [...m];
+    return p._motifs;
+
+}
+
 function puzzlesAffiches(){
 
     const { liste } = puzzlesTries(puzzleCategorie);
-    return puzzleDifficulte === "tous" || puzzleCategorie === "erreurs" ? liste : liste.filter(p => niveauPuzzle(p, puzzleCategorie) === puzzleDifficulte);
+
+    if(puzzleCategorie === "erreurs") return liste;
+
+    return liste.filter(p =>
+        (puzzleDifficulte === "tous" || niveauPuzzle(p, puzzleCategorie) === puzzleDifficulte) &&
+        (puzzleMotif === "tous" || motifsPuzzle(p).includes(puzzleMotif))
+    );
+
+}
+
+// Liste des motifs de la catégorie (avec le nombre de puzzles), pour le menu
+function remplirMotifsPuzzle(){
+
+    const select = document.getElementById("puzzle-motif");
+    if(!select) return;
+
+    const estAnglais = (typeof langueActuelle !== "undefined") && langueActuelle === "en";
+    const conteneur = select.closest(".puzzle-motif");
+
+    if(puzzleCategorie === "erreurs"){ if(conteneur) conteneur.hidden = true; return; }
+    if(conteneur) conteneur.hidden = false;
+
+    const { liste } = puzzlesTries(puzzleCategorie);
+    const comptes = {};
+    liste.forEach(p => motifsPuzzle(p).forEach(id => { comptes[id] = (comptes[id] || 0) + 1; }));
+
+    if(puzzleMotif !== "tous" && !comptes[puzzleMotif]) puzzleMotif = "tous";
+
+    select.innerHTML = `<option value="tous">${estAnglais ? "All themes" : "Tous les motifs"} (${liste.length})</option>` +
+        Object.keys(MOTIFS_PUZZLE).filter(id => comptes[id]).map(id =>
+            `<option value="${id}"${id === puzzleMotif ? " selected" : ""}>${MOTIFS_PUZZLE[id][estAnglais ? 1 : 0]} (${comptes[id]})</option>`
+        ).join("");
+
+}
+
+function changerMotifPuzzle(motif){
+
+    puzzleMotif = motif;
+    chargerPuzzle(0);
 
 }
 
@@ -3703,6 +3814,10 @@ function chargerPuzzle(index){
 
     if(vide) vide.hidden = !(puzzleCategorie === "erreurs" && ensemble.length === 0);
 
+    const aucun = document.getElementById("puzzle-aucun");
+
+    if(aucun) aucun.hidden = !(puzzleCategorie !== "erreurs" && ensemble.length === 0);
+
     document.querySelectorAll("#puzzles .puzzle-controles button").forEach(b => { b.disabled = ensemble.length === 0; });
 
     if(ensemble.length === 0){
@@ -3807,6 +3922,8 @@ function changerCategoriePuzzle(categorie){
     if(categorie === "erreurs") rafraichirErreurs();
 
     puzzleCategorie = categorie;
+
+    remplirMotifsPuzzle();
 
     document.querySelectorAll(".puzzle-onglet").forEach(onglet=>{
 
@@ -4308,6 +4425,16 @@ function initialiserPuzzles(){
         b.addEventListener("click", ()=> changerDifficultePuzzle(b.dataset.difficulte));
 
     });
+
+    const selectMotif = document.getElementById("puzzle-motif");
+
+    if(selectMotif){
+
+        remplirMotifsPuzzle();
+
+        selectMotif.addEventListener("change", ()=> changerMotifPuzzle(selectMotif.value));
+
+    }
 
 }
 

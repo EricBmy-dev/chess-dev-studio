@@ -56,6 +56,8 @@ if(typeof traductionsEN !== "undefined"){
         "v7-play-lead": "Seven tools, nothing to install. Pick a card and dive in.",
         "v7-turn-white": "White to play",
         "v11-puzzle-erreurs": "My mistakes",
+        "v11-puzzle-motif": "Theme",
+        "v11-puzzle-aucun": "No puzzle matches this level and theme. Change one of the two filters.",
         "v11-erreurs-vide": "No mistakes saved yet. Play a game against the computer, then click “Review the game”: your mistakes and blunders will land here, to practise at spaced intervals.",
         "v11-erreurs-jouer": "Play a game",
         "v7-turn-hint": "Drag a piece, or click it then its destination square. Dots show the legal moves.",

@@ -61,3 +61,17 @@ test("le filtre de difficulté réduit la liste", async ({ page }) => {
     expect(Number(filtre.split("/")[1])).toBeLessThan(Number(total.split("/")[1]));
     await expect(page.locator("#puzzle-niveau")).toContainText("Difficile");
 });
+
+test("filtre par motif : seuls les puzzles du motif choisi restent", async ({ page }) => {
+    await ouvrir(page, "/jouer/puzzles");
+    const options = await page.locator("#puzzle-motif option").allInnerTexts();
+    expect(options[0]).toBe("Tous les motifs (86)");
+    expect(options.some(o => o.startsWith("Mat du couloir"))).toBe(true);
+    await page.selectOption("#puzzle-motif", "cavalier");
+    await expect(page.locator("#puzzle-compteur")).toHaveText(/^1 \/ (\d+)$/);
+    const tous = await page.evaluate(() => puzzlesAffiches().every(p => motifsPuzzle(p).includes("cavalier")));
+    expect(tous).toBe(true);
+    // Chaque puzzle a au moins un motif
+    const sansMotif = await page.evaluate(() => Object.values(ENSEMBLES_PUZZLES).flat().filter(p => !motifsPuzzle(p).length).length);
+    expect(sansMotif).toBe(0);
+});

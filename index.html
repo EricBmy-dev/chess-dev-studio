@@ -403,7 +403,7 @@
             <header class="tool-head">
                 <span class="tool-num">01</span>
                 <h1 id="puzzle-titre" class="tool-title" data-i18n="puzzle-title">Puzzles tactiques</h1>
-                <p class="tool-lead" data-i18n="puzzle-intro">Plus de 160 puzzles, du plus facile au plus difficile. Choisissez une catégorie et un niveau, puis jouez le coup (en faisant glisser la pièce ou en cliquant). Votre classement évolue à chaque première tentative.</p>
+                <p class="tool-lead" data-i18n="puzzle-intro">Plus de 160 puzzles, du plus facile au plus difficile. Choisissez une catégorie, un niveau et un motif (fourchette, mat du couloir…), puis jouez le coup en faisant glisser la pièce ou en cliquant. Votre classement évolue à chaque première tentative, et vos propres erreurs reviennent pour être retravaillées.</p>
             </header>
             <div class="tool-window">
                 <div class="segmented echiquier-selecteur" role="group" aria-label="Catégorie">
@@ -419,6 +419,9 @@
                         <button type="button" class="echiquier-onglet" data-difficulte="moyen" aria-pressed="false" data-i18n="v10-puzzle-moyen">Moyen</button>
                         <button type="button" class="echiquier-onglet" data-difficulte="difficile" aria-pressed="false" data-i18n="v10-puzzle-difficile">Difficile</button>
                     </div>
+                    <label class="puzzle-motif"><span class="sr-only" data-i18n="v11-puzzle-motif">Motif</span>
+                        <select id="puzzle-motif" class="field"><option value="tous">Tous les motifs</option></select>
+                    </label>
                     <p class="puzzle-classement" id="puzzle-classement"><span data-i18n="v10-puzzle-classement">Votre classement</span> <strong>1000</strong> <span class="puzzle-delta" aria-live="polite"></span></p>
                 </div>
                 <div class="puzzle-widget board-layout">
@@ -440,6 +443,7 @@
                         <p id="puzzle-niveau" class="puzzle-niveau"></p>
                         <div class="puzzle-progress" aria-hidden="true"><span></span></div>
                         <p id="puzzle-message" class="puzzle-message" aria-live="polite"></p>
+                        <p id="puzzle-aucun" class="puzzle-aucun" data-i18n="v11-puzzle-aucun" hidden>Aucun puzzle ne correspond à ce niveau et à ce motif. Changez l'un des deux filtres.</p>
                         <div id="puzzle-erreurs-vide" class="puzzle-erreurs-vide" hidden>
                             <p data-i18n="v11-erreurs-vide">Aucune erreur enregistrée pour l'instant. Jouez une partie contre l'ordinateur, puis cliquez sur « Revoir la partie » : vos erreurs et gaffes arriveront ici, pour les retravailler à intervalles espacés.</p>
                             <a href="#/jouer/partie" class="btn btn-primary btn-sm"><span data-i18n="v11-erreurs-jouer">Jouer une partie</span> <span aria-hidden="true">↗</span></a>
