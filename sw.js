@@ -3,7 +3,7 @@
    Stratégie : réseau en priorité, cache en secours (hors-ligne)
 ===================================================== */
 
-const NOM_CACHE = "chessdev-194700d321";
+const NOM_CACHE = "chessdev-1269511433";
 
 // Le moteur (≈ 7 Mo) a son propre cache, conservé d'une version à l'autre :
 // il est enregistré à sa première utilisation, puis servi hors ligne.

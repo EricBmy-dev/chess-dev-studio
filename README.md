@@ -16,7 +16,7 @@ Le site a trois espaces : l'accueil, **Jouer** et **Apprendre**.
 | **Partie** | Contre l'ordinateur (5 niveaux, moteur Stockfish) ou à deux sur le même écran, avec pendule, indice, nom de l'ouverture en direct, export PGN et revue de la partie (courbe d'évaluation, erreurs et gaffes). Toutes les règles sont gérées : roque, prise en passant, promotion, nulle. |
 | **Puzzles** | Plus de 160 puzzles (mats en 1 et en 2, tactiques vérifiées par Stockfish), filtrables par difficulté et par motif (mat du couloir, fourchette, clouage…), avec un classement du joueur façon Elo. La catégorie **Mes erreurs** reprend les erreurs relevées par la revue de vos parties, à revoir à intervalles espacés. Plus le puzzle du jour avec sa série de jours consécutifs et un bouton de partage. |
 | **Rush** | 3 minutes, 3 vies, le plus de puzzles possible. Le record est conservé. |
-| **Analyse** | Chargement d'une partie (PGN) et analyse par Stockfish. |
+| **Analyse** | Chargement d'une partie (PGN ou FEN) et analyse par Stockfish : les trois meilleures lignes, avec leurs flèches. Lien de partage qui rouvre la position et les coups, export PGN standard, flèches et cercles au clic droit. |
 | **Ouvertures** | Les grandes ouvertures, coup par coup, sur un échiquier, et un **répertoire à réviser** : douze lignes (blancs et noirs) à rejouer de mémoire, qui reviennent à intervalles croissants jusqu'à être maîtrisées. |
 | **Quiz** | Un petit quiz pour vérifier ses bases. |
 | **Pendule** | Horloge d'échecs pour jouer à deux sur un vrai échiquier, avec le temps de départ réglable. |

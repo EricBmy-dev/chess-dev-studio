@@ -2379,6 +2379,11 @@ function dessinerFlechesAnalyse(){
     // Coup joué ensuite dans la partie (bleu)
     if(suivante && suivante.coup) html += svgFleche(suivante.coup.from, suivante.coup.to, "fleche fleche--partie");
 
+    // Autres lignes du moteur (vert clair)
+    if(flechesSecondaires && actuelle && flechesSecondaires.fen === actuelle.fen){
+        flechesSecondaires.coups.forEach(c => { html += svgFleche(c.from, c.to, "fleche fleche--secondaire"); });
+    }
+
     // Meilleur coup de Stockfish (vert), seulement pour cette position
     if(flecheMoteur && actuelle && flecheMoteur.fen === actuelle.fen){
         html += svgFleche(flecheMoteur.from, flecheMoteur.to, "fleche fleche--moteur");
@@ -2466,6 +2471,8 @@ function mettreAJourAnalyse(){
     const positions = AnalyseEtat.positions;
 
     if(!positions.length) return;
+
+    if(window.ChessJeu && ChessJeu.effacerAnnotations) ChessJeu.effacerAnnotations(document.getElementById("analyse-plateau"));
 
     const actuelle = positions[AnalyseEtat.index];
 
@@ -2589,6 +2596,44 @@ function initialiserStockfishWorker(){
 
 }
 
+// Une suite de coups UCI en notation lisible, numérotée à partir de la position donnée
+function pvVersSAN(etat, ucis, max, enAnglais){
+
+    let e = etat;
+    const morceaux = [];
+
+    for(const uci of ucis.slice(0, max)){
+        const c = coupUCIVersObjet(e, uci);
+        if(!c) break;
+        const san = coupVersSAN(e, c, enAnglais);
+        if(e.turn === "w") morceaux.push(e.fullmove + ". " + san);
+        else morceaux.push((morceaux.length ? "" : e.fullmove + "… ") + san);
+        e = appliquerCoup(e, c);
+    }
+
+    return morceaux.join(" ");
+
+}
+
+// Évaluation lisible, du point de vue des blancs
+function texteEvalBlancs(score, trait){
+
+    if(!score) return "–";
+
+    const signe = trait === "w" ? 1 : -1;
+
+    if(score.mate !== null){
+        const m = score.mate * signe;
+        return (m > 0 ? "#" : "#−") + Math.abs(m);
+    }
+
+    const v = score.cp * signe / 100;
+    return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(2);
+
+}
+
+let flechesSecondaires = null;    // { fen, coups: [{from, to}] }
+
 function analyserPositionActuelle(){
 
     const resultatEl = document.getElementById("analyse-stockfish-resultat");
@@ -2605,7 +2650,16 @@ function analyserPositionActuelle(){
 
     const fen = positions[AnalyseEtat.index].fen;
 
+    const etat = positions[AnalyseEtat.index].etat;
+
     const texteAnalyse = estAnglais ? "⏳ Analyzing…" : "⏳ Analyse en cours…";
+
+    if(genererCoupsLegaux(etat).length === 0){
+        resultatEl.textContent = estEnEchec(etat, etat.turn)
+            ? (estAnglais ? "Checkmate: the game is over." : "Échec et mat : la partie est terminée.")
+            : (estAnglais ? "Stalemate: the game is drawn." : "Pat : la partie est nulle.");
+        return;
+    }
 
     // Premier lancement : le moteur (plusieurs Mo) doit d'abord se charger
     resultatEl.textContent = stockfishPret
@@ -2621,9 +2675,8 @@ function analyserPositionActuelle(){
 
             resultatEl.textContent = texteAnalyse;
 
-            let meilleureEvaluation = "";
-
-            let meilleurCoup = "";
+            // Les trois meilleures lignes, mises à jour à chaque profondeur
+            const lignes = [];
 
             const surMessage = (evenement)=>{
 
@@ -2631,89 +2684,61 @@ function analyserPositionActuelle(){
 
                 if(typeof ligne !== "string") return;
 
-                const matchScore = ligne.match(/score (cp|mate) (-?\d+)/);
+                if(ligne.startsWith("info") && / pv /.test(ligne) && !/ (lower|upper)bound/.test(ligne)){
 
-                if(matchScore){
+                    const n = Number((ligne.match(/ multipv (\d+)/) || [0, 1])[1]) - 1;
+                    const cp = ligne.match(/ score cp (-?\d+)/);
+                    const mat = ligne.match(/ score mate (-?\d+)/);
+                    const pv = ligne.split(" pv ")[1].trim().split(/\s+/);
 
-                    if(matchScore[1] === "cp"){
+                    lignes[n] = { score: cp ? { cp: Number(cp[1]), mate: null } : mat ? { cp: 0, mate: Number(mat[1]) } : null, pv };
 
-                        meilleureEvaluation = (Number(matchScore[2]) / 100).toFixed(2);
-
+                    if(positions[AnalyseEtat.index].fen === fen){
+                        if(lignes[0]) flecheMoteur = { fen, from: lignes[0].pv[0].slice(0, 2), to: lignes[0].pv[0].slice(2, 4) };
+                        flechesSecondaires = { fen, coups: lignes.slice(1).filter(Boolean).map(l => ({ from: l.pv[0].slice(0, 2), to: l.pv[0].slice(2, 4) })) };
+                        dessinerFlechesAnalyse();
                     }
-                    else{
 
-                        meilleureEvaluation = (estAnglais ? "Mate in " : "Mat en ") + Math.abs(Number(matchScore[2]));
+                    return;
 
-                    }
-
-                }
-
-                // Flèche mise à jour à chaque profondeur
-                const matchPv = ligne.match(/ pv ([a-h][1-8])([a-h][1-8])/);
-
-                if(matchPv && positions[AnalyseEtat.index].fen === fen){
-                    flecheMoteur = { fen, from: matchPv[1], to: matchPv[2] };
-                    dessinerFlechesAnalyse();
                 }
 
                 if(ligne.startsWith("bestmove")){
 
-                    const partieBestmove = ligne.split(" ");
-
-                    const coupUCI = partieBestmove[1] || "";
-
-                    if(/^[a-h][1-8][a-h][1-8]/.test(coupUCI)){
-                        flecheMoteur = { fen, from: coupUCI.slice(0, 2), to: coupUCI.slice(2, 4) };
-                        if(positions[AnalyseEtat.index].fen === fen) dessinerFlechesAnalyse();
-                    }
-
-                    meilleurCoup = coupUCI;
-
-                    try{
-
-                        const etatActuel = positions[AnalyseEtat.index].etat;
-
-                        const coupObjet = coupUCIVersObjet(etatActuel, coupUCI);
-
-                        if(coupObjet){
-
-                            meilleurCoup = coupVersSAN(etatActuel, coupObjet, estAnglais);
-
-                        }
-
-                    }
-                    catch(erreurConversion){
-
-                        // en cas d'échec de conversion, on garde la notation UCI brute
-
-                    }
-
                     worker.removeEventListener("message", surMessage);
+
+                    // Le moteur est partagé (puzzles) : on revient à une seule ligne
+                    worker.postMessage("setoption name MultiPV value 1");
 
                     if(bouton) bouton.disabled = false;
                     resultatEl.removeAttribute("aria-busy");
 
-                    const estMat = typeof meilleureEvaluation === "string" && meilleureEvaluation.includes("Mat");
-
-                    const classeEval = estMat
-                        ? ""
-                        : (Number(meilleureEvaluation) >= 0 ? "eval-positive" : "eval-negative");
+                    // L'utilisateur a changé de position entre-temps
+                    if(positions[AnalyseEtat.index].fen !== fen){ resultatEl.textContent = ""; return; }
 
                     const aSuivant = !!positions[AnalyseEtat.index + 1];
 
-                    const legende = estAnglais
-                        ? `<span class="fleches-legende"><span class="pastille pastille--moteur"></span>Green arrow: engine's choice${aSuivant ? ' · <span class="pastille pastille--partie"></span>Orange: move played' : ""}</span>`
-                        : `<span class="fleches-legende"><span class="pastille pastille--moteur"></span>Flèche verte : choix du moteur${aSuivant ? ' · <span class="pastille pastille--partie"></span>Orange : coup joué' : ""}</span>`;
+                    const liste = lignes.filter(Boolean).map((l, i) => {
+                        const ev = texteEvalBlancs(l.score, etat.turn);
+                        const signe = l.score ? (l.score.mate !== null ? l.score.mate : l.score.cp) * (etat.turn === "w" ? 1 : -1) : 0;
+                        const classe = signe > 0 ? "eval-positive" : signe < 0 ? "eval-negative" : "";
+                        return `<li class="analyse-ligne${i === 0 ? " is-meilleure" : ""}"><span class="analyse-eval ${classe}">${ev}</span> <span class="analyse-pv">${pvVersSAN(etat, l.pv, 8, estAnglais)}</span></li>`;
+                    }).join("");
 
-                    resultatEl.innerHTML = (estAnglais
-                        ? `Evaluation: <span class="${classeEval}">${meilleureEvaluation}</span><br>Best move: <strong>${meilleurCoup}</strong>`
-                        : `Évaluation : <span class="${classeEval}">${meilleureEvaluation}</span><br>Meilleur coup : <strong>${meilleurCoup}</strong>`) + legende;
+                    const legende = estAnglais
+                        ? `<span class="fleches-legende"><span class="pastille pastille--moteur"></span>Green: best move · <span class="pastille pastille--secondaire"></span>Light: other lines${aSuivant ? ' · <span class="pastille pastille--partie"></span>Orange: move played' : ""}</span>`
+                        : `<span class="fleches-legende"><span class="pastille pastille--moteur"></span>Vert : meilleur coup · <span class="pastille pastille--secondaire"></span>Clair : autres lignes${aSuivant ? ' · <span class="pastille pastille--partie"></span>Orange : coup joué' : ""}</span>`;
+
+                    resultatEl.innerHTML = `<p class="analyse-lignes-titre">${estAnglais ? "Best lines (depth 15, White's point of view)" : "Meilleures lignes (profondeur 15, du point de vue des blancs)"}</p>` +
+                        `<ol class="analyse-lignes">${liste}</ol>` + legende;
 
                 }
 
             };
 
             worker.addEventListener("message", surMessage);
+
+            worker.postMessage("setoption name MultiPV value 3");
 
             worker.postMessage("position fen " + fen);
 
@@ -2726,10 +2751,98 @@ function analyserPositionActuelle(){
             resultatEl.removeAttribute("aria-busy");
 
             resultatEl.innerHTML = estAnglais
-                ? "⚠️ Stockfish engine not found. Add <code>stockfish.js</code> (WASM build) inside a <code>/stockfish/</code> folder next to your site files."
-                : "⚠️ Moteur Stockfish introuvable. Ajoutez le fichier <code>stockfish.js</code> (version WASM) dans un dossier <code>/stockfish/</code> à côté de vos fichiers du site.";
+                ? "⚠️ The Stockfish engine could not be loaded. Check your connection and reload the page."
+                : "⚠️ Le moteur Stockfish n'a pas pu se charger. Vérifiez la connexion et rechargez la page.";
 
         });
+
+}
+
+/* -------- Lien de partage : position de départ et coups dans l'adresse -------- */
+
+const FEN_DEPART = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
+
+function lienAnalyse(){
+
+    const positions = AnalyseEtat.positions;
+    const params = new URLSearchParams();
+
+    if(positions[0].fen !== FEN_DEPART) params.set("fen", positions[0].fen);
+
+    const coups = positions.slice(1).map(p => p.coup.from + p.coup.to + (p.coup.promotion ? p.coup.promotion.toLowerCase() : ""));
+
+    if(coups.length) params.set("coups", coups.join(","));
+    if(AnalyseEtat.index !== positions.length - 1) params.set("i", String(AnalyseEtat.index));
+
+    const requete = params.toString();
+
+    return location.origin + location.pathname + "#/jouer/analyse" + (requete ? "?" + requete : "");
+
+}
+
+function copierLienAnalyse(){
+
+    const estAnglais = (typeof langueActuelle !== "undefined") && langueActuelle === "en";
+    const confirmation = document.getElementById("analyse-copie-confirmation");
+    const lien = lienAnalyse();
+
+    const afficher = texte => {
+        if(!confirmation) return;
+        confirmation.textContent = texte;
+        confirmation.hidden = false;
+        setTimeout(() => { confirmation.hidden = true; }, 3000);
+    };
+
+    if(navigator.share && matchMedia("(pointer: coarse)").matches){
+        navigator.share({ title: "Chess.dev Studio", url: lien }).catch(() => {});
+        return;
+    }
+
+    if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(lien)
+            .then(() => afficher(estAnglais ? "✅ Link copied: anyone who opens it sees this position and these moves." : "✅ Lien copié : il ouvre cette position et ces coups."))
+            .catch(() => afficher(lien));
+    }else{
+        afficher(lien);
+    }
+
+}
+
+// Ouvre une analyse reçue par lien (#/jouer/analyse?fen=…&coups=…&i=…)
+function chargerLienAnalyse(params){
+
+    if(!document.getElementById("analyse-plateau")) return false;
+
+    let etat;
+
+    try{
+        etat = params.get("fen") ? parserFEN(params.get("fen")) : positionInitiale();
+        if(!trouverRoi(etat, "w") || !trouverRoi(etat, "b")) throw new Error("roi");
+    }catch(e){
+        afficherErreurAnalyse("Lien invalide : position illisible.");
+        return false;
+    }
+
+    const estAnglais = (typeof langueActuelle !== "undefined") && langueActuelle === "en";
+    const positions = [{ fen: exporterFEN(etat), san: null, coup: null, etat }];
+
+    for(const uci of (params.get("coups") || "").split(",").filter(Boolean)){
+        if(!/^[a-h][1-8][a-h][1-8][qrbn]?$/.test(uci)) break;
+        const coup = coupUCIVersObjet(etat, uci);
+        if(!coup) break;
+        const san = coupVersSAN(etat, coup, estAnglais);
+        etat = appliquerCoup(etat, coup);
+        positions.push({ fen: exporterFEN(etat), san, coup, etat });
+    }
+
+    AnalyseEtat.positions = positions;
+
+    const i = params.has("i") ? Number(params.get("i")) : -1;
+    AnalyseEtat.index = Number.isInteger(i) && i >= 0 && i < positions.length ? i : positions.length - 1;
+
+    mettreAJourAnalyse();
+
+    return true;
 
 }
 
@@ -2904,6 +3017,16 @@ function initialiserAnalyse(){
 
     }
 
+    const boutonLien = document.getElementById("analyse-lien");
+
+    if(boutonLien) boutonLien.addEventListener("click", copierLienAnalyse);
+
+    // Analyse reçue par lien avant que la page soit prête
+    if(window.lienAnalyseEnAttente){
+        chargerLienAnalyse(window.lienAnalyseEnAttente);
+        window.lienAnalyseEnAttente = null;
+    }
+
 }
 
 let analyseRetournee = false;
@@ -2987,19 +3110,15 @@ function exporterPgnAnalyse(){
 
     }
 
-    let pgn = "";
+    // Le PGN se note toujours en anglais (Nf3, pas Cf3), quelle que soit la langue du site
+    const coups = pvVersSAN(positions[0].etat, positions.slice(1).map(p => p.coup.from + p.coup.to + (p.coup.promotion ? p.coup.promotion.toLowerCase() : "")), Infinity, true)
+        .replace(/(\d+)… /, "$1... ");
 
-    for(let i = 1; i < positions.length; i++){
+    const enTetes = ["[Event \"Chess.dev Studio\"]"];
 
-        const numeroCoup = Math.ceil(i / 2);
+    if(positions[0].fen !== FEN_DEPART) enTetes.push("[SetUp \"1\"]", `[FEN "${positions[0].fen}"]`);
 
-        if(i % 2 === 1) pgn += numeroCoup + ". ";
-
-        pgn += positions[i].san + " ";
-
-    }
-
-    pgn = "[Event \"Chess.dev Studio\"]\n\n" + pgn.trim() + " *";
+    const pgn = enTetes.join("\n") + "\n\n" + coups + " *";
 
     const blob = new Blob([pgn], { type:"text/plain" });
 
@@ -4256,6 +4375,8 @@ function jouerCoupPuzzleTactique(coup){
 
             worker.addEventListener("message", surMessage);
 
+            worker.postMessage("setoption name MultiPV value 1");
+
             worker.postMessage("position fen " + exporterFEN(etatAvant));
 
             worker.postMessage("go depth 15");
@@ -4358,6 +4479,7 @@ function jouerCoupPuzzleErreur(coup){
         };
 
         worker.addEventListener("message", surMessage);
+        worker.postMessage("setoption name MultiPV value 1");
         worker.postMessage("position fen " + exporterFEN(apres));
         worker.postMessage("go depth 12");
 

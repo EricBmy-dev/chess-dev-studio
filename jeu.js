@@ -2633,7 +2633,91 @@
 
     function initGlisser(){
 
-        $$(".echiquier-plateau.jouable").forEach(rendreGlissable);
+        $$(".echiquier-plateau.jouable").forEach(plateau => { rendreGlissable(plateau); rendreAnnotable(plateau); });
+
+    }
+
+    /* =====================================================
+       ANNOTATIONS : clic droit pour tracer flèches et cercles
+       (Maj : vert, Alt : bleu, Ctrl : jaune). Un clic gauche efface.
+    ===================================================== */
+
+    const annotations = new WeakMap();
+
+    function dessinerAnnotations(plateau){
+
+        const liste = annotations.get(plateau) || [];
+        let calque = plateau.querySelector(":scope > .annotations");
+
+        if(!calque){
+            calque = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+            calque.setAttribute("class", "annotations");
+            calque.setAttribute("viewBox", "0 0 100 100");
+            calque.setAttribute("aria-hidden", "true");
+            plateau.appendChild(calque);
+        }
+
+        calque.innerHTML = liste.map(a => {
+            if(a.from === a.to){
+                const c = centreCase(a.from);
+                return `<circle class="annot-cercle annot--${a.couleur}" cx="${c.x}" cy="${c.y}" r="5.6"/>`;
+            }
+            return svgFleche(a.from, a.to, "annot-fleche annot--" + a.couleur);
+        }).join("");
+
+    }
+
+    function effacerAnnotations(plateau){
+
+        if(!plateau || !(annotations.get(plateau) || []).length) return;
+        annotations.set(plateau, []);
+        dessinerAnnotations(plateau);
+
+    }
+
+    function rendreAnnotable(plateau){
+
+        if(plateau.dataset.annotations || typeof svgFleche !== "function") return;
+
+        plateau.dataset.annotations = "1";
+        annotations.set(plateau, []);
+
+        let depart = null, couleur = "rouge";
+
+        const caseSous = (x, y) => {
+            const el = document.elementFromPoint(x, y);
+            const c = el && el.closest(".echiquier-case");
+            return c && plateau.contains(c) ? c.dataset.square : null;
+        };
+
+        plateau.addEventListener("contextmenu", e => e.preventDefault());
+
+        plateau.addEventListener("pointerdown", e => {
+            if(e.button === 2){
+                depart = caseSous(e.clientX, e.clientY);
+                couleur = e.shiftKey ? "vert" : e.altKey ? "bleu" : (e.ctrlKey || e.metaKey) ? "jaune" : "rouge";
+            }else if(e.button === 0){
+                effacerAnnotations(plateau);
+            }
+        });
+
+        window.addEventListener("pointerup", e => {
+
+            if(e.button !== 2 || !depart) return;
+
+            const arrivee = caseSous(e.clientX, e.clientY) || depart;
+            const liste = annotations.get(plateau);
+            const i = liste.findIndex(a => a.from === depart && a.to === arrivee);
+
+            // Même tracé une seconde fois : il disparaît ; autre couleur : il change
+            if(i !== -1 && liste[i].couleur === couleur) liste.splice(i, 1);
+            else if(i !== -1) liste[i].couleur = couleur;
+            else liste.push({ from: depart, to: arrivee, couleur });
+
+            depart = null;
+            dessinerAnnotations(plateau);
+
+        });
 
     }
 
@@ -2677,6 +2761,6 @@
     });
 
     // Accès pour les tests et le débogage
-    window.ChessJeu = { partie, rush, miroirFEN };
+    window.ChessJeu = { partie, rush, miroirFEN, effacerAnnotations };
 
 })();

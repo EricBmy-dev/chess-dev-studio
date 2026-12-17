@@ -4,7 +4,7 @@ const { test, expect, ouvrir } = require("./aide");
 
 const OUTILS = {
     partie: "Partie", puzzles: "Puzzles", rush: "Rush", analyse: "Analyse",
-    ouvertures: "Ouvertures", quiz: "Quiz", pendule: "Pendule", stats: "Mes stats"
+    ouvertures: "Ouvertures", quiz: "Quiz", pendule: "Pendule", finales: "Finales", stats: "Mes stats"
 };
 
 test("chaque outil de l'espace Jouer s'affiche", async ({ page }) => {
@@ -71,4 +71,22 @@ test("le bouton Installer n'apparaît que si le navigateur le propose", async ({
     await page.click("#installer-app");
     expect(await page.evaluate(() => window.__invite)).toBe(true);
     await expect(page.locator("#installer-app")).toBeHidden();
+});
+
+test("analyse : un lien partagé rouvre la position et les coups", async ({ page }) => {
+    await ouvrir(page, "/jouer/analyse?coups=e2e4,e7e5,g1f3&i=2");
+    await expect(page.locator("#analyse-compteur")).toHaveText("2 / 3");
+    expect(await page.evaluate(() => location.hash)).toBe("#/jouer/analyse");
+    // Le lien produit par le bouton contient les mêmes coups
+    const lien = await page.evaluate(() => lienAnalyse());
+    expect(lien).toContain("coups=e2e4%2Ce7e5%2Cg1f3");
+    expect(lien).toContain("i=2");
+});
+
+test("analyse : le PGN exporté est en notation anglaise, avec la FEN de départ", async ({ page }) => {
+    await ouvrir(page, "/jouer/analyse?fen=" + encodeURIComponent("4k3/8/8/8/8/8/4P3/4K3 w - - 0 1") + "&coups=e2e4,e8d7");
+    const [telechargement] = await Promise.all([page.waitForEvent("download"), page.click("#analyse-export-pgn")]);
+    const texte = require("fs").readFileSync(await telechargement.path(), "utf8");
+    expect(texte).toContain('[FEN "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1"]');
+    expect(texte).toContain("1. e4 Kd7 *");
 });

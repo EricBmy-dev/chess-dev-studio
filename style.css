@@ -6118,3 +6118,78 @@ body.dark-mode .finale-conseil{ background:rgba(255,255,255,.06); }
     z-index:2;
     overflow:visible;
 }
+
+/* =====================================================
+   V11 · Analyse : plusieurs lignes, flèches secondaires
+===================================================== */
+
+.analyse-lignes-titre{
+    margin:0 0 .4rem;
+    font-size:.78rem;
+    font-weight:800;
+    letter-spacing:.06em;
+    text-transform:uppercase;
+    opacity:.7;
+}
+
+.analyse-lignes{
+    display:grid;
+    gap:.3rem;
+    margin:0 0 .6rem;
+    padding:0;
+    list-style:none;
+}
+
+.analyse-ligne{
+    display:grid;
+    grid-template-columns:4.2rem 1fr;
+    align-items:baseline;
+    gap:.5rem;
+    padding:.35rem .5rem;
+    border-radius:8px;
+    font-size:.88rem;
+    line-height:1.4;
+}
+
+.analyse-ligne.is-meilleure{
+    background:rgba(21,163,74,.12);
+    font-weight:700;
+}
+
+.analyse-eval{
+    font-variant-numeric:tabular-nums;
+    font-weight:800;
+}
+
+.analyse-pv{ overflow-wrap:anywhere; }
+
+.fleche--secondaire line{ stroke:#15a34a; }
+.fleche--secondaire polygon{ fill:#15a34a; }
+.fleche--secondaire{ opacity:.38; }
+
+.pastille--secondaire{ background:#15a34a; opacity:.4; }
+
+/* Annotations au clic droit (flèches et cases) */
+
+.annotations{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:3;
+    overflow:visible;
+}
+
+.annot-fleche line{ stroke-width:2.4; stroke-linecap:round; }
+.annot-fleche{ opacity:.85; }
+.annot-cercle{ fill:none; stroke-width:1.1; opacity:.85; }
+
+.annot--rouge line, .annot-cercle.annot--rouge{ stroke:#e0503a; }
+.annot--rouge polygon{ fill:#e0503a; }
+.annot--vert line, .annot-cercle.annot--vert{ stroke:#15a34a; }
+.annot--vert polygon{ fill:#15a34a; }
+.annot--bleu line, .annot-cercle.annot--bleu{ stroke:#2135ff; }
+.annot--bleu polygon{ fill:#2135ff; }
+.annot--jaune line, .annot-cercle.annot--jaune{ stroke:#e6a700; }
+.annot--jaune polygon{ fill:#e6a700; }

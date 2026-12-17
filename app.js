@@ -56,6 +56,8 @@ if(typeof traductionsEN !== "undefined"){
         "v7-play-lead": "Seven tools, nothing to install. Pick a card and dive in.",
         "v7-turn-white": "White to play",
         "v11-puzzle-erreurs": "My mistakes",
+        "v11-analyse-lien": "Copy the link",
+        "v11-analyse-annot": "Tip: right-click the board to draw an arrow (drag) or circle a square. Shift for green, Alt for blue; a left click clears everything.",
         "v11-puzzle-motif": "Theme",
         "v11-puzzle-aucun": "No puzzle matches this level and theme. Change one of the two filters.",
         "v11-erreurs-vide": "No mistakes saved yet. Play a game against the computer, then click “Review the game”: your mistakes and blunders will land here, to practise at spaced intervals.",
@@ -196,7 +198,10 @@ const ChessApp = (() => {
 
     function parse(hash){
 
-        const brut = (hash || "").replace(/^#/, "");
+        const complet = (hash || "").replace(/^#/, "");
+
+        // Paramètres éventuels après « ? » (lien d'analyse partagé)
+        const [brut, requete] = complet.split("?");
 
         if(!brut.startsWith("/")){
 
@@ -221,7 +226,7 @@ const ChessApp = (() => {
 
             if(parts.length > 2 || (parts[1] && !TOOLS.includes(parts[1]))) return introuvable;
 
-            return { view: "play", tool: parts[1] || "hub" };
+            return { view: "play", tool: parts[1] || "hub", params: requete ? new URLSearchParams(requete) : null };
 
         }
 
@@ -254,6 +259,14 @@ const ChessApp = (() => {
         }
 
         render(route);
+
+        // Lien d'analyse : on charge la partie, puis on retire les paramètres de l'adresse
+        if(route.tool === "analyse" && route.params && (route.params.has("fen") || route.params.has("coups"))){
+            const params = route.params;
+            history.replaceState(null, "", "#/jouer/analyse");
+            if(typeof chargerLienAnalyse === "function" && document.getElementById("analyse-plateau") && typeof AnalyseEtat !== "undefined" && AnalyseEtat.positions.length) chargerLienAnalyse(params);
+            else window.lienAnalyseEnAttente = params;
+        }
 
     }
 
