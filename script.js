@@ -4111,6 +4111,51 @@ function initialiserPWA(){
 
 }
 
+/* -------- Bouton « Installer l'application » --------
+   Le navigateur propose l'installation (beforeinstallprompt) :
+   on garde l'invite et on montre nos boutons. Absent sur Safari iOS,
+   où l'installation passe par « Partager > Sur l'écran d'accueil ». */
+
+let inviteInstallation = null;
+
+function afficherBoutonsInstallation(visible){
+
+    document.querySelectorAll(".js-installer").forEach(b => { b.hidden = !visible; });
+
+}
+
+window.addEventListener("beforeinstallprompt", evenement => {
+
+    evenement.preventDefault();
+    inviteInstallation = evenement;
+    afficherBoutonsInstallation(true);
+
+});
+
+window.addEventListener("appinstalled", () => {
+
+    inviteInstallation = null;
+    afficherBoutonsInstallation(false);
+
+});
+
+document.addEventListener("click", evenement => {
+
+    const bouton = evenement.target.closest(".js-installer");
+
+    if(!bouton || !inviteInstallation) return;
+
+    const invite = inviteInstallation;
+    inviteInstallation = null;
+    afficherBoutonsInstallation(false);
+
+    invite.prompt();
+
+    // Refus : on pourra reproposer si le navigateur renvoie l'événement
+    invite.userChoice.catch(() => {});
+
+});
+
 log("✅ Module 9 duodecies chargé");
 /* =====================================================
    MODULE 22

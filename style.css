@@ -5680,3 +5680,36 @@ body.dark-mode .puzzle-delta.is-down{ color:#ff8a7a; }
 @media (max-width: 760px){
     .parcours-lecon{ grid-template-columns:minmax(0, 1fr); }
 }
+
+/* =====================================================
+   V10 · Installer l'application
+===================================================== */
+
+#installer-app[hidden],
+.footer-installer[hidden]{
+    display:none;
+}
+
+#installer-app svg{
+    width:20px;
+    height:20px;
+}
+
+.footer-installer{
+    display:inline-flex;
+    align-items:center;
+    gap:.5rem;
+    padding:0;
+    border:0;
+    background:none;
+    color:inherit;
+    font:inherit;
+    font-weight:600;
+    cursor:pointer;
+}
+
+.footer-installer:hover span,
+.footer-installer:focus-visible span{
+    text-decoration:underline;
+    text-underline-offset:.2em;
+}

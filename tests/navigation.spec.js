@@ -44,3 +44,31 @@ test("@mobile l'accueil et Apprendre ne débordent pas en largeur", async ({ pag
         expect(deborde, route).toBe(false);
     }
 });
+
+test("les pages de partage ont leur aperçu et renvoient vers la bonne route", async ({ page, request }) => {
+    const reponse = await request.get("/jouer/puzzles/");
+    const html = await reponse.text();
+    expect(html).toContain('property="og:title" content="Puzzles d\'échecs | Chess.dev Studio"');
+    expect(html).toContain("images/og/puzzles.png");
+    const image = await request.get("/images/og/puzzles.png");
+    expect(image.ok()).toBe(true);
+
+    await page.goto("/apprendre/parcours/");
+    await expect(page).toHaveURL(/#\/apprendre\/parcours$/);
+    await expect(page.locator("#parcours-titre")).toHaveText("L'échiquier");
+});
+
+test("le bouton Installer n'apparaît que si le navigateur le propose", async ({ page }) => {
+    await ouvrir(page, "/");
+    await expect(page.locator("#installer-app")).toBeHidden();
+    await page.evaluate(() => {
+        const e = new Event("beforeinstallprompt", { cancelable: true });
+        e.prompt = () => { window.__invite = true; return Promise.resolve(); };
+        e.userChoice = Promise.resolve({ outcome: "accepted" });
+        window.dispatchEvent(e);
+    });
+    await expect(page.locator("#installer-app")).toBeVisible();
+    await page.click("#installer-app");
+    expect(await page.evaluate(() => window.__invite)).toBe(true);
+    await expect(page.locator("#installer-app")).toBeHidden();
+});

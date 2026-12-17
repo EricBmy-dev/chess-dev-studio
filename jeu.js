@@ -40,6 +40,8 @@
             "v9-partie-ouverture": "Opening",
             "v10-partie-revoir": "Review the game",
             "v10-tool-stats": "My stats",
+            "v10-installer": "Install the app",
+            "v10-installer-texte": "Install the app (works offline)",
             "v10-ch-parcours": "Path",
             "v10-parcours-title": "Beginner path",
             "v10-parcours-intro": "Ten two-minute lessons, from the board to the fork. Each ends with an exercise on the board or a question. Your progress is saved on this device.",

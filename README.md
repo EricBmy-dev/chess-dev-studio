@@ -29,6 +29,8 @@ Un **parcours débutant** de dix leçons interactives (chacune se termine par un
 ## Particularités
 
 - **Hors ligne** : le site est une application web installable (PWA). Les polices et le moteur Stockfish sont conservés en cache, donc le site, y compris la partie contre l'ordinateur, fonctionne sans connexion.
+- **Installation** : un bouton « Installer l'application » apparaît quand le navigateur le permet.
+- **Aperçus de partage par page** : les liens comme `/jouer/puzzles/` ou `/apprendre/parcours/` ont leur propre titre, description et image (générés par `node outils/pages-partage.mjs`), puis renvoient vers la bonne page du site.
 - **Aucune requête externe** : polices, bibliothèques et moteur sont fournis avec le site.
 - **Clavier et lecteurs d'écran** : chaque échiquier se parcourt aux flèches, et les coups sont annoncés.
 - **Thème clair et sombre**, **français et anglais**.
@@ -59,7 +61,8 @@ progres.js     Statistiques, classement des puzzles, parcours d'apprentissage
 app.js         Routeur, animations, puzzle du jour, série, stickers
 sw.js          Service worker (cache hors ligne)
 404.html       Renvoie les adresses inconnues vers la page 404 du site
-outils/        Script de version du cache et hook de commit
+outils/        Version du cache, hook de commit, pages de partage
+jouer/, apprendre/  Pages de partage générées (aperçus Open Graph)
 tests/         Tests de bout en bout (Playwright)
 manifest.json  Manifeste de l'application installable
 stockfish/     Moteur Stockfish 18 (JavaScript et WebAssembly)
