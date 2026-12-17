@@ -1,0 +1,6 @@
+#!/bin/sh
+# Met à jour la version du cache hors ligne avant chaque commit.
+# Activation (une seule fois) : git config core.hooksPath outils/hooks
+if command -v node >/dev/null 2>&1; then
+    node outils/maj-cache.mjs >/dev/null && git add sw.js
+fi

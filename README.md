@@ -56,6 +56,8 @@ script.js      Moteur d'échecs (règles, FEN, SAN), plateaux, puzzles, quiz, te
 jeu.js         Partie contre l'ordinateur, Rush, accessibilité clavier
 app.js         Routeur, animations, puzzle du jour, série, stickers
 sw.js          Service worker (cache hors ligne)
+404.html       Renvoie les adresses inconnues vers la page 404 du site
+outils/        Script de version du cache et hook de commit
 manifest.json  Manifeste de l'application installable
 stockfish/     Moteur Stockfish 18 (JavaScript et WebAssembly)
 vendor/        GSAP et ScrollTrigger
@@ -65,7 +67,19 @@ images/        Portraits des champions
 
 ## Déploiement
 
-Le site est publié sur GitHub Pages depuis la branche `main`. Quand un fichier du site change, augmenter le numéro de version du cache dans `sw.js` (`NOM_CACHE`) pour que les visiteurs reçoivent la nouvelle version.
+Le site est publié sur GitHub Pages depuis la branche `main`.
+
+La version du cache hors ligne (`NOM_CACHE` dans `sw.js`) est une empreinte des fichiers du site : quand un fichier change, elle change aussi, et les visiteurs reçoivent la nouvelle version. Pour la mettre à jour :
+
+```bash
+node outils/maj-cache.mjs
+```
+
+Pour que ce soit fait automatiquement à chaque commit, activer une fois le hook fourni :
+
+```bash
+git config core.hooksPath outils/hooks
+```
 
 ## Licences
 

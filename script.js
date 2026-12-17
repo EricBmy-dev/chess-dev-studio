@@ -476,7 +476,7 @@ const questionsQuiz = [
         reponses_en: ["1 square", "3 squares maximum", "As many as the diagonal allows", "2 squares"],
         correcte: 2,
         explication: "Le fou glisse en diagonale d'autant de cases qu'il veut, tant que rien ne lui barre la route. Il reste donc toujours sur la même couleur de case.",
-        explication_en: "The bishop slides diagonally as far as it likes, as long as nothing blocks it. That is why it always stays on the same colour of square."
+        explication_en: "The bishop slides diagonally as far as it likes, as long as nothing blocks it. That is why it always stays on the same color of square."
     },
     {
         question: "Quel est le seul coup permettant de déplacer deux pièces en même temps ?",
@@ -539,7 +539,7 @@ const questionsQuiz = [
         reponses_en: ["e1", "d1", "d8", "c1"],
         correcte: 1,
         explication: "« La dame sur sa couleur » : la dame blanche part de la case blanche d1, la dame noire de la case noire d8, face à face.",
-        explication_en: "\"Queen on her colour\": the white queen starts on the light square d1, the black queen on the dark square d8, facing each other."
+        explication_en: "\"Queen on her color\": the white queen starts on the light square d1, the black queen on the dark square d8, facing each other."
     },
     {
         question: "Quand la prise en passant est-elle possible ?",
@@ -1258,7 +1258,7 @@ const traductionsEN = {
     "concl-p3": "Whether you're a beginner, a club player or a competitor, every game is a new chance to improve. Every position is a puzzle, every mistake a lesson, every win a reward.",
     "concl-citation": "“Chess is the gymnasium of the mind.”",
     "concl-citation-note": "— Quote traditionally attributed to Blaise Pascal, though its exact origin is not confirmed by historical sources.",
-    "footer-p": "2026 • Made with passion to share the history, strategy and culture of chess.",
+    "footer-p": "© 2026 • Made with passion to share the history, strategy and culture of chess.",
     "footer-updated": "Last updated:",
     "v9-footer-github": "Source code on GitHub",
 

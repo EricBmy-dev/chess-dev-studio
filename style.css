@@ -930,11 +930,6 @@ body.topbar-hidden .subnav{
     pointer-events:none;
 }
 
-.piece-sticker--king{
-    --sticker-fill:var(--yellow);
-    stroke-width:.9;
-    filter:drop-shadow(10px 10px 0 var(--ink));
-}
 
 .home-floaters .floater{
     position:absolute;
