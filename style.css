@@ -6331,7 +6331,7 @@ body.dark-mode .stats-courbe-aire{ fill:var(--blue-soft); }
 .bento-card--vision:hover .bento-sticker{ transform:rotate(0deg) translateY(-12px); }
 .bento-card--finales{ grid-column:span 7; }
 .bento-card--stats{ grid-column:span 12; min-height:0; }
-@media (max-width:899px){ .bento-card--vision, .bento-card--stats{ grid-column:auto; min-height:210px; } }
+@media (max-width:899px){ .bento-card--vision, .bento-card--finales, .bento-card--stats{ grid-column:1 / -1; min-height:210px; } }
 .vision-plateau{ cursor:pointer; }
 .vision-plateau .echiquier-case{ cursor:pointer; }
 .vision-plateau .echiquier-case::before, .vision-plateau .echiquier-case::after{ content:none !important; }
