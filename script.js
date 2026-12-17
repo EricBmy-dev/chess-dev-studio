@@ -1089,6 +1089,7 @@ const traductionsEN = {
     "stats-title": "Chess in numbers",
     "stats-intro": "Behind a simple chessboard lies one of the most widely played games in the world, with an ever-growing international community.",
     "stats-joueurs": "Million players",
+    "v9-stats-classes": "FIDE-rated players (standard Elo)",
     "stats-gm": "Grandmasters",
     "stats-federations": "Federations affiliated with FIDE",
     "stats-positions": "Possible theoretical positions",

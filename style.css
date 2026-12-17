@@ -1457,7 +1457,22 @@ body.dark-mode .home-stats{
     margin:clamp(2.5rem, 5vw, 4rem) 0 0;
     padding:0;
     display:grid;
-    grid-template-columns:repeat(4, 1fr);
+    grid-template-columns:repeat(6, 1fr);
+}
+
+.stats-list .stat{
+    grid-column:span 2;
+}
+
+/* 5 chiffres : trois sur la première ligne, deux (plus larges) sur la seconde */
+.stats-list .stat:nth-child(n+4){
+    grid-column:span 3;
+    margin-top:clamp(1.5rem, 3vw, 2.5rem);
+}
+
+.stats-list .stat:nth-child(4){
+    padding-left:0;
+    border-left:0;
 }
 
 .stat{
@@ -3649,9 +3664,19 @@ body.dark-mode[data-universe="learn"] .site-footer{
         row-gap:2rem;
     }
 
-    .stat:nth-child(3){
+    .stats-list .stat,
+    .stats-list .stat:nth-child(n+4){
+        grid-column:auto;
+        margin-top:0;
+    }
+
+    .stats-list .stat:nth-child(odd){
         padding-left:0;
         border-left:0;
+    }
+
+    .stats-list .stat:nth-child(5){
+        grid-column:1 / -1;
     }
 
     .benefits{
