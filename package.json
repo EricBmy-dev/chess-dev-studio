@@ -1,0 +1,15 @@
+{
+  "name": "chess-dev-studio",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Site éducatif sur les échecs : tests automatiques (Playwright).",
+  "license": "MIT",
+  "scripts": {
+    "test": "playwright test",
+    "cache": "node outils/maj-cache.mjs",
+    "cache:verifier": "node outils/maj-cache.mjs --verifier"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.63.0"
+  }
+}

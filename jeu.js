@@ -224,6 +224,7 @@
             indice: san => `Indice : ${san} (flèche verte).`,
             indiceKo: "Indice indisponible pour le moment.",
             pgnCopie: "PGN copié dans le presse-papiers.",
+            pgnCopieCourt: "PGN copié ✓",
             pgnKo: "Copie impossible : utilisez « Télécharger le PGN ».",
             vous: "Vous",
             stockfish: n => `Stockfish (niveau ${n})`,
@@ -262,6 +263,7 @@
             indice: san => `Hint: ${san} (green arrow).`,
             indiceKo: "No hint available right now.",
             pgnCopie: "PGN copied to the clipboard.",
+            pgnCopieCourt: "PGN copied ✓",
             pgnKo: "Couldn't copy: use “Download PGN”.",
             vous: "You",
             stockfish: n => `Stockfish (level ${n})`,
@@ -1099,7 +1101,17 @@
 
         const texte = pgnPartie();
 
-        const ok = () => { partie.message = T().pgnCopie; rendrePartie(); };
+        // Confirmation sur le bouton : le message de la carte peut être masqué par la fin de partie
+        const confirmer = texte => {
+            const b = $("#partie-pgn-copier");
+            if(!b) return;
+            clearTimeout(b._minuterie);
+            if(!b.dataset.texte) b.dataset.texte = b.textContent;
+            b.textContent = texte;
+            b._minuterie = setTimeout(() => { b.textContent = b.dataset.texte; delete b.dataset.texte; }, 2200);
+        };
+
+        const ok = () => { partie.message = T().pgnCopie; rendrePartie(); confirmer(T().pgnCopieCourt); };
 
         const secours = () => {
             const zone = document.createElement("textarea");
@@ -1114,6 +1126,7 @@
             zone.remove();
             partie.message = reussi ? T().pgnCopie : T().pgnKo;
             rendrePartie();
+            if(reussi) confirmer(T().pgnCopieCourt);
         };
 
         if(navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(texte).then(ok, secours);

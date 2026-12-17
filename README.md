@@ -13,17 +13,18 @@ Le site a trois espaces : l'accueil, **Jouer** et **Apprendre**.
 
 | Outil | Description |
 |---|---|
-| **Partie** | Jouer contre l'ordinateur (5 niveaux, moteur Stockfish), avec annulation de coup, abandon et reprise après rechargement. Toutes les règles sont gérées : roque, prise en passant, promotion, nulle. |
-| **Puzzles** | Mats en 1 et en 2, plus le puzzle du jour avec sa série de jours consécutifs et un bouton de partage. |
+| **Partie** | Contre l'ordinateur (5 niveaux, moteur Stockfish) ou à deux sur le même écran, avec pendule, indice, nom de l'ouverture en direct, export PGN et revue de la partie (courbe d'évaluation, erreurs et gaffes). Toutes les règles sont gérées : roque, prise en passant, promotion, nulle. |
+| **Puzzles** | Plus de 160 puzzles (mats en 1 et en 2, tactiques vérifiées par Stockfish), classés par difficulté, avec un classement du joueur façon Elo. Plus le puzzle du jour avec sa série de jours consécutifs et un bouton de partage. |
 | **Rush** | 3 minutes, 3 vies, le plus de puzzles possible. Le record est conservé. |
 | **Analyse** | Chargement d'une partie (PGN) et analyse par Stockfish. |
 | **Ouvertures** | Les grandes ouvertures, coup par coup, sur un échiquier. |
 | **Quiz** | Un petit quiz pour vérifier ses bases. |
 | **Pendule** | Horloge d'échecs pour jouer à deux sur un vrai échiquier, avec le temps de départ réglable. |
+| **Mes stats** | Série du jour, classement puzzles, record du Rush, meilleur score au quiz, résultats des parties par niveau. |
 
 ### Apprendre
 
-Les bases (règles, pièces, notation), l'histoire, les ouvertures, les grands champions, l'IA aux échecs, les bienfaits du jeu et des ressources.
+Un **parcours débutant** de dix leçons interactives (chacune se termine par un exercice), puis les bases (règles, pièces, notation), l'histoire, les ouvertures, les grands champions, l'IA aux échecs, les bienfaits du jeu et des ressources.
 
 ## Particularités
 
@@ -33,7 +34,7 @@ Les bases (règles, pièces, notation), l'histoire, les ouvertures, les grands c
 - **Thème clair et sombre**, **français et anglais**.
 - **Animations** avec GSAP. Elles sont réduites quand le système demande moins de mouvement.
 - **Pièces « stickers »** de l'accueil et de l'espace Jouer : on peut les décoller, les lancer, et elles retombent.
-- **Données locales** : partie en cours, série du jour et records restent dans le navigateur (`localStorage`). Rien n'est envoyé.
+- **Données locales** : partie en cours, statistiques, classement et progression du parcours restent dans le navigateur (`localStorage`). Rien n'est envoyé.
 
 ## Lancer le site en local
 
@@ -53,17 +54,31 @@ Ouvrir ensuite <http://localhost:8000/>. Il faut passer par un serveur : ouvrir 
 index.html     Page unique : accueil, Jouer, Apprendre (routes par #/…)
 style.css      Styles (thèmes clair et sombre, responsive)
 script.js      Moteur d'échecs (règles, FEN, SAN), plateaux, puzzles, quiz, textes anglais
-jeu.js         Partie contre l'ordinateur, Rush, accessibilité clavier
+jeu.js         Partie (ordinateur ou à deux), revue, Rush, accessibilité clavier
+progres.js     Statistiques, classement des puzzles, parcours d'apprentissage
 app.js         Routeur, animations, puzzle du jour, série, stickers
 sw.js          Service worker (cache hors ligne)
 404.html       Renvoie les adresses inconnues vers la page 404 du site
 outils/        Script de version du cache et hook de commit
+tests/         Tests de bout en bout (Playwright)
 manifest.json  Manifeste de l'application installable
 stockfish/     Moteur Stockfish 18 (JavaScript et WebAssembly)
 vendor/        GSAP et ScrollTrigger
 fonts/         Polices Archivo et Fraunces
 images/        Portraits des champions
 ```
+
+## Tests
+
+Les tests de bout en bout utilisent [Playwright](https://playwright.dev/) : règles du jeu (perft), validité de chaque puzzle, navigation, partie contre Stockfish, revue, quiz et parcours.
+
+```bash
+npm install
+npx playwright install chromium
+npm test
+```
+
+Un petit serveur local est lancé automatiquement. Sur GitHub, le workflow `Tests` les exécute à chaque push sur `main` et à chaque pull request, et vérifie aussi que la version du cache hors ligne est à jour.
 
 ## Déploiement
 
