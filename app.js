@@ -31,7 +31,7 @@ if(typeof traductionsEN !== "undefined"){
         "v7-scroll": "Scroll",
         "v7-daily-eyebrow": "Puzzle of the day",
         "v7-daily-title": "Mate in 1",
-        "v7-daily-hint": "White to play and mate in one move. Click a white piece, then its destination square.",
+        "v7-daily-hint": "White to play and mate in one move. Drag a white piece, or click it then its destination square.",
         "v7-daily-more": "More puzzles",
         "v7-daily-solution": "Show solution",
         "v7-daily-sticker": "1 move",
@@ -55,11 +55,11 @@ if(typeof traductionsEN !== "undefined"){
         "v7-play-title2": "Train",
         "v7-play-lead": "Seven tools, nothing to install. Pick a card and dive in.",
         "v7-turn-white": "White to play",
-        "v7-turn-hint": "Click a piece, then its destination square. Dots show the legal moves.",
+        "v7-turn-hint": "Drag a piece, or click it then its destination square. Dots show the legal moves.",
         "v7-bento-puzzles": "Mate in 1, mate in 2, and tactics verified by Stockfish.",
         "v7-bento-analyse": "Paste a FEN or PGN, step through it and ask the engine.",
         "v7-bento-ouvertures": "Six major openings, move by move on the board.",
-        "v7-bento-quiz": "Test your fundamentals in a few questions.",
+        "v7-bento-quiz": "12 questions on the rules and history, each one explained.",
         "v7-bento-pendule": "For over-the-board games with a friend.",
         "v7-analyse-charger": "Load a position",
         "v7-ouv-outil-titre": "Opening explorer",
@@ -105,7 +105,7 @@ const ChessApp = (() => {
 
     }
 
-    const VIEWS = { home: "view-home", play: "view-play", learn: "view-learn" };
+    const VIEWS = { home: "view-home", play: "view-play", learn: "view-learn", notfound: "view-404" };
 
     const TOOLS = ["hub","partie","puzzles","rush","analyse","ouvertures","quiz","pendule"];
 
@@ -126,13 +126,15 @@ const ChessApp = (() => {
     const TITLES = {
         home:   ["Chess.dev Studio | L'univers des échecs", "Chess.dev Studio | The world of chess"],
         play:   ["Jouer | Chess.dev Studio", "Play | Chess.dev Studio"],
-        learn:  ["Apprendre | Chess.dev Studio", "Learn | Chess.dev Studio"]
+        learn:  ["Apprendre | Chess.dev Studio", "Learn | Chess.dev Studio"],
+        notfound: ["Page introuvable | Chess.dev Studio", "Page not found | Chess.dev Studio"]
     };
 
     const THEME_COLORS = {
         home:  ["#f3efe6", "#0f0f0f"],
         play:  ["#2135ff", "#0a0f3c"],
-        learn: ["#efe5d6", "#17110d"]
+        learn: ["#efe5d6", "#17110d"],
+        notfound: ["#f3efe6", "#0f0f0f"]
     };
 
     const state = {
@@ -205,23 +207,28 @@ const ChessApp = (() => {
 
         const parts = brut.split("/").filter(Boolean);
 
+        // Route inconnue (ou plus longue que prévu) : page introuvable
+        const introuvable = { view: "notfound" };
+
+        if(parts.length === 0) return { view: "home" };
+
         if(parts[0] === "jouer"){
 
-            const tool = TOOLS.includes(parts[1]) ? parts[1] : "hub";
+            if(parts.length > 2 || (parts[1] && !TOOLS.includes(parts[1]))) return introuvable;
 
-            return { view: "play", tool };
+            return { view: "play", tool: parts[1] || "hub" };
 
         }
 
         if(parts[0] === "apprendre"){
 
-            const chapter = CHAPTERS.includes(parts[1]) ? parts[1] : null;
+            if(parts.length > 2 || (parts[1] && !CHAPTERS.includes(parts[1]))) return introuvable;
 
-            return { view: "learn", chapter };
+            return { view: "learn", chapter: parts[1] || null };
 
         }
 
-        return { view: "home" };
+        return introuvable;
 
     }
 
@@ -733,12 +740,14 @@ const ChessApp = (() => {
                 scrollTrigger: { trigger: ".home-hero", start: "top top", end: "bottom top", scrub: true }
             });
 
-            gsap.to(".home-hero-king", {
+            gsap.to(".home-hero-king:not([data-fige])", {
                 yPercent: -22, rotate: 6, ease: "none",
                 scrollTrigger: { trigger: ".home-hero", start: "top top", end: "bottom top", scrub: true }
             });
 
             $$(".home-floaters .floater").forEach((f, i) => {
+
+                if(f.dataset.fige) return;
 
                 gsap.to(f, { yPercent: (i % 2 ? -1 : 1) * 12, rotate: (i % 2 ? -1 : 1) * 8, duration: 2.6 + i * 0.4, repeat: -1, yoyo: true, ease: "sine.inOut" });
 
@@ -812,6 +821,8 @@ const ChessApp = (() => {
             if(!state.quiet) enter(tl, ".bento-card", { y: 80, opacity: 0, rotate: (i) => [-3, 2, -2, 3, -1][i] || 0, stagger: 0.07, duration: 0.9, ease: "back.out(1.3)" }, "-=0.6");
 
             $$(".play-floaters .floater").forEach((f, i) => {
+
+                if(f.dataset.fige) return;
 
                 gsap.to(f, { yPercent: (i % 2 ? 1 : -1) * 14, rotate: (i % 2 ? 10 : -10), duration: 2.2 + i * 0.5, repeat: -1, yoyo: true, ease: "sine.inOut" });
 
@@ -1279,7 +1290,7 @@ const ChessApp = (() => {
             title: n => `Mat en ${n}`,
             sticker: n => n === 1 ? "1 coup" : "2 coups",
             hint: n => n === 1
-                ? "Les blancs jouent et matent en un coup. Cliquez une pièce blanche, puis sa case d'arrivée."
+                ? "Les blancs jouent et matent en un coup. Faites glisser une pièce blanche, ou cliquez-la puis sa case d'arrivée."
                 : "Les blancs jouent et matent en deux coups. Les noirs répondent après votre premier coup.",
             ok: "Échec et mat ! Revenez demain pour un nouveau puzzle.",
             ko: "Pas le bon coup… La position revient, réessayez.",
@@ -1300,7 +1311,7 @@ const ChessApp = (() => {
             title: n => `Mate in ${n}`,
             sticker: n => n === 1 ? "1 move" : "2 moves",
             hint: n => n === 1
-                ? "White to play and mate in one move. Click a white piece, then its destination square."
+                ? "White to play and mate in one move. Drag a white piece, or click it then its destination square."
                 : "White to play and mate in two moves. Black replies after your first move.",
             ok: "Checkmate! Come back tomorrow for a new puzzle.",
             ko: "Not the right move… The position resets, try again.",
@@ -1594,6 +1605,8 @@ const ChessApp = (() => {
 
     function celebrer(coup){
 
+        if(window.ChessSons) ChessSons.jouer("succes");
+
         daily.fini = true;
         statusDaily("ok");
         $("#daily-board").classList.add("is-solved");
@@ -1610,6 +1623,8 @@ const ChessApp = (() => {
     }
 
     function echec(){
+
+        if(window.ChessSons) ChessSons.jouer("erreur");
 
         daily.fini = true;
         daily.echecs++;
@@ -1807,9 +1822,29 @@ const ChessApp = (() => {
        on les recolle (double-clic : retour à leur place)
     ===================================================== */
 
+    /* Position des stickers gardée sur l'appareil */
+    const CLE_STICKERS = "chessdev-stickers";
+
+    const lireStickers = () => {
+        try{ return JSON.parse(localStorage.getItem(CLE_STICKERS)) || {}; }
+        catch(e){ return {}; }
+    };
+
+    const ecrireStickers = memo => {
+        try{ localStorage.setItem(CLE_STICKERS, JSON.stringify(memo)); }
+        catch(e){ /* stockage indisponible : tant pis */ }
+    };
+
     function initStickers(){
 
+        const compteurs = {};
+
         $$(".home-hero .sticker, .play-hero .sticker").forEach(st => {
+
+            // Clé stable : espace + rang du sticker dans cet espace
+            const espace = st.closest(".play-hero") ? "jouer" : "accueil";
+            compteurs[espace] = (compteurs[espace] || 0) + 1;
+            const cle = espace + "-" + compteurs[espace];
 
             let depart = null;
 
@@ -1835,9 +1870,54 @@ const ChessApp = (() => {
                 if(fige || !hasGsap) return;
                 fige = true;
                 const parent = st.parentElement;
+                parent.dataset.fige = "1";      // les animations de la vue ne le refont plus flotter
                 gsap.killTweensOf(parent, "rotation,yPercent");
                 gsap.to(parent, { rotation: 0, yPercent: 0, duration: 0.25, ease: "power2.out" });
             };
+
+            const memoriser = () => {
+                const memo = lireStickers();
+                memo[cle] = { dx: lire("--dx"), dy: lire("--dy"), r: parseFloat(st.style.getPropertyValue("--st-r")) || null };
+                ecrireStickers(memo);
+            };
+
+            const oublier = () => {
+                const memo = lireStickers();
+                delete memo[cle];
+                ecrireStickers(memo);
+            };
+
+            // Restaure la dernière position (le sticker ne flotte plus)
+            const garde = lireStickers()[cle];
+
+            if(garde && (garde.dx || garde.dy)){
+
+                st.style.setProperty("--dx", garde.dx + "px");
+                st.style.setProperty("--dy", garde.dy + "px");
+                if(garde.r !== null && garde.r !== undefined) st.style.setProperty("--st-r", garde.r + "deg");
+
+                fige = true;
+                st.parentElement.dataset.fige = "1";
+
+                if(hasGsap){
+                    gsap.killTweensOf(st.parentElement, "rotation,yPercent");
+                    gsap.set(st.parentElement, { rotation: 0, yPercent: 0 });
+                }
+
+                // Écran plus petit depuis : s'il dépasse de son espace, il revient à sa place
+                requestAnimationFrame(() => {
+                    const zone = (st.closest(".home-stage, .home-hero, .play-hero") || st).getBoundingClientRect();
+                    if(!zone.height) return;
+                    const r = st.getBoundingClientRect();
+                    if(r.left < zone.left - 4 || r.right > zone.right + 4 || r.bottom > zone.bottom + 4 || r.top < zone.top - 4){
+                        st.style.removeProperty("--dx");
+                        st.style.removeProperty("--dy");
+                        st.style.removeProperty("--st-r");
+                        oublier();
+                    }
+                });
+
+            }
 
             st.addEventListener("pointerdown", e => {
 
@@ -1961,6 +2041,7 @@ const ChessApp = (() => {
                         st.classList.remove("is-falling");
                         st.style.setProperty("--st-r", angle.toFixed(1) + "deg");
                         st.classList.add("is-dropped");
+                        memoriser();
                         return;
 
                     }
@@ -1985,6 +2066,7 @@ const ChessApp = (() => {
                 // Sans animations : il reste là où on le lâche
                 if(!motionOn()){
                     st.style.setProperty("--st-r", (Math.random() * 16 - 8).toFixed(1) + "deg");
+                    memoriser();
                     return;
                 }
 
@@ -2013,6 +2095,7 @@ const ChessApp = (() => {
                 st.style.removeProperty("--dx");
                 st.style.removeProperty("--dy");
                 st.style.removeProperty("--st-r");
+                oublier();
             });
 
         });

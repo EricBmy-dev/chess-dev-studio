@@ -22,11 +22,21 @@
 
         Object.assign(traductionsEN, {
             "v8-tool-partie": "Game",
-            "v8-bento-partie-title": "Vs computer",
-            "v8-bento-partie": "A real game against Stockfish, from beginner to master level.",
+            "v8-bento-partie-title": "Game",
+            "v8-bento-partie": "Against Stockfish, from beginner to master, or two players on one screen.",
             "v8-bento-rush": "As many mates as you can in 3 minutes. Three mistakes and you're out.",
-            "v8-partie-title": "Play the computer",
-            "v8-partie-intro": "Pick a level and a colour, then play a full game against Stockfish. The game is saved on this device.",
+            "v8-partie-title": "Play a game",
+            "v8-partie-intro": "Take on Stockfish, from beginner to master level, or play two players on the same screen, with a clock if you like. The game is saved on this device.",
+            "v9-partie-adversaire": "Opponent",
+            "v9-partie-ordi": "Computer",
+            "v9-partie-deux": "Two players, one screen",
+            "v9-partie-pendule": "Clock",
+            "v9-partie-sans": "None",
+            "v9-partie-blancs": "White",
+            "v9-partie-noirs": "Black",
+            "v9-404-eyebrow": "Illegal move",
+            "v9-404-texte": "This page doesn't exist, or no longer does. Don't worry: the game goes on elsewhere.",
+            "v9-404-accueil": "Back to home",
             "v8-partie-niveau": "Level",
             "v8-partie-couleur": "You play",
             "v8-partie-blancs": "White",
@@ -158,7 +168,7 @@
             ordi: "L'ordinateur réfléchit…",
             chargement: "Chargement du moteur (la première fois seulement)…",
             echec: "Échec !",
-            choix: "Cliquez une de vos pièces, puis sa case d'arrivée.",
+            choix: "Faites glisser une de vos pièces, ou cliquez-la puis sa case d'arrivée.",
             niveau: (n, nom) => `Niveau ${n} · ${nom}`,
             prochaine: "La couleur s'appliquera à la prochaine partie.",
             mat: g => g ? "Échec et mat : vous avez gagné !" : "Échec et mat : l'ordinateur gagne.",
@@ -171,14 +181,22 @@
             gagne: "Victoire",
             perdu: "Défaite",
             nulle: "Partie nulle",
-            secours: "Moteur indisponible : l'ordinateur joue en mode simplifié."
+            secours: "Moteur indisponible : l'ordinateur joue en mode simplifié.",
+            trait: c => c === "w" ? "Aux blancs" : "Aux noirs",
+            choixDeux: "Faites glisser une pièce, ou cliquez-la puis sa case d'arrivée.",
+            gagnent: c => c === "w" ? "Les blancs gagnent" : "Les noirs gagnent",
+            matDeux: c => c === "w" ? "Échec et mat : les blancs gagnent." : "Échec et mat : les noirs gagnent.",
+            abandonDeux: c => c === "w" ? "Les blancs abandonnent." : "Les noirs abandonnent.",
+            temps: c => c === "w" ? "Temps écoulé pour les blancs." : "Temps écoulé pour les noirs.",
+            tempsPerdu: "Temps écoulé : l'ordinateur gagne.",
+            mode: "Le changement s'appliquera à la prochaine partie."
         },
         en: {
             aVous: "Your move",
             ordi: "The computer is thinking…",
             chargement: "Loading the engine (first time only)…",
             echec: "Check!",
-            choix: "Click one of your pieces, then its destination square.",
+            choix: "Drag one of your pieces, or click it then its destination square.",
             niveau: (n, nom) => `Level ${n} · ${nom}`,
             prochaine: "The colour will apply to the next game.",
             mat: g => g ? "Checkmate: you win!" : "Checkmate: the computer wins.",
@@ -191,7 +209,15 @@
             gagne: "You won",
             perdu: "You lost",
             nulle: "Draw",
-            secours: "Engine unavailable: the computer plays in simple mode."
+            secours: "Engine unavailable: the computer plays in simple mode.",
+            trait: c => c === "w" ? "White to move" : "Black to move",
+            choixDeux: "Drag a piece, or click it then its destination square.",
+            gagnent: c => c === "w" ? "White wins" : "Black wins",
+            matDeux: c => c === "w" ? "Checkmate: White wins." : "Checkmate: Black wins.",
+            abandonDeux: c => c === "w" ? "White resigns." : "Black resigns.",
+            temps: c => c === "w" ? "White ran out of time." : "Black ran out of time.",
+            tempsPerdu: "Out of time: the computer wins.",
+            mode: "The change will apply to the next game."
         }
     };
 
@@ -211,8 +237,94 @@
         coups: [],
         reflexion: false,
         gen: 0,             // invalide les réponses du moteur devenues obsolètes
-        message: ""
+        message: "",
+        mode: "ordi",       // "ordi" ou "deux" (deux joueurs, même écran)
+        modeChoisi: "ordi",
+        cadence: 0,         // minutes par joueur (partie à deux), 0 = sans pendule
+        horloge: null       // { base, w, b, depuis } en millisecondes
     };
+
+    // Le camp au trait est-il joué par un humain ?
+    const humain = couleur => partie.mode === "deux" || couleur === partie.joueur;
+
+    /* -------- Pendule (partie à deux) -------- */
+
+    const restant = couleur => {
+        const h = partie.horloge;
+        if(!h) return 0;
+        const enCours = h.depuis && !partie.fin && etatCourant().turn === couleur;
+        return Math.max(0, h[couleur] - (enCours ? Date.now() - h.depuis : 0));
+    };
+
+    function figerHorloge(){
+        const h = partie.horloge;
+        if(!h || !h.depuis) return;
+        const c = etatCourant().turn;
+        h[c] = restant(c);
+        h.depuis = null;
+    }
+
+    function formatTemps(ms){
+        const s = Math.ceil(ms / 1000);
+        if(s < 10 && ms > 0) return (ms / 1000).toFixed(1);
+        return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0");
+    }
+
+    function peindreHorloge(){
+
+        const bloc = $("#partie-pendules");
+        if(!bloc) return;
+
+        bloc.hidden = !partie.horloge;
+        if(!partie.horloge) return;
+
+        const trait = etatCourant().turn;
+
+        $$(".partie-pendule", bloc).forEach(el => {
+            const c = el.dataset.couleur;
+            const ms = restant(c);
+            el.querySelector("strong").textContent = formatTemps(ms);
+            el.classList.toggle("is-active", !partie.fin && !!partie.horloge.depuis && trait === c);
+            el.classList.toggle("is-low", ms < 20000);
+        });
+
+    }
+
+    let tic = null, dernierSave = 0;
+
+    function battreHorloge(){
+
+        clearInterval(tic);
+        tic = null;
+
+        if(!partie.horloge || partie.fin) return;
+
+        tic = setInterval(() => {
+
+            if(!partie.horloge || partie.fin){ clearInterval(tic); tic = null; return; }
+
+            const c = etatCourant().turn;
+
+            if(partie.horloge.depuis && restant(c) <= 0){
+                partie.horloge[c] = 0;
+                partie.horloge.depuis = null;
+                partie.fin = { type: "temps", gagnant: c === "w" ? "b" : "w", perdant: c };
+                Sons.jouer("fin");
+                partie.sel = null;
+                partie.coups = [];
+                sauver();
+                rendrePartie();
+                return;
+            }
+
+            peindreHorloge();
+
+            // Sauvegarde régulière : un rechargement garde le temps restant
+            if(Date.now() - dernierSave > 2000) sauver();
+
+        }, 200);
+
+    }
 
     /* -------- Moteur Stockfish (worker dédié à la partie) -------- */
 
@@ -413,8 +525,14 @@
             joueur: partie.joueur,
             couleur: partie.couleurChoisie,
             niveau: partie.niveau,
-            fin: partie.fin
+            fin: partie.fin,
+            mode: partie.mode,
+            modeChoisi: partie.modeChoisi,
+            cadence: partie.cadence,
+            horloge: partie.horloge ? { base: partie.horloge.base, w: restant("w"), b: restant("b"), actif: !!partie.horloge.depuis } : null
         });
+
+        dernierSave = Date.now();
 
     }
 
@@ -430,6 +548,12 @@
         partie.couleurChoisie = ["w", "b", "x"].includes(s.couleur) ? s.couleur : partie.joueur;
         partie.niveau = NIVEAUX[s.niveau] ? s.niveau : 3;
         partie.fin = s.fin || null;
+        partie.mode = s.mode === "deux" ? "deux" : "ordi";
+        partie.modeChoisi = s.modeChoisi === "deux" ? "deux" : (s.modeChoisi === "ordi" ? "ordi" : partie.mode);
+        partie.cadence = [0, 3, 5, 10].includes(s.cadence) ? s.cadence : 0;
+        partie.horloge = s.horloge && partie.mode === "deux"
+            ? { base: s.horloge.base, w: s.horloge.w, b: s.horloge.b, depuis: s.horloge.actif && !partie.fin ? Date.now() : null }
+            : null;
 
         for(const uci of (s.coups || [])){
 
@@ -455,7 +579,12 @@
         partie.gen++;
         moteurAnnuler();
 
-        partie.joueur = partie.couleurChoisie === "x" ? (Math.random() < 0.5 ? "w" : "b") : partie.couleurChoisie;
+        partie.mode = partie.modeChoisi;
+        partie.joueur = partie.mode === "deux" ? "w"
+            : partie.couleurChoisie === "x" ? (Math.random() < 0.5 ? "w" : "b") : partie.couleurChoisie;
+        partie.horloge = partie.mode === "deux" && partie.cadence
+            ? { base: partie.cadence * 60000, w: partie.cadence * 60000, b: partie.cadence * 60000, depuis: null }
+            : null;
         partie.positions = [{ etat: parserFEN(DEPART), coup: null, san: null }];
         partie.fin = null;
         partie.sel = null;
@@ -466,7 +595,7 @@
         sauver();
         rendrePartie();
 
-        if(etatCourant().turn !== partie.joueur) tourOrdi();
+        if(!humain(etatCourant().turn)) tourOrdi();
 
     }
 
@@ -474,15 +603,25 @@
 
         const etat = etatCourant();
 
+        // Pendule : le temps du joueur qui vient de jouer s'arrête, celui de l'autre démarre
+        if(partie.horloge){
+            if(partie.horloge.depuis) partie.horloge[etat.turn] = restant(etat.turn);
+            partie.horloge.depuis = Date.now();
+        }
+
         partie.positions.push({ etat: appliquerCoup(etat, coup), coup, san: null });
         partie.sel = null;
         partie.coups = [];
         partie.fin = detecterFin();
 
+        if(partie.fin && partie.horloge) partie.horloge.depuis = null;
+
+        if(partie.fin) Sons.jouer(partie.mode === "ordi" && partie.fin.gagnant && partie.fin.gagnant !== partie.joueur ? "erreur" : "fin");
+
         sauver();
         rendrePartie();
 
-        if(!partie.fin && etatCourant().turn !== partie.joueur) tourOrdi();
+        if(!partie.fin && !humain(etatCourant().turn)) tourOrdi();
 
     }
 
@@ -547,7 +686,7 @@
 
         const etat = etatCourant();
 
-        if(etat.turn !== partie.joueur) return;
+        if(!humain(etat.turn)) return;
 
         const p = etat.board[sq];
         const candidats = partie.coups.filter(m => m.to === sq);
@@ -603,12 +742,15 @@
 
         partie.positions.pop();
 
-        while(partie.positions.length > 1 && etatCourant().turn !== partie.joueur) partie.positions.pop();
+        // Contre l'ordinateur : on revient jusqu'à son propre coup
+        while(partie.mode === "ordi" && partie.positions.length > 1 && etatCourant().turn !== partie.joueur) partie.positions.pop();
+
+        if(partie.horloge) partie.horloge.depuis = partie.positions.length > 1 ? Date.now() : null;
 
         sauver();
         rendrePartie();
 
-        if(etatCourant().turn !== partie.joueur) tourOrdi();
+        if(!humain(etatCourant().turn)) tourOrdi();
 
     }
 
@@ -619,7 +761,12 @@
         partie.gen++;
         moteurAnnuler();
         partie.reflexion = false;
-        partie.fin = { type: "abandon", gagnant: partie.joueur === "w" ? "b" : "w" };
+        figerHorloge();
+
+        // À deux : c'est le camp au trait qui abandonne
+        const perdant = partie.mode === "deux" ? etatCourant().turn : partie.joueur;
+
+        partie.fin = { type: "abandon", gagnant: perdant === "w" ? "b" : "w", perdant };
 
         sauver();
         rendrePartie();
@@ -664,7 +811,15 @@
 
         const f = partie.fin, t = T();
 
+        if(partie.mode === "deux"){
+            if(f.type === "mat") return t.matDeux(f.gagnant);
+            if(f.type === "abandon") return t.abandonDeux(f.perdant || (f.gagnant === "w" ? "b" : "w"));
+            if(f.type === "temps") return t.temps(f.perdant || (f.gagnant === "w" ? "b" : "w"));
+        }
+
         if(f.type === "mat") return t.mat(f.gagnant === partie.joueur);
+
+        if(f.type === "temps") return t.tempsPerdu;
 
         return t[f.type] || t.fini;
 
@@ -679,7 +834,7 @@
         const t = T();
         const etat = etatCourant();
 
-        plateau.classList.toggle("retourne", partie.joueur === "b");
+        plateau.classList.toggle("retourne", partie.mode === "ordi" && partie.joueur === "b");
         plateau.classList.toggle("is-thinking", partie.reflexion);
 
         peindrePartie();
@@ -697,7 +852,9 @@
         if(partie.fin){
 
             const g = partie.fin.gagnant;
-            titre.textContent = g === null ? t.nulle : (g === partie.joueur ? t.gagne : t.perdu);
+            titre.textContent = g === null ? t.nulle
+                : partie.mode === "deux" ? t.gagnent(g)
+                : (g === partie.joueur ? t.gagne : t.perdu);
             msg.textContent = texteFin();
 
         }else if(partie.reflexion){
@@ -707,20 +864,29 @@
 
         }else{
 
-            titre.textContent = t.aVous;
-            msg.textContent = estEnEchec(etat, etat.turn) ? t.echec : (partie.message || t.choix);
+            titre.textContent = partie.mode === "deux" ? t.trait(etat.turn) : t.aVous;
+            msg.textContent = estEnEchec(etat, etat.turn) ? t.echec
+                : (partie.message || (partie.mode === "deux" ? t.choixDeux : t.choix));
 
         }
 
         const carte = titre.closest(".turn-card");
         if(carte){
-            carte.classList.toggle("is-win", !!partie.fin && partie.fin.gagnant === partie.joueur);
-            carte.classList.toggle("is-loss", !!partie.fin && partie.fin.gagnant && partie.fin.gagnant !== partie.joueur);
+            const deux = partie.mode === "deux";
+            carte.classList.toggle("is-win", !!partie.fin && !!partie.fin.gagnant && (deux || partie.fin.gagnant === partie.joueur));
+            carte.classList.toggle("is-loss", !deux && !!partie.fin && !!partie.fin.gagnant && partie.fin.gagnant !== partie.joueur);
         }
 
         // Réglages
         $$(".partie-niveaux [data-niveau]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.niveau) === partie.niveau)));
         $$(".partie-couleurs [data-couleur]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.couleur === partie.couleurChoisie)));
+        $$(".partie-modes [data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === partie.modeChoisi)));
+        $$(".partie-cadences [data-cadence]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.cadence) === partie.cadence)));
+        $$(".partie-reglage--ordi").forEach(f => { f.hidden = partie.modeChoisi !== "ordi"; });
+        $$(".partie-reglage--deux").forEach(f => { f.hidden = partie.modeChoisi !== "deux"; });
+
+        peindreHorloge();
+        battreHorloge();
 
         const nom = $("#partie-niveau-nom");
         if(nom) nom.textContent = t.niveau(partie.niveau, NIVEAUX[partie.niveau].nom[en() ? 1 : 0]);
@@ -780,6 +946,25 @@
             rendrePartie();
         }));
 
+        // Adversaire et pendule : immédiat si la partie n'a pas commencé, sinon à la suivante
+        const reglage = appliquer => {
+            appliquer();
+            if(partie.positions.length < 2 || partie.fin){ nouvellePartie(); return; }
+            partie.message = T().mode;
+            sauver();
+            rendrePartie();
+        };
+
+        $$(".partie-modes [data-mode]").forEach(b => b.addEventListener("click", () => {
+            if(b.dataset.mode === partie.modeChoisi) return;
+            reglage(() => { partie.modeChoisi = b.dataset.mode; });
+        }));
+
+        $$(".partie-cadences [data-cadence]").forEach(b => b.addEventListener("click", () => {
+            if(Number(b.dataset.cadence) === partie.cadence) return;
+            reglage(() => { partie.cadence = Number(b.dataset.cadence); });
+        }));
+
         $$(".partie-couleurs [data-couleur]").forEach(b => b.addEventListener("click", () => {
             partie.couleurChoisie = b.dataset.couleur;
             // Partie pas commencée : on change tout de suite
@@ -799,7 +984,7 @@
         rendrePartie();
 
         // Partie restaurée où c'est à l'ordinateur de jouer
-        if(!partie.fin && etatCourant().turn !== partie.joueur) tourOrdi();
+        if(!partie.fin && !humain(etatCourant().turn)) tourOrdi();
 
     }
 
@@ -989,8 +1174,8 @@
 
             const plateau = $("#rush-plateau");
 
-            if(ok){ rush.score++; rush.message = "bien"; }
-            else{ rush.erreurs++; rush.message = "rate"; }
+            if(ok){ rush.score++; rush.message = "bien"; Sons.jouer("succes"); }
+            else{ rush.erreurs++; rush.message = "rate"; Sons.jouer("erreur"); }
 
             rendreRush();
 
@@ -1188,6 +1373,7 @@
         plateau.dataset.clavier = "1";
 
         let derniere = signatureCoup(plateau);
+        let nPieces = plateau.querySelectorAll("svg.piece").length;
 
         const rovingInit = () => {
 
@@ -1221,9 +1407,13 @@
 
                 annoncer(`${piece} ${de} ${L.vers} ${a}${echec}`);
 
+                const n = plateau.querySelectorAll("svg.piece").length;
+                Sons.jouer(echec ? "echec" : n < nPieces ? "prise" : "coup");
+
             }
 
             derniere = sig;
+            nPieces = plateau.querySelectorAll("svg.piece").length;
 
         };
 
@@ -1293,6 +1483,279 @@
 
     }
 
+    /* =====================================================
+       SONS : synthétisés (Web Audio), aucun fichier à charger.
+       Coupés par défaut, réglage gardé sur l'appareil.
+    ===================================================== */
+
+    const CLE_SONS = "chessdev-sons";
+
+    const Sons = {
+
+        actif: lire(CLE_SONS, false) === true,
+        ctx: null,
+
+        contexte(){
+            if(!this.ctx){
+                const AC = window.AudioContext || window.webkitAudioContext;
+                if(!AC) return null;
+                this.ctx = new AC();
+            }
+            if(this.ctx.state === "suspended") this.ctx.resume();
+            return this.ctx;
+        },
+
+        // Petit bruit filtré : le « toc » d'une pièce de bois posée
+        toc(t, { freq = 1700, duree = 0.07, gain = 0.5, q = 1.4 } = {}){
+            const ctx = this.ctx;
+            const n = Math.floor(ctx.sampleRate * duree);
+            const buf = ctx.createBuffer(1, n, ctx.sampleRate);
+            const d = buf.getChannelData(0);
+            for(let i = 0; i < n; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / n, 3);
+            const src = ctx.createBufferSource();
+            const filtre = ctx.createBiquadFilter();
+            const g = ctx.createGain();
+            src.buffer = buf;
+            filtre.type = "bandpass";
+            filtre.frequency.value = freq;
+            filtre.Q.value = q;
+            g.gain.value = gain;
+            src.connect(filtre).connect(g).connect(ctx.destination);
+            src.start(t);
+        },
+
+        note(t, freq, { duree = 0.16, gain = 0.12, type = "sine" } = {}){
+            const ctx = this.ctx;
+            const o = ctx.createOscillator();
+            const g = ctx.createGain();
+            o.type = type;
+            o.frequency.value = freq;
+            g.gain.setValueAtTime(0.0001, t);
+            g.gain.exponentialRampToValueAtTime(gain, t + 0.01);
+            g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
+            o.connect(g).connect(ctx.destination);
+            o.start(t);
+            o.stop(t + duree + 0.02);
+        },
+
+        jouer(type){
+
+            if(!this.actif) return;
+
+            const ctx = this.contexte();
+
+            if(!ctx) return;
+
+            const t = ctx.currentTime + 0.01;
+
+            switch(type){
+                case "coup":
+                    this.toc(t);
+                    break;
+                case "prise":
+                    this.toc(t, { freq: 1200, gain: 0.7, duree: 0.09 });
+                    this.toc(t + 0.045, { freq: 2200, gain: 0.35, duree: 0.05 });
+                    break;
+                case "echec":
+                    this.toc(t);
+                    this.note(t + 0.05, 740, { gain: 0.09, duree: 0.12, type: "triangle" });
+                    this.note(t + 0.15, 988, { gain: 0.09, duree: 0.16, type: "triangle" });
+                    break;
+                case "succes":
+                    [523, 659, 784, 1047].forEach((f, i) => this.note(t + 0.12 + i * 0.08, f, { gain: 0.1, duree: 0.22 }));
+                    break;
+                case "erreur":
+                    this.note(t + 0.05, 330, { gain: 0.08, duree: 0.14, type: "square" });
+                    this.note(t + 0.17, 233, { gain: 0.08, duree: 0.22, type: "square" });
+                    break;
+                case "fin":
+                    [392, 523, 659].forEach((f, i) => this.note(t + 0.15 + i * 0.12, f, { gain: 0.1, duree: 0.35, type: "triangle" }));
+                    break;
+            }
+
+        },
+
+        basculer(){
+            this.actif = !this.actif;
+            ecrire(CLE_SONS, this.actif);
+            if(this.actif) this.jouer("coup");
+            peindreBoutonSons();
+        }
+
+    };
+
+    window.ChessSons = Sons;
+
+    function peindreBoutonSons(){
+
+        const b = $("#son-toggle");
+
+        if(!b) return;
+
+        b.setAttribute("aria-pressed", String(Sons.actif));
+        b.setAttribute("aria-label", Sons.actif
+            ? (en() ? "Mute sounds" : "Couper les sons")
+            : (en() ? "Turn sounds on" : "Activer les sons"));
+        b.title = b.getAttribute("aria-label");
+
+    }
+
+    function initSons(){
+
+        const b = $("#son-toggle");
+
+        if(b) b.addEventListener("click", () => Sons.basculer());
+
+        peindreBoutonSons();
+
+    }
+
+    /* =====================================================
+       GLISSER-DÉPOSER : sur tous les échiquiers jouables
+       Le geste rejoue les clics (case de départ, puis case
+       d'arrivée) : chaque échiquier garde ses propres règles.
+    ===================================================== */
+
+    function rendreGlissable(plateau){
+
+        if(plateau.dataset.glisser) return;
+
+        plateau.dataset.glisser = "1";
+
+        const SEUIL = 6;            // px avant de considérer un glisser
+        let geste = null;
+
+        const caseSous = (x, y) => {
+            const el = document.elementFromPoint(x, y);
+            const c = el && el.closest(".echiquier-case");
+            return c && plateau.contains(c) ? c : null;
+        };
+
+        const placer = (x, y) => {
+            if(!geste || !geste.fantome) return;
+            geste.fantome.style.transform = `translate(${x - geste.taille / 2}px, ${y - geste.taille / 2}px) scale(1.12)`;
+        };
+
+        const survol = c => {
+            if(geste.survol === c) return;
+            if(geste.survol) geste.survol.classList.remove("case-survol");
+            geste.survol = c;
+            if(c && c !== geste.depart) c.classList.add("case-survol");
+        };
+
+        const nettoyer = () => {
+            if(!geste) return;
+            if(geste.fantome) geste.fantome.remove();
+            if(geste.survol) geste.survol.classList.remove("case-survol");
+            $$(".drag-origine", plateau).forEach(c => c.classList.remove("drag-origine"));
+            plateau.classList.remove("en-glisser");
+            document.documentElement.classList.remove("drag-piece");
+            geste = null;
+        };
+
+        const commencer = e => {
+
+            const depart = geste.depart;
+            const piece = depart.querySelector("svg.piece");
+
+            if(!piece) { geste = null; return; }
+
+            // Sélectionne la pièce comme un clic (sauf si elle l'est déjà)
+            if(!depart.classList.contains("case-selectionnee")) depart.click();
+
+            // Pas sélectionnée : ce n'est pas une pièce jouable maintenant
+            if(!depart.classList.contains("case-selectionnee")){ geste = null; return; }
+
+            const taille = depart.getBoundingClientRect().width;
+            const fantome = piece.cloneNode(true);
+
+            fantome.removeAttribute("role");
+            fantome.removeAttribute("aria-label");
+            fantome.setAttribute("aria-hidden", "true");
+            fantome.classList.add("piece-fantome");
+            fantome.style.width = fantome.style.height = taille + "px";
+            document.body.appendChild(fantome);
+
+            geste.fantome = fantome;
+            geste.taille = taille;
+            geste.actif = true;
+
+            depart.classList.add("drag-origine");
+            plateau.classList.add("en-glisser");
+            document.documentElement.classList.add("drag-piece");
+
+            try{ plateau.setPointerCapture(e.pointerId); }catch(_){ /* déjà relâché */ }
+
+            placer(e.clientX, e.clientY);
+
+        };
+
+        plateau.addEventListener("pointerdown", e => {
+
+            if(e.button !== 0 || geste) return;
+
+            const depart = e.target.closest(".echiquier-case");
+
+            if(!depart || !depart.querySelector("svg.piece")) return;
+
+            // Souris : évite la sélection de texte pendant le geste
+            if(e.pointerType === "mouse") e.preventDefault();
+
+            geste = { depart, x: e.clientX, y: e.clientY, id: e.pointerId, actif: false };
+
+        });
+
+        plateau.addEventListener("pointermove", e => {
+
+            if(!geste || e.pointerId !== geste.id) return;
+
+            if(!geste.actif){
+                if(Math.hypot(e.clientX - geste.x, e.clientY - geste.y) < SEUIL) return;
+                commencer(e);
+                if(!geste) return;
+            }
+
+            e.preventDefault();
+            placer(e.clientX, e.clientY);
+            survol(caseSous(e.clientX, e.clientY));
+
+        });
+
+        const finir = e => {
+
+            if(!geste || e.pointerId !== geste.id) return;
+
+            if(!geste.actif){ geste = null; return; }   // simple clic : géré par "click"
+
+            const depart = geste.depart;
+            const cible = e.type === "pointerup" ? caseSous(e.clientX, e.clientY) : null;
+
+            nettoyer();
+
+            // Le "click" natif qui suit le geste ne doit pas rejouer un clic
+            plateau.dataset.ignorerClic = "1";
+            setTimeout(() => { delete plateau.dataset.ignorerClic; }, 0);
+
+            if(cible && cible !== depart) cible.click();
+
+        };
+
+        plateau.addEventListener("pointerup", finir);
+        plateau.addEventListener("pointercancel", finir);
+
+        // Bloque le clic natif émis juste après un glisser (phase de capture)
+        plateau.addEventListener("click", e => {
+            if(plateau.dataset.ignorerClic && e.isTrusted){ e.stopPropagation(); e.preventDefault(); }
+        }, true);
+
+    }
+
+    function initGlisser(){
+
+        $$(".echiquier-plateau.jouable").forEach(rendreGlissable);
+
+    }
+
     /* -------- Libellés ARIA traduits (data-i18n-aria) -------- */
 
     function traduireAria(){
@@ -1319,10 +1782,13 @@
         initPartie();
         initRush();
         initClavier();
+        initGlisser();
+        initSons();
         traduireAria();
 
         document.addEventListener("langue:change", () => {
             traduireAria();
+            peindreBoutonSons();
             rendrePartie();
             rendreRush();
         });

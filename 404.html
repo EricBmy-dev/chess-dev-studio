@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="robots" content="noindex">
+    <title>Page introuvable | Chess.dev Studio</title>
+    <script>
+        // GitHub Pages sert cette page pour toute adresse inconnue :
+        // on renvoie vers la page 404 du site (route #/introuvable).
+        (function(){
+            var seg = location.pathname.split("/").filter(Boolean);
+            var base = location.hostname.slice(-10) === "github.io" && seg.length ? "/" + seg[0] + "/" : "/";
+            location.replace(base + "#/introuvable");
+        })();
+    </script>
+</head>
+<body>
+    <p>Page introuvable. <a href="./">Retour à l'accueil de Chess.dev Studio</a>.</p>
+</body>
+</html>

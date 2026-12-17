@@ -474,35 +474,108 @@ const questionsQuiz = [
         question_en: "How many squares can a bishop move at once, along a clear diagonal?",
         reponses: ["1 case", "3 cases maximum", "Autant que la diagonale le permet", "2 cases"],
         reponses_en: ["1 square", "3 squares maximum", "As many as the diagonal allows", "2 squares"],
-        correcte: 2
+        correcte: 2,
+        explication: "Le fou glisse en diagonale d'autant de cases qu'il veut, tant que rien ne lui barre la route. Il reste donc toujours sur la même couleur de case.",
+        explication_en: "The bishop slides diagonally as far as it likes, as long as nothing blocks it. That is why it always stays on the same colour of square."
     },
     {
         question: "Quel est le seul coup permettant de déplacer deux pièces en même temps ?",
         question_en: "What is the only move that allows two pieces to move at the same time?",
         reponses: ["La promotion", "Le roque", "La prise en passant", "L'échec et mat"],
         reponses_en: ["Promotion", "Castling", "En passant", "Checkmate"],
-        correcte: 1
+        correcte: 1,
+        explication: "Au roque, le roi avance de deux cases vers une tour, puis la tour passe de l'autre côté du roi. Il met le roi à l'abri et active la tour en un seul coup.",
+        explication_en: "When castling, the king moves two squares towards a rook, then the rook jumps to the king's other side. It tucks the king away and activates the rook in one move."
     },
     {
         question: "Combien de points vaut approximativement une Dame, en valeur matérielle standard ?",
         question_en: "Roughly how many points is a Queen worth, in standard material value?",
         reponses: ["3 points", "5 points", "9 points", "12 points"],
         reponses_en: ["3 points", "5 points", "9 points", "12 points"],
-        correcte: 2
+        correcte: 2,
+        explication: "La dame vaut environ 9 points : elle cumule les déplacements de la tour (5) et du fou (3). Ce barème est un repère, la position compte aussi.",
+        explication_en: "The queen is worth about 9 points: she combines the moves of the rook (5) and the bishop (3). The scale is a guide; the position matters too."
     },
     {
         question: "Quelle pièce ne peut jamais reculer ?",
         question_en: "Which piece can never move backward?",
         reponses: ["Le Cavalier", "Le Pion", "La Tour", "Le Fou"],
         reponses_en: ["The Knight", "The Pawn", "The Rook", "The Bishop"],
-        correcte: 1
+        correcte: 1,
+        explication: "Le pion n'avance que vers l'avant et prend en diagonale. Arrivé sur la dernière rangée, il se transforme en une autre pièce : c'est la promotion.",
+        explication_en: "The pawn only moves forward and captures diagonally. When it reaches the last rank it turns into another piece: that is promotion."
     },
     {
         question: "Quelle ouverture commence par 1.e4 e5 2.Cf3 Cc6 3.Fb5 ?",
         question_en: "Which opening starts with 1.e4 e5 2.Nf3 Nc6 3.Bb5?",
         reponses: ["L'Italienne", "La Sicilienne", "L'Espagnole (Ruy Lopez)", "La Française"],
         reponses_en: ["The Italian", "The Sicilian", "The Spanish (Ruy Lopez)", "The French"],
-        correcte: 2
+        correcte: 2,
+        explication: "3.Fb5 met la pression sur le cavalier qui défend e5 : c'est la partie espagnole, nommée d'après Ruy López, un prêtre espagnol du XVIᵉ siècle. L'Italienne joue 3.Fc4.",
+        explication_en: "3.Bb5 pressures the knight that defends e5: this is the Spanish, named after Ruy López, a 16th-century Spanish priest. The Italian plays 3.Bc4."
+    },
+    {
+        question: "Combien de points vaut environ un cavalier ?",
+        question_en: "Roughly how many points is a knight worth?",
+        reponses: ["1 point", "3 points", "5 points", "9 points"],
+        reponses_en: ["1 point", "3 points", "5 points", "9 points"],
+        correcte: 1,
+        explication: "Le cavalier vaut environ 3 points, comme le fou. Le pion vaut 1, la tour 5 et la dame 9.",
+        explication_en: "A knight is worth about 3 points, like a bishop. A pawn is worth 1, a rook 5 and a queen 9."
+    },
+    {
+        question: "Qu'est-ce que le pat ?",
+        question_en: "What is stalemate?",
+        reponses: ["Le roi est en échec et ne peut pas s'en sortir", "Le joueur au trait n'a aucun coup légal, sans être en échec", "La même position revient trois fois", "Un joueur dépasse son temps"],
+        reponses_en: ["The king is in check and cannot escape", "The player to move has no legal move and is not in check", "The same position occurs three times", "A player runs out of time"],
+        correcte: 1,
+        explication: "Pat : aucun coup légal, mais pas d'échec. La partie est nulle, même avec beaucoup de matériel en plus. C'est une ressource classique pour sauver une finale perdue.",
+        explication_en: "Stalemate: no legal move, but no check. The game is a draw, even with a big material advantage. It is a classic way to save a lost endgame."
+    },
+    {
+        question: "Sur quelle case se place la dame blanche au début de la partie ?",
+        question_en: "Which square does the white queen start on?",
+        reponses: ["e1", "d1", "d8", "c1"],
+        reponses_en: ["e1", "d1", "d8", "c1"],
+        correcte: 1,
+        explication: "« La dame sur sa couleur » : la dame blanche part de la case blanche d1, la dame noire de la case noire d8, face à face.",
+        explication_en: "\"Queen on her colour\": the white queen starts on the light square d1, the black queen on the dark square d8, facing each other."
+    },
+    {
+        question: "Quand la prise en passant est-elle possible ?",
+        question_en: "When is en passant possible?",
+        reponses: ["Dès qu'un pion adverse est à côté du vôtre", "Juste après qu'un pion adverse a avancé de deux cases pour se placer à côté du vôtre", "Seulement sur la dernière rangée", "Quand le roi est en échec"],
+        reponses_en: ["Whenever an enemy pawn is next to yours", "Right after an enemy pawn has advanced two squares to land next to yours", "Only on the last rank", "When the king is in check"],
+        correcte: 1,
+        explication: "Votre pion prend comme si le pion adverse n'avait avancé que d'une case. Attention : c'est possible uniquement au coup qui suit, ensuite le droit est perdu.",
+        explication_en: "Your pawn captures as if the enemy pawn had moved only one square. Careful: it is only allowed on the very next move, after that the right is lost."
+    },
+    {
+        question: "Peut-on roquer pour sortir d'un échec ?",
+        question_en: "Can you castle to get out of check?",
+        reponses: ["Oui, toujours", "Non, jamais", "Seulement le petit roque", "Seulement si la tour n'a pas bougé"],
+        reponses_en: ["Yes, always", "No, never", "Only kingside", "Only if the rook has not moved"],
+        correcte: 1,
+        explication: "On ne roque ni en échec, ni en traversant ou en atteignant une case attaquée. Le roi et la tour concernée ne doivent pas avoir bougé, et les cases entre eux doivent être vides.",
+        explication_en: "You cannot castle while in check, nor through or onto an attacked square. The king and that rook must not have moved, and the squares between them must be empty."
+    },
+    {
+        question: "Qui fut le premier champion du monde officiel ?",
+        question_en: "Who was the first official world champion?",
+        reponses: ["Paul Morphy", "Wilhelm Steinitz", "Emanuel Lasker", "José Raúl Capablanca"],
+        reponses_en: ["Paul Morphy", "Wilhelm Steinitz", "Emanuel Lasker", "José Raúl Capablanca"],
+        correcte: 1,
+        explication: "Wilhelm Steinitz a remporté le premier championnat du monde officiel en 1886, face à Johannes Zukertort. Il a aussi posé les bases du jeu positionnel.",
+        explication_en: "Wilhelm Steinitz won the first official world championship in 1886, against Johannes Zukertort. He also laid the foundations of positional play."
+    },
+    {
+        question: "En quelle année Deep Blue a-t-il battu Garry Kasparov en match ?",
+        question_en: "In which year did Deep Blue beat Garry Kasparov in a match?",
+        reponses: ["1985", "1997", "2005", "2016"],
+        reponses_en: ["1985", "1997", "2005", "2016"],
+        correcte: 1,
+        explication: "En mai 1997 à New York, Deep Blue (IBM) a gagné le match revanche 3,5 à 2,5 : la première victoire d'un ordinateur sur un champion du monde en match.",
+        explication_en: "In May 1997 in New York, IBM's Deep Blue won the rematch 3.5 to 2.5: the first time a computer beat a reigning world champion in a match."
     }
 ];
 
@@ -564,11 +637,9 @@ function afficherQuestionQuiz(){
 
     const reponsesAffichees = estAnglais ? q.reponses_en : q.reponses;
 
-    const labelQuestion = estAnglais ? "Question" : "Question";
-
     conteneur.innerHTML = `
         <p class="quiz-progression">
-            ${labelQuestion} ${indexQuestionActuelle + 1} / ${questionsQuiz.length}
+            Question ${indexQuestionActuelle + 1} / ${questionsQuiz.length}
         </p>
         <h3 class="quiz-question">${texteQuestion}</h3>
         <div class="quiz-reponses">
@@ -578,17 +649,22 @@ function afficherQuestionQuiz(){
                 </button>
             `).join("")}
         </div>
+        <div class="quiz-explication" aria-live="polite" hidden></div>
     `;
 
     const boutonsReponses = conteneur.querySelectorAll(
         ".quiz-reponse-btn"
     );
 
+    const zoneExplication = conteneur.querySelector(".quiz-explication");
+
     boutonsReponses.forEach(bouton=>{
 
         bouton.addEventListener("click",()=>{
 
             const choisi = Number(bouton.dataset.index);
+
+            const juste = choisi === q.correcte;
 
             boutonsReponses.forEach(b=>{
 
@@ -602,7 +678,7 @@ function afficherQuestionQuiz(){
 
             });
 
-            if(choisi === q.correcte){
+            if(juste){
 
                 scoreQuiz++;
 
@@ -613,13 +689,42 @@ function afficherQuestionQuiz(){
 
             }
 
-            setTimeout(()=>{
+            // Explication, puis passage à la question suivante au choix du joueur
+            const derniere = indexQuestionActuelle === questionsQuiz.length - 1;
+
+            const verdict = juste
+                ? (estAnglais ? "Correct!" : "Bonne réponse !")
+                : (estAnglais ? "Not quite." : "Pas tout à fait.");
+
+            const texteSuivant = derniere
+                ? (estAnglais ? "See my score" : "Voir mon score")
+                : (estAnglais ? "Next question" : "Question suivante");
+
+            zoneExplication.className = "quiz-explication " + (juste ? "is-juste" : "is-faux");
+
+            zoneExplication.innerHTML = `
+                <p class="quiz-verdict">${verdict}</p>
+                <p>${estAnglais ? q.explication_en : q.explication}</p>
+                <button type="button" class="quiz-suivant">${texteSuivant} <span aria-hidden="true">→</span></button>
+            `;
+
+            zoneExplication.hidden = false;
+
+            const suivant = zoneExplication.querySelector(".quiz-suivant");
+
+            suivant.addEventListener("click",()=>{
 
                 indexQuestionActuelle++;
 
                 afficherQuestionQuiz();
 
-            },1200);
+                const premier = conteneur.querySelector(".quiz-reponse-btn, #quiz-recommencer");
+
+                if(premier) premier.focus({ preventScroll: true });
+
+            });
+
+            suivant.focus({ preventScroll: true });
 
         });
 
@@ -1168,11 +1273,11 @@ const traductionsEN = {
     "analyse-position-depart": "Starting position",
     "analyse-stockfish-bouton": "Analyze with Stockfish",
 
-    "analyse-astuce": "You can also play directly on the board: click a piece, then a destination square.",
+    "analyse-astuce": "You can also play directly on the board: drag a piece, or click it then its destination square. The orange arrow shows the next move played in the game; after an analysis, the green one shows the engine's choice.",
     "promotion-label": "Promote to:",
     "nav-puzzles": "Puzzles",
     "puzzle-title": "Tactical puzzles",
-    "puzzle-intro": "Choose a category, click a white piece, then play the requested move to solve the puzzle.",
+    "puzzle-intro": "Choose a category, then play the requested move (drag the piece or click) to solve the puzzle.",
     "puzzle-cat-mat1": "Mate in 1",
     "puzzle-cat-mat2": "Mate in 2",
     "puzzle-cat-tactique": "Tactic (Stockfish)",
@@ -2190,13 +2295,15 @@ function afficherPositionAnalyse(etat, dernierCoup){
 
         const carre = caseDiv.dataset.square;
 
-        caseDiv.classList.remove("derniere-de","derniere-a");
+        caseDiv.classList.remove("derniere-de","derniere-a","case-echec");
 
         const piece = etat.board[carre];
 
         caseDiv.innerHTML = piece
             ? htmlPiece(piece)
             : "";
+
+        if(piece && piece[1] === "K" && piece[0] === etat.turn && estEnEchec(etat, etat.turn)) caseDiv.classList.add("case-echec");
 
         if(dernierCoup){
 
@@ -2207,6 +2314,70 @@ function afficherPositionAnalyse(etat, dernierCoup){
         }
 
     });
+
+}
+
+/* -------- Flèches : meilleur coup du moteur / coup joué dans la partie -------- */
+
+let flecheMoteur = null;          // { fen, from, to }
+
+function centreCase(carre){
+
+    const f = "abcdefgh".indexOf(carre[0]);
+    const r = Number(carre[1]);
+
+    // Repère du plateau non retourné : le SVG tourne avec lui
+    return { x: (f + 0.5) * 12.5, y: (8 - r + 0.5) * 12.5 };
+
+}
+
+function svgFleche(from, to, classe){
+
+    const a = centreCase(from), b = centreCase(to);
+    const dx = b.x - a.x, dy = b.y - a.y;
+    const long = Math.hypot(dx, dy) || 1;
+    const ux = dx / long, uy = dy / long;
+
+    // Départ un peu décalé du centre, pointe au centre de la case d'arrivée
+    const x1 = a.x + ux * 3, y1 = a.y + uy * 3;
+    const x2 = b.x - ux * 4.2, y2 = b.y - uy * 4.2;
+
+    return `<g class="${classe}"><line x1="${x1.toFixed(2)}" y1="${y1.toFixed(2)}" x2="${x2.toFixed(2)}" y2="${y2.toFixed(2)}"/>` +
+        `<polygon points="${(b.x - ux * 0.6).toFixed(2)},${(b.y - uy * 0.6).toFixed(2)} ${(x2 - uy * 3.4).toFixed(2)},${(y2 + ux * 3.4).toFixed(2)} ${(x2 + uy * 3.4).toFixed(2)},${(y2 - ux * 3.4).toFixed(2)}"/></g>`;
+
+}
+
+function dessinerFlechesAnalyse(){
+
+    const plateau = document.getElementById("analyse-plateau");
+
+    if(!plateau) return;
+
+    let calque = plateau.querySelector(".fleches");
+
+    if(!calque){
+        calque = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+        calque.setAttribute("class", "fleches");
+        calque.setAttribute("viewBox", "0 0 100 100");
+        calque.setAttribute("aria-hidden", "true");
+        plateau.appendChild(calque);
+    }
+
+    const positions = AnalyseEtat.positions;
+    const actuelle = positions[AnalyseEtat.index];
+    const suivante = positions[AnalyseEtat.index + 1];
+
+    let html = "";
+
+    // Coup joué ensuite dans la partie (bleu)
+    if(suivante && suivante.coup) html += svgFleche(suivante.coup.from, suivante.coup.to, "fleche fleche--partie");
+
+    // Meilleur coup de Stockfish (vert), seulement pour cette position
+    if(flecheMoteur && actuelle && flecheMoteur.fen === actuelle.fen){
+        html += svgFleche(flecheMoteur.from, flecheMoteur.to, "fleche fleche--moteur");
+    }
+
+    calque.innerHTML = html;
 
 }
 
@@ -2292,6 +2463,8 @@ function mettreAJourAnalyse(){
     const actuelle = positions[AnalyseEtat.index];
 
     afficherPositionAnalyse(actuelle.etat, actuelle.coup);
+
+    dessinerFlechesAnalyse();
 
     const titre = document.getElementById("analyse-fen-affichee");
 
@@ -2468,11 +2641,24 @@ function analyserPositionActuelle(){
 
                 }
 
+                // Flèche mise à jour à chaque profondeur
+                const matchPv = ligne.match(/ pv ([a-h][1-8])([a-h][1-8])/);
+
+                if(matchPv && positions[AnalyseEtat.index].fen === fen){
+                    flecheMoteur = { fen, from: matchPv[1], to: matchPv[2] };
+                    dessinerFlechesAnalyse();
+                }
+
                 if(ligne.startsWith("bestmove")){
 
                     const partieBestmove = ligne.split(" ");
 
                     const coupUCI = partieBestmove[1] || "";
+
+                    if(/^[a-h][1-8][a-h][1-8]/.test(coupUCI)){
+                        flecheMoteur = { fen, from: coupUCI.slice(0, 2), to: coupUCI.slice(2, 4) };
+                        if(positions[AnalyseEtat.index].fen === fen) dessinerFlechesAnalyse();
+                    }
 
                     meilleurCoup = coupUCI;
 
@@ -2506,9 +2692,15 @@ function analyserPositionActuelle(){
                         ? ""
                         : (Number(meilleureEvaluation) >= 0 ? "eval-positive" : "eval-negative");
 
-                    resultatEl.innerHTML = estAnglais
+                    const aSuivant = !!positions[AnalyseEtat.index + 1];
+
+                    const legende = estAnglais
+                        ? `<span class="fleches-legende"><span class="pastille pastille--moteur"></span>Green arrow: engine's choice${aSuivant ? ' · <span class="pastille pastille--partie"></span>Orange: move played' : ""}</span>`
+                        : `<span class="fleches-legende"><span class="pastille pastille--moteur"></span>Flèche verte : choix du moteur${aSuivant ? ' · <span class="pastille pastille--partie"></span>Orange : coup joué' : ""}</span>`;
+
+                    resultatEl.innerHTML = (estAnglais
                         ? `Evaluation: <span class="${classeEval}">${meilleureEvaluation}</span><br>Best move: <strong>${meilleurCoup}</strong>`
-                        : `Évaluation : <span class="${classeEval}">${meilleureEvaluation}</span><br>Meilleur coup : <strong>${meilleurCoup}</strong>`;
+                        : `Évaluation : <span class="${classeEval}">${meilleureEvaluation}</span><br>Meilleur coup : <strong>${meilleurCoup}</strong>`) + legende;
 
                 }
 
@@ -3076,7 +3268,21 @@ const PUZZLES_MAT1 = [
     { fen:"8/8/8/8/8/K7/2R5/k7 w - - 0 1", theme:"Mat en 1 — Roi noir en a1", theme_en:"Mate in 1 — Black king on a1" },
     { fen:"8/8/8/8/8/K1R5/8/k7 w - - 0 1", theme:"Mat en 1 — Variante coin a1", theme_en:"Mate in 1 — a1 corner variation" },
     { fen:"8/8/8/8/8/R7/8/5K1k w - - 0 1", theme:"Mat en 1 — Roi noir en h1", theme_en:"Mate in 1 — Black king on h1" },
-    { fen:"8/8/8/8/R7/8/8/5K1k w - - 0 1", theme:"Mat en 1 — Variante coin h1", theme_en:"Mate in 1 — h1 corner variation" }
+    { fen:"8/8/8/8/R7/8/8/5K1k w - - 0 1", theme:"Mat en 1 — Variante coin h1", theme_en:"Mate in 1 — h1 corner variation" },
+
+    // Motifs de mat classiques, en position de partie
+    { fen:"6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1", theme:"Mat en 1 — Mat étouffé", theme_en:"Mate in 1 — Smothered mate" },
+    { fen:"8/4N1pk/8/3R4/8/8/6PP/6K1 w - - 0 1", theme:"Mat en 1 — Mat d'Anastasia", theme_en:"Mate in 1 — Anastasia's mate" },
+    { fen:"7k/1R6/5N2/8/8/8/8/K7 w - - 0 1", theme:"Mat en 1 — Mat arabe (tour et cavalier)", theme_en:"Mate in 1 — Arabian mate (rook and knight)" },
+    { fen:"2kr4/p2n4/8/8/5B2/8/4B3/6K1 w - - 0 1", theme:"Mat en 1 — Mat de Boden (deux fous)", theme_en:"Mate in 1 — Boden's mate (two bishops)" },
+    { fen:"3rkr2/8/8/8/8/8/Q7/6K1 w - - 0 1", theme:"Mat en 1 — Mat épaulette", theme_en:"Mate in 1 — Epaulette mate" },
+    { fen:"r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4", theme:"Mat en 1 — Coup du berger", theme_en:"Mate in 1 — Scholar's mate" },
+    { fen:"5rk1/5ppp/8/7Q/8/3B4/8/6K1 w - - 0 1", theme:"Mat en 1 — Dame et fou sur h7", theme_en:"Mate in 1 — Queen and bishop on h7" },
+    { fen:"7k/7p/8/8/7B/8/8/6RK w - - 0 1", theme:"Mat en 1 — Mat de Morphy", theme_en:"Mate in 1 — Morphy's mate" },
+    { fen:"4k3/5ppp/8/6B1/8/8/8/3R2K1 w - - 0 1", theme:"Mat en 1 — Mat de l'Opéra", theme_en:"Mate in 1 — Opera mate" },
+    { fen:"6k1/5p1p/5P1Q/8/8/8/8/6K1 w - - 0 1", theme:"Mat en 1 — Dame soutenue par un pion", theme_en:"Mate in 1 — Pawn-supported queen" },
+    { fen:"5rk1/5ppp/8/6NQ/8/8/8/6K1 w - - 0 1", theme:"Mat en 1 — Dame et cavalier sur h7", theme_en:"Mate in 1 — Queen and knight on h7" },
+    { fen:"6k1/5p1p/6p1/8/8/2Q5/1B6/6K1 w - - 0 1", theme:"Mat en 1 — Dame et fou sur la grande diagonale", theme_en:"Mate in 1 — Queen and bishop on the long diagonal" }
 
 ];
 
@@ -3098,7 +3304,12 @@ const PUZZLES_MAT2 = [
     { fen:"k7/4R3/8/K7/8/8/8/8 w - - 0 1", theme:"Mat en 2 — Coin a8, tour en e7", theme_en:"Mate in 2 — a8 corner, rook on e7" },
     { fen:"7k/8/4K3/8/8/8/8/1R6 w - - 0 1", theme:"Mat en 2 — Coin h8, tour en b1", theme_en:"Mate in 2 — h8 corner, rook on b1" },
     { fen:"8/3R4/8/8/K7/8/8/k7 w - - 0 1", theme:"Mat en 2 — Coin a1, tour en d7", theme_en:"Mate in 2 — a1 corner, rook on d7" },
-    { fen:"8/8/1R6/8/8/8/8/4K2k w - - 0 1", theme:"Mat en 2 — Coin h1, tour en b6", theme_en:"Mate in 2 — h1 corner, rook on b6" }
+    { fen:"8/8/1R6/8/8/8/8/4K2k w - - 0 1", theme:"Mat en 2 — Coin h1, tour en b6", theme_en:"Mate in 2 — h1 corner, rook on b6" },
+
+    // Combinaisons avec sacrifice
+    { fen:"5r1k/6pp/7N/3Q4/8/8/6PP/6K1 w - - 0 1", theme:"Mat en 2 — Legs de Philidor (mat étouffé)", theme_en:"Mate in 2 — Philidor's legacy (smothered mate)" },
+    { fen:"2r3k1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1", theme:"Mat en 2 — Tours doublées sur le couloir", theme_en:"Mate in 2 — Doubled rooks on the back rank" },
+    { fen:"7k/4N1pp/8/4R3/7Q/8/8/6K1 w - - 0 1", theme:"Mat en 2 — Sacrifice en h7 (Anastasia)", theme_en:"Mate in 2 — Sacrifice on h7 (Anastasia)" }
 
 ];
 
@@ -3113,7 +3324,10 @@ const PUZZLES_TACTIQUE = [
     { fen:"3r2k1/5ppp/8/8/8/5N2/5PPP/6K1 w - - 0 1", theme:"Tactique — Fourchette de cavalier (tour)", theme_en:"Tactic — Knight fork (rook)" },
     { fen:"6k1/3n1ppp/8/8/B7/8/5PPP/6K1 w - - 0 1", theme:"Tactique — Cavalier non défendu", theme_en:"Tactic — Undefended knight" },
     { fen:"r5k1/5ppp/8/8/8/8/1R3PPP/6K1 w - - 0 1", theme:"Tactique — Colonne ouverte", theme_en:"Tactic — Open file" },
-    { fen:"6k1/2q2ppp/8/8/4N3/8/5PPP/6K1 w - - 0 1", theme:"Tactique — Fourchette de cavalier (dame)", theme_en:"Tactic — Knight fork (queen)" }
+    { fen:"6k1/2q2ppp/8/8/4N3/8/5PPP/6K1 w - - 0 1", theme:"Tactique — Fourchette de cavalier (dame)", theme_en:"Tactic — Knight fork (queen)" },
+    { fen:"r3k3/pp6/8/1N6/8/8/PP6/4K3 w - - 0 1", theme:"Tactique — Fourchette royale", theme_en:"Tactic — Royal fork" },
+    { fen:"6q1/5k2/8/1B6/8/8/PP6/7K w - - 0 1", theme:"Tactique — Enfilade", theme_en:"Tactic — Skewer" },
+    { fen:"r5k1/6pp/8/8/8/8/5PPP/3Q2K1 w - - 0 1", theme:"Tactique — Double attaque de la dame", theme_en:"Tactic — Queen double attack" }
 
 ];
 
@@ -3305,6 +3519,8 @@ function changerCategoriePuzzle(categorie){
 
 function marquerReussitePuzzle(){
 
+    if(window.ChessSons) ChessSons.jouer("succes");
+
     puzzleResolu = true;
 
     const estAnglais = (typeof langueActuelle !== "undefined") && langueActuelle === "en";
@@ -3324,6 +3540,8 @@ function marquerReussitePuzzle(){
 }
 
 function marquerEchecPuzzleEtRecharger(messagePersonnalise){
+
+    if(window.ChessSons) ChessSons.jouer("erreur");
 
     const estAnglais = (typeof langueActuelle !== "undefined") && langueActuelle === "en";
 

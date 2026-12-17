@@ -4694,3 +4694,284 @@ body.dark-mode .sticker--white{ --st-shc:#0f0f0f; }
 .footer-github:focus-visible{
     color:var(--footer-accent);
 }
+
+/* =====================================================
+   V9 · Glisser-déposer des pièces
+===================================================== */
+
+.jouable .echiquier-case:has(.piece){
+    touch-action:none;          /* le doigt déplace la pièce, pas la page */
+}
+
+.piece-fantome{
+    position:fixed;
+    left:0;
+    top:0;
+    z-index:1000;
+    pointer-events:none;
+    filter:drop-shadow(3px 6px 4px rgba(0,0,0,.35));
+    will-change:transform;
+}
+
+.echiquier-case.drag-origine .piece{
+    opacity:.25;
+}
+
+.echiquier-plateau.en-glisser .echiquier-case:hover .piece{
+    transform:none;
+}
+
+.echiquier-case.case-survol{
+    box-shadow:inset 0 0 0 4px var(--ink);
+}
+
+.echiquier-case.case-survol.coup-possible{
+    box-shadow:inset 0 0 0 4px var(--ink), inset 0 0 0 100vmax var(--sq-select);
+}
+
+html.drag-piece,
+html.drag-piece *{
+    cursor:grabbing !important;
+}
+
+/* =====================================================
+   V9 · Flèches de l'analyse
+===================================================== */
+
+#analyse-plateau{
+    position:relative;
+}
+
+#analyse-plateau .fleches{
+    position:absolute;
+    inset:0;
+    width:100%;
+    height:100%;
+    pointer-events:none;
+    z-index:2;
+    overflow:visible;
+}
+
+.fleche line{
+    stroke-width:2.6;
+    stroke-linecap:round;
+}
+
+.fleche--moteur line{ stroke:#15a34a; }
+.fleche--moteur polygon{ fill:#15a34a; }
+.fleche--partie line{ stroke:#f26b1d; }
+.fleche--partie polygon{ fill:#f26b1d; }
+
+.fleche{
+    opacity:.82;
+}
+
+.fleches-legende{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:.35rem;
+    margin-top:.6rem;
+    font-size:.8rem;
+    opacity:.8;
+}
+
+.pastille{
+    display:inline-block;
+    width:.8rem;
+    height:.3rem;
+    border-radius:99px;
+}
+
+.pastille--moteur{ background:#15a34a; }
+.pastille--partie{ background:#f26b1d; }
+
+/* =====================================================
+   V9 · Explications du quiz
+===================================================== */
+
+.quiz-explication{
+    display:grid;
+    gap:.6rem;
+    justify-items:start;
+    padding:1.1rem 1.2rem;
+    border:2px solid var(--ink);
+    border-radius:var(--radius-sm);
+    border-left-width:8px;
+    line-height:1.5;
+    animation:quiz-apparait .35s var(--ease-out);
+}
+
+.quiz-explication.is-juste{ border-left-color:#2f9e1a; }
+.quiz-explication.is-faux{ border-left-color:#d9461f; }
+
+body.dark-mode .quiz-explication{
+    border-color:currentColor;
+}
+
+body.dark-mode .quiz-explication.is-juste{ border-left-color:#6fd34f; }
+body.dark-mode .quiz-explication.is-faux{ border-left-color:#ff8a66; }
+
+.quiz-verdict{
+    font-weight:900;
+    font-size:1.1rem;
+}
+
+.quiz-suivant{
+    min-height:46px;
+    margin-top:.3rem;
+    padding:.7rem 1.4rem;
+    border:2px solid var(--ink);
+    border-radius:999px;
+    background:var(--yellow);
+    color:var(--ink);
+    font-weight:800;
+    transition:transform .2s var(--ease-out), box-shadow .2s var(--ease-out);
+}
+
+.quiz-suivant:hover{
+    transform:translate(-2px,-2px);
+    box-shadow:3px 3px 0 var(--ink);
+}
+
+@keyframes quiz-apparait{
+    from{ opacity:0; transform:translateY(8px); }
+    to{ opacity:1; transform:none; }
+}
+
+@media (prefers-reduced-motion: reduce){
+    .quiz-explication{ animation:none; }
+}
+
+/* =====================================================
+   V9 · Partie à deux : pendule
+===================================================== */
+
+.partie-pendules{
+    display:grid;
+    grid-template-columns:1fr 1fr;
+    gap:.6rem;
+}
+
+.partie-pendules[hidden],
+.partie-reglage[hidden]{
+    display:none;
+}
+
+.partie-pendule{
+    display:flex;
+    align-items:baseline;
+    justify-content:space-between;
+    gap:.5rem;
+    margin:0;
+    padding:.6rem .9rem;
+    border:2px solid currentColor;
+    border-radius:var(--radius-sm);
+    font-weight:700;
+    transition:background-color .2s, color .2s;
+}
+
+.partie-pendule strong{
+    font-family:var(--f-display);
+    font-stretch:75%;
+    font-weight:900;
+    font-size:1.6rem;
+    line-height:1;
+    font-variant-numeric:tabular-nums;
+}
+
+.partie-pendule.is-active{
+    background:var(--ink);
+    border-color:var(--ink);
+    color:var(--yellow);
+}
+
+body.dark-mode .partie-pendule.is-active{
+    background:var(--yellow);
+    border-color:var(--yellow);
+    color:var(--ink);
+}
+
+.partie-pendule.is-active.is-low strong{
+    color:#ff6b4a;
+}
+
+body.dark-mode .partie-pendule.is-active.is-low strong{
+    color:#b3261e;
+}
+
+/* =====================================================
+   V9 · Bouton des sons
+===================================================== */
+
+body.dark-mode .icon-btn svg.icon-son{
+    transform:none;
+}
+
+#son-toggle .son-on{ display:none; }
+#son-toggle[aria-pressed="true"] .son-on{ display:inline; }
+#son-toggle[aria-pressed="true"] .son-off{ display:none; }
+
+/* =====================================================
+   V9 · Page introuvable (404)
+===================================================== */
+
+.nf{
+    display:grid;
+    justify-items:start;
+    align-content:center;
+    gap:1.2rem;
+    min-height:calc(100svh - 10rem);
+    padding:clamp(3rem, 8vw, 6rem) var(--gutter);
+}
+
+.nf .eyebrow{
+    color:var(--terra, #e4572e);
+}
+
+.nf-titre{
+    display:flex;
+    align-items:center;
+    margin:0;
+    font-family:var(--f-display);
+    font-stretch:62%;
+    font-weight:900;
+    font-size:clamp(9rem, 34vw, 26rem);
+    line-height:.8;
+    letter-spacing:-.03em;
+}
+
+.nf-piece{
+    width:.78em;
+    height:.78em;
+    margin:0 .02em;
+    fill:var(--yellow);
+    stroke:#0f0f0f;
+    stroke-width:1.4;
+    paint-order:stroke fill;
+    --pc-detail:#0f0f0f;
+    rotate:-12deg;
+    filter:drop-shadow(.05em .05em 0 #0f0f0f);
+}
+
+body.dark-mode .nf-piece{
+    filter:drop-shadow(.05em .05em 0 var(--paper, #f3efe6));
+}
+
+.nf-texte{
+    max-width:38ch;
+    margin:0;
+    font-size:clamp(1.1rem, 2.2vw, 1.5rem);
+    line-height:1.4;
+}
+
+.nf-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.7rem;
+    margin-top:.6rem;
+}
+
+body.dark-mode .nf .eyebrow{
+    color:var(--terra-light);
+}
