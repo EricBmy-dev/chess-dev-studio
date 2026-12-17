@@ -39,6 +39,9 @@
             "v9-partie-pgn-telecharger": "Download PGN",
             "v9-partie-ouverture": "Opening",
             "v10-partie-revoir": "Review the game",
+            "v10-tool-stats": "My stats",
+            "v10-stats-title": "My stats",
+            "v10-stats-intro": "Your streaks, puzzles, quizzes and games at a glance. Everything stays on this device: nothing is sent.",
             "v10-revue-titre": "Game review",
             "v10-revue-quitter": "Back to the game",
             "v10-revue-courbe": "Evaluation graph: up means White is better",
@@ -1957,6 +1960,8 @@
         const nouveau = rush.score > rush.record;
 
         if(nouveau){ rush.record = rush.score; ecrire(CLE_RECORD, rush.record); }
+
+        ecrire("chessdev-rush-parties", (Number(lire("chessdev-rush-parties", 0)) || 0) + 1);
 
         rush.message = raison;
         rush.arg = { score: rush.score, record: nouveau && rush.score > 0 };

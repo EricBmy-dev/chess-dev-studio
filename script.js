@@ -714,6 +714,8 @@ function afficherQuestionQuiz(){
 
             suivant.addEventListener("click",()=>{
 
+                if(derniere && window.ChessProgres) ChessProgres.noterQuiz(scoreQuiz, questionsQuiz.length);
+
                 indexQuestionActuelle++;
 
                 afficherQuestionQuiz();
@@ -3518,9 +3520,16 @@ function changerCategoriePuzzle(categorie){
 
 }
 
+// Puzzle déjà manqué une fois (pour le classement : seule la première tentative compte)
+let puzzleRateCle = null;
+
+const clePuzzleActuel = () => puzzleCategorie + ":" + puzzleIndex;
+
 function marquerReussitePuzzle(){
 
     if(window.ChessSons) ChessSons.jouer("succes");
+
+    if(window.ChessProgres) ChessProgres.noterPuzzle(puzzleCategorie, puzzleIndex, true, puzzleRateCle === clePuzzleActuel());
 
     puzzleResolu = true;
 
@@ -3543,6 +3552,10 @@ function marquerReussitePuzzle(){
 function marquerEchecPuzzleEtRecharger(messagePersonnalise){
 
     if(window.ChessSons) ChessSons.jouer("erreur");
+
+    if(window.ChessProgres && puzzleRateCle !== clePuzzleActuel()) ChessProgres.noterPuzzle(puzzleCategorie, puzzleIndex, false, false);
+
+    puzzleRateCle = clePuzzleActuel();
 
     const estAnglais = (typeof langueActuelle !== "undefined") && langueActuelle === "en";
 

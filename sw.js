@@ -3,7 +3,7 @@
    Stratégie : réseau en priorité, cache en secours (hors-ligne)
 ===================================================== */
 
-const NOM_CACHE = "chessdev-2353e0c3c9";
+const NOM_CACHE = "chessdev-397c0220f3";
 
 // Le moteur (≈ 7 Mo) a son propre cache, conservé d'une version à l'autre :
 // il est enregistré à sa première utilisation, puis servi hors ligne.
@@ -16,6 +16,7 @@ const RESSOURCES_ESSENTIELLES = [
     "./script.js",
     "./app.js",
     "./jeu.js",
+    "./progres.js",
     "./fonts/fonts.css",
     "./fonts/archivo-normal-latin.woff2",
     "./fonts/fraunces-italic-latin.woff2",

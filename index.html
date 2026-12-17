@@ -323,6 +323,7 @@
                 <a href="#/jouer/ouvertures" class="subnav-link" data-tool-link="ouvertures" data-i18n="nav-ouvertures">Ouvertures</a>
                 <a href="#/jouer/quiz" class="subnav-link" data-tool-link="quiz">Quiz</a>
                 <a href="#/jouer/pendule" class="subnav-link" data-tool-link="pendule" data-i18n="v7-tool-pendule">Pendule</a>
+                <a href="#/jouer/stats" class="subnav-link" data-tool-link="stats" data-i18n="v10-tool-stats">Mes stats</a>
             </div>
         </nav>
 
@@ -752,6 +753,18 @@
                 </div>
             </div>
         </section>
+
+        <!-- OUTIL : MES STATS -->
+        <section class="tool-panel" data-tool="stats" id="stats" aria-labelledby="stats-titre" hidden>
+            <header class="tool-head">
+                <span class="tool-num">08</span>
+                <h1 id="stats-titre" class="tool-title" data-i18n="v10-stats-title">Mes stats</h1>
+                <p class="tool-lead" data-i18n="v10-stats-intro">Vos séries, puzzles, quiz et parties, en un coup d'œil. Tout reste sur cet appareil : rien n'est envoyé.</p>
+            </header>
+            <div class="tool-window">
+                <div id="stats-contenu" class="stats-contenu" aria-live="polite"></div>
+            </div>
+        </section>
     </div>
 
     <!-- =====================================================
@@ -1110,6 +1123,7 @@
                     <a href="#/jouer/ouvertures" data-i18n="nav-ouvertures">Ouvertures</a>
                     <a href="#/jouer/quiz">Quiz</a>
                     <a href="#/jouer/pendule" data-i18n="v7-tool-pendule">Pendule</a>
+                    <a href="#/jouer/stats" data-i18n="v10-tool-stats">Mes stats</a>
                 </div>
                 <div>
                     <p class="eyebrow" data-i18n="v7-nav-apprendre">Apprendre</p>
@@ -1155,5 +1169,6 @@
     <script src="script.js"></script>
     <script src="jeu.js"></script>
     <script src="app.js"></script>
+    <script src="progres.js"></script>
 </body>
 </html>

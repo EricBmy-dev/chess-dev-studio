@@ -107,7 +107,7 @@ const ChessApp = (() => {
 
     const VIEWS = { home: "view-home", play: "view-play", learn: "view-learn", notfound: "view-404" };
 
-    const TOOLS = ["hub","partie","puzzles","rush","analyse","ouvertures","quiz","pendule"];
+    const TOOLS = ["hub","partie","puzzles","rush","analyse","ouvertures","quiz","pendule","stats"];
 
     const CHAPTERS = ["bases","histoire","ouvertures","champions","ia","bienfaits","ressources"];
 
@@ -431,6 +431,8 @@ const ChessApp = (() => {
         }
 
         updateMeta();
+
+        document.dispatchEvent(new CustomEvent("outil:affiche", { detail: tool }));
 
     }
 

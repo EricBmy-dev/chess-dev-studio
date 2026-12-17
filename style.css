@@ -5199,3 +5199,196 @@ body.dark-mode .revue-sym--gaffe{ color:#ff7a7a; }
     background:var(--ink);
     color:var(--paper, #fff);
 }
+
+/* =====================================================
+   V10 · Mes stats
+===================================================== */
+
+.stats-vide{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:.8rem 1.2rem;
+    margin:0 0 1.4rem;
+    font-size:1.05rem;
+}
+
+.stats-grille{
+    display:grid;
+    grid-template-columns:repeat(4, minmax(0, 1fr));
+    gap:1rem;
+}
+
+.stats-carte{
+    display:grid;
+    align-content:start;
+    gap:.45rem;
+    min-width:0;
+    padding:1.1rem 1.2rem;
+    border:2px solid var(--ink);
+    border-radius:var(--radius-sm);
+    background:var(--white);
+    color:#0f0f0f;
+    box-shadow:4px 4px 0 var(--ink);
+}
+
+.stats-carte--serie{ background:var(--yellow); }
+.stats-carte--puzzles{ background:var(--blue-soft); }
+
+.stats-carte--parties{
+    grid-column:span 2;
+}
+
+.stats-carte--recentes{
+    grid-column:span 2;
+}
+
+.stats-titre{
+    margin:0;
+    font-size:.75rem;
+    font-weight:800;
+    letter-spacing:.08em;
+    text-transform:uppercase;
+    opacity:.75;
+}
+
+.stats-titre--petit{
+    margin-top:.5rem;
+}
+
+.stats-grand{
+    display:flex;
+    align-items:baseline;
+    flex-wrap:wrap;
+    gap:.4rem;
+    margin:0;
+}
+
+.stats-grand strong{
+    font-size:clamp(2.2rem, 4vw, 3.2rem);
+    line-height:1;
+    font-variant-numeric:tabular-nums;
+}
+
+.stats-grand span{
+    font-weight:700;
+}
+
+.stats-sous{
+    margin:0;
+    font-size:.88rem;
+    opacity:.8;
+}
+
+.stats-vnd{
+    display:flex;
+    height:14px;
+    overflow:hidden;
+    border:2px solid var(--ink);
+    border-radius:99px;
+    background:#e6e2d8;
+}
+
+.stats-vnd i{
+    flex-grow:0;
+    flex-shrink:0;
+}
+
+.stats-vnd .v, .stats-legende .v{ background:#2fa84f; }
+.stats-vnd .n, .stats-legende .n{ background:#a9a59b; }
+.stats-vnd .d, .stats-legende .d{ background:#e0503a; }
+
+.stats-legende{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.3rem 1rem;
+    margin:0;
+    padding:0;
+    list-style:none;
+    font-size:.88rem;
+}
+
+.stats-legende i{
+    display:inline-block;
+    width:.7rem;
+    height:.7rem;
+    margin-right:.35rem;
+    border-radius:50%;
+}
+
+.stats-niveaux{
+    display:grid;
+    gap:.35rem;
+    margin:0;
+    padding:0;
+    list-style:none;
+    font-size:.88rem;
+}
+
+.stats-niveaux li{
+    display:grid;
+    grid-template-columns:5.5rem 1fr auto;
+    align-items:center;
+    gap:.6rem;
+}
+
+.stats-niv-barre{
+    height:8px;
+    overflow:hidden;
+    border-radius:99px;
+    background:#e6e2d8;
+}
+
+.stats-niv-barre i{
+    display:block;
+    height:100%;
+    background:var(--blue);
+}
+
+.stats-recentes{
+    display:grid;
+    gap:.3rem;
+    margin:0;
+    padding:0;
+    list-style:none;
+    font-size:.88rem;
+}
+
+.stats-recentes li{
+    display:grid;
+    grid-template-columns:7.5rem 1fr auto auto;
+    gap:.7rem;
+    align-items:center;
+    padding:.35rem .5rem;
+    border-radius:8px;
+    background:#f3f0e8;
+}
+
+.stats-recentes time{
+    opacity:.7;
+    font-variant-numeric:tabular-nums;
+}
+
+.stats-res{
+    font-weight:800;
+}
+
+.stats-recentes .is-win .stats-res{ color:#1d7a37; }
+.stats-recentes .is-loss .stats-res{ color:#b8321f; }
+.stats-recentes .is-draw .stats-res{ color:#5f5b52; }
+
+.stats-actions{
+    margin:1.4rem 0 0;
+    text-align:right;
+}
+
+@media (max-width: 1024px){
+    .stats-grille{ grid-template-columns:repeat(2, minmax(0, 1fr)); }
+}
+
+@media (max-width: 640px){
+    .stats-grille{ grid-template-columns:minmax(0, 1fr); }
+    .stats-carte--parties, .stats-carte--recentes{ grid-column:auto; }
+    .stats-recentes li{ grid-template-columns:6.8rem 1fr auto; gap:.5rem; }
+    .stats-recentes li > span:nth-child(3){ display:none; }
+}
