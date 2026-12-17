@@ -13,19 +13,20 @@ Le site a trois espaces : l'accueil, **Jouer** et **Apprendre**.
 
 | Outil | Description |
 |---|---|
-| **Partie** | Contre l'ordinateur (5 niveaux, moteur Stockfish) ou à deux sur le même écran, avec pendule, indice, nom de l'ouverture en direct, export PGN et revue de la partie (courbe d'évaluation, erreurs et gaffes). Toutes les règles sont gérées : roque, prise en passant, promotion, nulle. |
-| **Puzzles** | Plus de 160 puzzles (mats en 1 et en 2, tactiques vérifiées par Stockfish), filtrables par difficulté et par motif (mat du couloir, fourchette, clouage…), avec un classement du joueur façon Elo. La catégorie **Mes erreurs** reprend les erreurs relevées par la revue de vos parties, à revoir à intervalles espacés. Plus le puzzle du jour avec sa série de jours consécutifs et un bouton de partage. |
+| **Partie** | Contre l'ordinateur (5 niveaux, moteur Stockfish) à deux sur le même écran ou à distance contre un ami (connexion directe entre navigateurs), niveau Auto qui s'adapte à vos résultats, avec pendule, indice, nom de l'ouverture en direct, export PGN et revue de la partie (courbe d'évaluation, erreurs et gaffes). Toutes les règles sont gérées : roque, prise en passant, promotion, nulle. |
+| **Puzzles** | Plus de 1 000 puzzles (mats en 1 et en 2, tactiques, tous vérifiés par Stockfish), filtrables par difficulté et par motif (mat du couloir, fourchette, clouage…), avec un classement du joueur façon Elo. La catégorie **Mes erreurs** reprend les erreurs relevées par la revue de vos parties, à revoir à intervalles espacés. Plus le puzzle du jour avec sa série de jours consécutifs et un bouton de partage. |
 | **Rush** | 3 minutes, 3 vies, le plus de puzzles possible. Le record est conservé. |
 | **Analyse** | Chargement d'une partie (PGN ou FEN) et analyse par Stockfish : les trois meilleures lignes, avec leurs flèches. Lien de partage qui rouvre la position et les coups, export PGN standard, flèches et cercles au clic droit. |
-| **Ouvertures** | Les grandes ouvertures, coup par coup, sur un échiquier, et un **répertoire à réviser** : douze lignes (blancs et noirs) à rejouer de mémoire, qui reviennent à intervalles croissants jusqu'à être maîtrisées. |
+| **Ouvertures** | Les grandes ouvertures, coup par coup, sur un échiquier, et un **répertoire à réviser** : douze lignes (blancs et noirs) à rejouer de mémoire, qui reviennent à intervalles croissants jusqu'à être maîtrisées. Vous pouvez y ajouter vos propres lignes (saisies ou envoyées depuis l'analyse). |
 | **Quiz** | Un petit quiz pour vérifier ses bases. |
 | **Pendule** | Horloge d'échecs pour jouer à deux sur un vrai échiquier, avec le temps de départ réglable. |
 | **Finales** | Sept finales essentielles contre Stockfish à pleine force : mats avec la dame, la tour ou deux tours, l'opposition, la règle du carré, Lucena, et une défense à tenir. Jusqu'à trois étoiles par finale. |
-| **Mes stats** | Série du jour, classement puzzles, record du Rush, meilleur score au quiz, résultats des parties par niveau, erreurs à revoir, badges, et export ou import de toute la progression dans un fichier. |
+| **Vision** | Trois exercices chronométrés pour entraîner le regard : retrouver une case par son nom, claire ou foncée, et sauts de cavalier en un minimum de coups. |
+| **Mes stats** | Série du jour, classement puzzles avec sa courbe d'évolution, niveau estimé (Elo) contre l'ordinateur, record du Rush, meilleur score au quiz, résultats des parties par niveau, erreurs à revoir, badges, et export ou import de toute la progression dans un fichier. |
 
 ### Apprendre
 
-Un **parcours débutant** de dix leçons interactives (chacune se termine par un exercice), puis les bases (règles, pièces, notation), l'histoire, les ouvertures, les grands champions, l'IA aux échecs, les bienfaits du jeu et des ressources.
+Un **parcours débutant** de quinze leçons interactives (dont une série tactique : clouage, enfilade, découverte, sacrifice) (chacune se termine par un exercice), puis les bases (règles, pièces, notation), l'histoire, les ouvertures, les grands champions, l'IA aux échecs, les bienfaits du jeu et des ressources.
 
 ## Particularités
 
@@ -34,6 +35,7 @@ Un **parcours débutant** de dix leçons interactives (chacune se termine par un
 - **Aperçus de partage par page** : les liens comme `/jouer/puzzles/` ou `/apprendre/parcours/` ont leur propre titre, description et image (générés par `node outils/pages-partage.mjs`), puis renvoient vers la bonne page du site.
 - **Aucune requête externe** : polices, bibliothèques et moteur sont fournis avec le site.
 - **Clavier et lecteurs d'écran** : chaque échiquier se parcourt aux flèches, et les coups sont annoncés.
+- **Raccourcis clavier** : `?` affiche l'aide, `T` thème, `L` langue, `S` sons, `R` réglages. Annonces vocales des coups en option.
 - **Thème clair et sombre**, **français et anglais**.
 - **Réglages** (bouton en haut à droite) : couleurs de l'échiquier (bleu, bois, vert, gris), pièces contrastées, coordonnées, mode daltonien (bleu et orange au lieu de vert et rouge), volume des sons et animations réduites.
 - **Animations** avec GSAP. Elles sont réduites quand le système demande moins de mouvement, ou depuis les réglages.
@@ -59,6 +61,9 @@ index.html     Page unique : accueil, Jouer, Apprendre (routes par #/…)
 style.css      Styles (thèmes clair et sombre, responsive)
 script.js      Moteur d'échecs (règles, FEN, SAN), plateaux, puzzles, quiz, textes anglais
 jeu.js         Partie (ordinateur ou à deux), revue, Rush, accessibilité clavier
+duel.js        Partie à distance entre deux navigateurs (WebRTC, sans serveur)
+vision.js      Exercices de vision de l'échiquier
+puzzles-plus.js  Puzzles supplémentaires générés et vérifiés par Stockfish
 progres.js     Statistiques, badges, sauvegarde, erreurs à revoir, parcours d'apprentissage
 entrainement.js  Finales contre Stockfish, répertoire d'ouvertures
 reglages.js    Réglages d'affichage, de confort et de son

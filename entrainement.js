@@ -51,13 +51,23 @@
             "v11-ouv-mode": "Mode",
             "v11-ouv-explorer": "Explore",
             "v11-ouv-entrainer": "Train my repertoire",
+            "v13-niveau-auto": "Auto",
+            "v13-rep-ajout": "Add my own line",
+            "v13-rep-nom": "Name",
+            "v13-rep-nom-ph": "My line",
+            "v13-rep-camp": "Your side",
+            "v13-rep-blancs": "White",
+            "v13-rep-noirs": "Black",
+            "v13-rep-coups": "Moves (English notation, e.g. e4 e5 Nf3 Nc6)",
+            "v13-rep-ajouter": "Add to repertoire",
+            "v13-analyse-rep": "Add to repertoire",
             "v11-rep-intro": "Twelve main lines, White and Black. Play your side's moves from memory: the computer plays the other side. Each line comes back at growing intervals (1, 3, 7, 14 then 30 days) until it is mastered.",
             "v11-rep-reviser": "Review due lines",
             "v11-rep-board": "Repertoire board",
             "v11-rep-indice": "Show the move",
             "v11-rep-quitter": "Back to the list",
             "v11-bento-stats": "Streak, rating, badges and your saved progress.",
-            "v11-play-lead": "Nine tools, nothing to install. Pick a card and get going."
+            "v11-play-lead": "Ten tools, nothing to install. Pick a card and get going."
         });
     }
 
@@ -637,6 +647,62 @@
 
     const INTERVALLES = [1, 3, 7, 14, 30];
 
+    /* -------- Lignes personnelles (ajoutées par le joueur) -------- */
+
+    const CLE_PERSO = "chessdev-repertoire-perso";
+
+    function lirePerso(){
+        try{
+            const l = JSON.parse(localStorage.getItem(CLE_PERSO));
+            return Array.isArray(l) ? l.filter(x => x && x.id && x.coups && (x.camp === "w" || x.camp === "b")) : [];
+        }catch(e){ return []; }
+    }
+
+    function ecrirePerso(){
+        try{ localStorage.setItem(CLE_PERSO, JSON.stringify(LIGNES.filter(l => l.perso).map(({ id, camp, coups, fr, en, perso }) => ({ id, camp, coups, fr, en, perso })))); }catch(e){}
+    }
+
+    // Lit « 1. e4 e5 2. Nf3 » ou « e4 e5 Nf3 » et vérifie chaque coup sur l'échiquier
+    function lireCoupsTexte(texte){
+        const jetons = String(texte || "")
+            .replace(/\{[^}]*\}|\([^)]*\)|\$\d+/g, " ")
+            .replace(/\d+\s*\.(\.\.)?/g, " ")
+            .replace(/[…]/g, " ")
+            .split(/\s+/).filter(x => x && !/^(1-0|0-1|1\/2-1\/2|\*)$/.test(x));
+        let etat = positionInitiale();
+        const sans = [];
+        for(const j of jetons){
+            const coup = sanVersCoup(etat, j);
+            if(!coup) return { erreur: j };
+            sans.push(coupVersSAN(etat, coup, true));
+            etat = appliquerCoup(etat, coup);
+        }
+        return { sans };
+    }
+
+    function ajouterLignePerso(nom, camp, texte){
+        const r = lireCoupsTexte(texte);
+        const t = en() ? {
+            illisible: s => `Unreadable or illegal move: ${s}`,
+            court: "A line needs at least 4 moves (plies).",
+            long: "A line can have at most 40 moves (plies).",
+            ok: "Line added."
+        } : {
+            illisible: s => `Coup illisible ou illégal : ${s}`,
+            court: "Une ligne doit contenir au moins 4 demi-coups.",
+            long: "Une ligne ne peut pas dépasser 40 demi-coups.",
+            ok: "Ligne ajoutée."
+        };
+        if(r.erreur) return { ok: false, message: t.illisible(r.erreur) };
+        if(r.sans.length < 4) return { ok: false, message: t.court };
+        if(r.sans.length > 40) return { ok: false, message: t.long };
+        const titre = (nom || "").trim().slice(0, 60) || (en() ? "My line" : "Ma ligne");
+        const l = { id: "perso-" + Date.now().toString(36), camp, coups: r.sans.join(" "), fr: titre, en: titre, perso: true };
+        LIGNES.push(l);
+        ecrirePerso();
+        return { ok: true, message: t.ok, ligne: l };
+    }
+
     const CLE_REP = "chessdev-repertoire";
 
     // Coups de chaque ligne, calculés une fois : [{ etat (avant), coup }]
@@ -848,7 +914,7 @@
     function rendreRepertoire(){
 
         const racine = $("#repertoire");
-        if(!racine) return;
+        if(!racine || racine.hidden) return;
 
         const t = TR();
         const s = etatsLignes();
@@ -861,10 +927,13 @@
         $("#repertoire-liste").innerHTML = LIGNES.map(l => {
             const st = statutLigne(l, s);
             const libelle = st.type === "dans" ? t.dans(st.jours) : t[st.type];
-            return `<li><button type="button" class="rep-ligne" data-ligne="${l.id}">` +
+            const sl = s[l.id] || {};
+            const taux = sl.vues ? `<span class="rep-taux" title="${en() ? "Lines played without a mistake / attempts" : "Lignes sans faute / essais"}">${sl.reussites || 0}/${sl.vues}</span>` : "";
+            const suppr = l.perso ? `<button type="button" class="rep-suppr" data-suppr="${l.id}" aria-label="${en() ? "Delete this line" : "Supprimer cette ligne"}">✕</button>` : "";
+            return `<li class="${l.perso ? "rep-perso" : ""}"><button type="button" class="rep-ligne" data-ligne="${l.id}">` +
                 `<span class="rep-camp rep-camp--${l.camp}">${l.camp === "w" ? t.blancs : t.noirs}</span>` +
-                `<span class="rep-nom">${l[en() ? "en" : "fr"]}</span>` +
-                `<span class="rep-statut rep-statut--${st.type}">${libelle}</span></button></li>`;
+                `<span class="rep-nom">${echapperHtml(l[en() ? "en" : "fr"])}</span>${taux}` +
+                `<span class="rep-statut rep-statut--${st.type}">${libelle}</span></button>${suppr}</li>`;
         }).join("");
 
         if(!rep.ligne) return;
@@ -919,6 +988,19 @@
         rendreRepertoire();
     }
 
+    const echapperHtml = t => String(t).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
+
+    // Depuis l'analyse : préremplit le formulaire avec les coups de la partie
+    function proposerLigne(texte){
+        location.hash = "#/jouer/ouvertures";
+        changerModeOuvertures("entrainer");
+        const d = $("#rep-ajout");
+        if(d) d.open = true;
+        $("#rep-ajout-coups").value = texte;
+        const nom = $("#rep-ajout-nom");
+        if(nom && !nom.value) nom.focus();
+    }
+
     function changerModeOuvertures(mode){
         $$("[data-ouv-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.ouvMode === mode)));
         const explorer = $("#ouv-explorer");
@@ -934,17 +1016,31 @@
         const plateau = $("#repertoire-plateau");
         if(!racine || !plateau) return;
 
-        LIGNES.forEach(preparerLigne);
-
         construire(plateau, clicRepertoire);
 
         $$("[data-ouv-mode]").forEach(b => b.addEventListener("click", () => changerModeOuvertures(b.dataset.ouvMode)));
 
+        LIGNES.push(...lirePerso().map(l => Object.assign(l, { perso: true })));
+
         racine.addEventListener("click", e => {
+            const x = e.target.closest("[data-suppr]");
+            if(x){
+                const i = LIGNES.findIndex(l => l.id === x.dataset.suppr);
+                if(i >= 0){ LIGNES.splice(i, 1); ecrirePerso(); rendreRepertoire(); }
+                return;
+            }
             const b = e.target.closest("[data-ligne]");
             if(!b || !b.dataset.ligne) return;
             const l = LIGNES.find(x => x.id === b.dataset.ligne);
             if(l) ouvrirLigne(l);
+        });
+
+        $("#rep-ajout-valider").addEventListener("click", () => {
+            const r = ajouterLignePerso($("#rep-ajout-nom").value, $("#rep-ajout-camp").value, $("#rep-ajout-coups").value);
+            const m = $("#rep-ajout-message");
+            m.textContent = r.message;
+            m.className = "puzzle-message " + (r.ok ? "succes" : "erreur");
+            if(r.ok){ $("#rep-ajout-nom").value = ""; $("#rep-ajout-coups").value = ""; rendreRepertoire(); }
         });
 
         $("#repertoire-reviser").addEventListener("click", () => { const d = lignesDues(); if(d.length) ouvrirLigne(d[0]); });
@@ -953,7 +1049,7 @@
         $("#repertoire-rejouer").addEventListener("click", () => ouvrirLigne(rep.ligne));
 
         rep.etat = positionInitiale();
-        rendreRepertoire();
+        // Le répertoire n'est dessiné qu'à son ouverture (changerModeOuvertures)
 
         document.addEventListener("langue:change", rendreRepertoire);
 
@@ -995,6 +1091,6 @@
     if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
     else init();
 
-    window.ChessEntrainement = { FINALES, LIGNES, fin, rep, ouvrirFinale, ouvrirLigne, preparerLigne, chercher };
+    window.ChessEntrainement = { construire, peindre, gererClic, materielInsuffisant, proposerLigne, ajouterLignePerso, lireCoupsTexte, FINALES, LIGNES, fin, rep, ouvrirFinale, ouvrirLigne, preparerLigne, chercher };
 
 })();

@@ -5,7 +5,7 @@
 
    Routes :
      #/                         Accueil
-     #/jouer[/outil]            Espace Jouer  (partie, puzzles, rush, analyse, ouvertures, quiz, pendule, finales, stats)
+     #/jouer[/outil]            Espace Jouer  (partie, puzzles, rush, analyse, ouvertures, quiz, pendule, finales, vision, stats)
      #/apprendre[/chapitre]     Espace Apprendre (bases, histoire, ouvertures, champions, ia, bienfaits, ressources)
 ===================================================== */
 
@@ -114,7 +114,7 @@ const ChessApp = (() => {
 
     const VIEWS = { home: "view-home", play: "view-play", learn: "view-learn", notfound: "view-404" };
 
-    const TOOLS = ["hub","partie","puzzles","rush","analyse","ouvertures","quiz","pendule","finales","stats"];
+    const TOOLS = ["hub","partie","puzzles","rush","analyse","ouvertures","quiz","pendule","finales","vision","stats"];
 
     const CHAPTERS = ["parcours","bases","histoire","ouvertures","champions","ia","bienfaits","ressources"];
 
@@ -266,6 +266,14 @@ const ChessApp = (() => {
             history.replaceState(null, "", "#/jouer/analyse");
             if(typeof chargerLienAnalyse === "function" && document.getElementById("analyse-plateau") && typeof AnalyseEtat !== "undefined" && AnalyseEtat.positions.length) chargerLienAnalyse(params);
             else window.lienAnalyseEnAttente = params;
+        }
+
+        // Lien d'invitation à une partie à distance : le module duel.js prend le relais
+        if(route.tool === "partie" && route.params && route.params.has("duel")){
+            const code = route.params.get("duel");
+            history.replaceState(null, "", "#/jouer/partie");
+            if(window.ChessDuel) window.ChessDuel.rejoindre(code);
+            else window.duelEnAttente = code;
         }
 
     }

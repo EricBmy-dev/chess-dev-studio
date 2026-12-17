@@ -23,7 +23,8 @@
         coords: true,
         daltonien: false,
         animations: true,
-        volume: 70
+        volume: 70,
+        voix: false
     };
 
     if(typeof traductionsEN !== "undefined"){
@@ -46,7 +47,19 @@
             "v12-animations-aide": "Fully applied on the next page load",
             "v12-volume": "Sound volume",
             "v12-defaut": "Reset to defaults",
-            "v12-ok": "Done"
+            "v12-ok": "Done",
+            "v13-voix": "Spoken move announcements",
+            "v13-voix-aide": "Reads moves and explored squares aloud",
+            "v13-raccourcis": "Keyboard shortcuts",
+            "v13-k-aide": "Show this help",
+            "v13-k-theme": "Light or dark theme",
+            "v13-k-langue": "French or English",
+            "v13-k-sons": "Turn sounds on or off",
+            "v13-k-reglages": "Open the settings",
+            "v13-k-fleches": "Move between the squares of a board",
+            "v13-k-entree": "Pick up a piece, then choose its destination",
+            "v13-k-debut": "Jump to the edge of the rank",
+            "v13-k-echap": "Close a window"
         });
     }
 
@@ -77,6 +90,7 @@
         attribut("coords", reglages.coords ? null : "off");
         attribut("daltonien", reglages.daltonien ? "on" : null);
         attribut("animations", reglages.animations ? null : "off");
+        attribut("voix", reglages.voix ? "on" : null);
 
         if(window.ChessSons) window.ChessSons.volume = Math.max(0, Math.min(100, Number(reglages.volume) || 0)) / 100;
 
@@ -93,6 +107,7 @@
         if(champ("reglage-daltonien")) champ("reglage-daltonien").checked = reglages.daltonien;
         if(champ("reglage-animations")) champ("reglage-animations").checked = !reglages.animations;
         if(champ("reglage-volume")) champ("reglage-volume").value = reglages.volume;
+        if(champ("reglage-voix")) champ("reglage-voix").checked = reglages.voix;
 
     }
 
@@ -135,6 +150,7 @@
             else if(t.id === "reglage-coords") modifier("coords", t.checked);
             else if(t.id === "reglage-daltonien") modifier("daltonien", t.checked);
             else if(t.id === "reglage-animations") modifier("animations", !t.checked);
+            else if(t.id === "reglage-voix") modifier("voix", t.checked);
 
         });
 
@@ -147,6 +163,28 @@
                 if(window.ChessSons && window.ChessSons.actif) window.ChessSons.jouer("coup");
             });
         }
+
+        // Raccourcis clavier
+        const aide = document.getElementById("raccourcis");
+        const ouvrir = d => { if(d && !d.open) typeof d.showModal === "function" ? d.showModal() : d.setAttribute("open", ""); };
+
+        const lienAide = document.getElementById("raccourcis-ouvrir");
+        if(lienAide) lienAide.addEventListener("click", () => { dialogue.close(); ouvrir(aide); });
+
+        document.addEventListener("keydown", e => {
+            if(e.ctrlKey || e.metaKey || e.altKey) return;
+            const cible = e.target;
+            if(cible.closest && cible.closest("input, textarea, select, [contenteditable]")) return;
+            if(document.querySelector("dialog[open]")) return;
+            const touche = e.key.length === 1 ? e.key.toLowerCase() : e.key;
+            if(touche === "?"){ e.preventDefault(); ouvrir(aide); }
+            else if(touche === "t"){ const b = document.getElementById("theme-toggle"); if(b) b.click(); }
+            else if(touche === "l"){ const b = document.getElementById("lang-toggle"); if(b) b.click(); }
+            else if(touche === "s"){ const b = document.getElementById("son-toggle"); if(b) b.click(); }
+            else if(touche === "r"){ bouton.click(); }
+        });
+
+        if(aide) aide.addEventListener("click", e => { if(e.target === aide) aide.close(); });
 
         const defaut = document.getElementById("reglages-defaut");
 

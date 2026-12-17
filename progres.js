@@ -78,8 +78,14 @@
                     const attendu = 1 / (1 + Math.pow(10, (cote - p.puzzles.classement) / 400));
                     const k = p.puzzles.comptes < 30 ? 32 : 20;
                     delta = Math.round(k * ((reussi ? 1 : 0) - attendu));
+                    const avant = p.puzzles.classement;
                     p.puzzles.classement = Math.max(100, p.puzzles.classement + delta);
                     p.puzzles.comptes++;
+                    // Courbe du classement : un point par puzzle compté (150 derniers)
+                    const courbe = Array.isArray(p.puzzles.courbe) ? p.puzzles.courbe : (p.puzzles.courbe = []);
+                    if(!courbe.length) courbe.push([Date.now() - 1, avant]);
+                    courbe.push([Date.now(), p.puzzles.classement]);
+                    if(courbe.length > 150) courbe.splice(0, courbe.length - 150);
                 }
                 if(reussi){
                     p.puzzles.reussites++;
@@ -169,6 +175,12 @@
             sur: t => `sur ${t} puzzles`,
             premier: p => `${p} % trouvés du premier coup`,
             classement: "Classement",
+            eloEstime: e => `Niveau estimé : environ ${e} Elo (d'après vos parties contre l'ordinateur)`,
+            courbe: "Évolution",
+            courbeTitre: "Votre classement aux puzzles",
+            courbeVide: "Résolvez quelques puzzles : la courbe de votre classement apparaîtra ici.",
+            courbeAria: (n, a, b) => `Courbe du classement sur ${n} puzzles : de ${a} à ${b}`,
+            formeTitre: "Vos dernières parties",
             rush: "Puzzle Rush",
             rushRecord: "Record",
             rushParties: n => `${n} ${n > 1 ? "séries jouées" : "série jouée"}`,
@@ -220,6 +232,12 @@
             sur: t => `out of ${t} puzzles`,
             premier: p => `${p}% solved on the first try`,
             classement: "Rating",
+            eloEstime: e => `Estimated level: about ${e} Elo (from your games against the computer)`,
+            courbe: "Progress",
+            courbeTitre: "Your puzzle rating",
+            courbeVide: "Solve a few puzzles: your rating curve will show up here.",
+            courbeAria: (n, a, b) => `Rating curve over ${n} puzzles: from ${a} to ${b}`,
+            formeTitre: "Your latest games",
             rush: "Puzzle Rush",
             rushRecord: "Best",
             rushParties: n => `${n} ${n > 1 ? "runs" : "run"} played`,
@@ -425,6 +443,30 @@
         const badges = badgesObtenus();
         const nbBadges = badges.filter(b => b.ok).length;
 
+        const courbeSvg = (pts) => {
+            if(pts.length < 2) return `<p class="stats-sous">${t.courbeVide}</p>`;
+            const W = 900, H = 170, MX = 40, MY = 16;
+            const ys = pts.map(q => q[1]);
+            let lo = Math.min(...ys), hi = Math.max(...ys);
+            if(hi - lo < 40){ lo -= 20; hi += 20; }
+            const x = i => MX + (W - MX - 10) * i / (pts.length - 1);
+            const y = v => H - MY - (H - 2 * MY) * (v - lo) / (hi - lo);
+            const ligne = pts.map((q, i) => `${x(i).toFixed(1)},${y(q[1]).toFixed(1)}`).join(" ");
+            const aire = `${MX},${H - MY} ${ligne} ${x(pts.length - 1).toFixed(1)},${H - MY}`;
+            const dernier = pts[pts.length - 1];
+            const grad = [lo, Math.round((lo + hi) / 2), hi].map(v => `<text x="${MX - 6}" y="${(y(v) + 4).toFixed(1)}" text-anchor="end">${Math.round(v)}</text><line x1="${MX}" x2="${W - 10}" y1="${y(v).toFixed(1)}" y2="${y(v).toFixed(1)}"/>`).join("");
+            return `<svg class="stats-courbe" viewBox="0 0 ${W} ${H}" role="img" aria-label="${t.courbeAria(pts.length - 1, Math.round(pts[0][1]), Math.round(dernier[1]))}">
+                <g class="stats-courbe-grille">${grad}</g>
+                <polygon class="stats-courbe-aire" points="${aire}"/>
+                <polyline class="stats-courbe-ligne" points="${ligne}"/>
+                <circle class="stats-courbe-point" cx="${x(pts.length - 1).toFixed(1)}" cy="${y(dernier[1]).toFixed(1)}" r="5"><title>${Math.round(dernier[1])}</title></circle>
+            </svg>`;
+        };
+
+
+        const eloDonnee = lire("chessdev-elo", null);
+        const eloEstime = eloDonnee && eloDonnee.parties ? eloDonnee.elo : null;
+
         const pct = v => ordi.length ? (v / ordi.length * 100).toFixed(1) : 0;
 
         // Par niveau
@@ -444,6 +486,8 @@
             return `<li class="${cls}"><span class="stats-res">${t.res[h.resultat] || ""}</span><span>${echapper(adv)}</span><span>${t.coups(h.coups || 0)}</span><time datetime="${new Date(h.date).toISOString()}">${dateCourte(h.date)}</time></li>`;
         }).join("");
 
+        const forme = ordi.slice(-20).map(h => `<i class="forme-${h.resultat}" title="${t.res[h.resultat] || ""} · ${dateCourte(h.date)}"></i>`).join("");
+
         racine.innerHTML = `
             ${rien ? `<p class="stats-vide">${t.vide} <a class="btn btn-primary" href="#/jouer">${t.jouer} <span aria-hidden="true">↗</span></a></p>` : ""}
             <div class="stats-grille">
@@ -456,6 +500,11 @@
                     <h2 class="stats-titre">${t.puzzles}</h2>
                     <p class="stats-grand"><strong>${Math.round(p.puzzles.classement)}</strong> <span>${t.classement}</span></p>
                     <p class="stats-sous">${nbResolus} ${t.resolus(nbResolus)} ${t.sur(totalPuzzles())}${tauxPremier !== null ? " · " + t.premier(tauxPremier) : ""}</p>
+                </article>
+                <article class="stats-carte stats-carte--courbe">
+                    <h2 class="stats-titre">${t.courbeTitre}</h2>
+                    ${courbeSvg(Array.isArray(p.puzzles.courbe) ? p.puzzles.courbe : [])}
+                    ${forme ? `<p class="stats-sous">${t.formeTitre}</p><div class="stats-forme" role="img" aria-label="${t.formeTitre}">${forme}</div>` : ""}
                 </article>
                 <article class="stats-carte stats-carte--rush">
                     <h2 class="stats-titre">${t.rush}</h2>
@@ -478,6 +527,7 @@
                         <li><i class="n"></i>${t.nulles} <strong>${n}</strong></li>
                         <li><i class="d"></i>${t.defaites} <strong>${d}</strong></li>
                     </ul>
+                    ${eloEstime ? `<p class="stats-sous stats-elo">${t.eloEstime(eloEstime)}</p>` : ""}
                     ${niveaux ? `<h3 class="stats-titre stats-titre--petit">${t.parNiveau}</h3><ul class="stats-niveaux">${niveaux}</ul>` : ""}
                     <p class="stats-sous">${t.indices(indices)}${deux.length ? " · " + t.deux(deux.length) : ""}</p>
                 </article>
@@ -560,7 +610,7 @@
 
 /* =====================================================
    PARCOURS D'APPRENTISSAGE (espace Apprendre)
-   Dix leçons courtes, chacune terminée par un exercice
+   Quinze leçons courtes, chacune terminée par un exercice
 ===================================================== */
 
 (function(){
@@ -624,6 +674,31 @@
             id: "centre", type: "quiz", fen: DEPART, bonne: 0,
             fr: { titre: "Bien commencer une partie", texte: ["Trois principes pour l'ouverture : occuper le centre avec un pion, sortir ses cavaliers et ses fous, puis roquer.", "Évitez de sortir la dame trop tôt et de jouer plusieurs fois la même pièce."], question: "Quel premier coup suit le mieux ces principes ?", choix: ["e2-e4", "a2-a4", "h2-h4"], bravo: "e4 occupe le centre et libère la dame et le fou f1. C'est le coup le plus joué de l'histoire." },
             en: { titre: "Starting a game well", texte: ["Three opening principles: take the center with a pawn, develop your knights and bishops, then castle.", "Don't bring the queen out too early, and don't move the same piece twice."], question: "Which first move follows these principles best?", choix: ["e2-e4", "a2-a4", "h2-h4"], bravo: "e4 takes the center and frees the queen and the f1 bishop. It's the most played move in history." }
+        },
+        {
+            id: "clouage", type: "coup", fen: "4k3/8/4n3/8/3P4/8/8/4RK2 w - - 0 1", attendus: ["d4d5"],
+            fr: {"titre": "Le clouage", "texte": ["Une pièce clouée ne peut pas bouger sans exposer une pièce plus précieuse derrière elle, ici le roi. Elle devient une cible immobile.", "Attaquez-la avec un pion : elle ne peut pas s'enfuir."], "question": "Le cavalier e6 est cloué par la tour. Attaquez-le avec un pion pour le gagner.", "bravo": "Le pion attaque un cavalier cloué : il ne peut pas bouger et sera pris."},
+            en: {"titre": "The pin", "texte": ["A pinned piece cannot move without exposing a more valuable piece behind it, here the king. It becomes a sitting target.", "Attack it with a pawn: it cannot run away."], "question": "The knight on e6 is pinned by the rook. Attack it with a pawn to win it.", "bravo": "The pawn attacks a pinned knight: it cannot move and will be captured."}
+        },
+        {
+            id: "enfilade", type: "coup", fen: "8/8/8/8/q2k4/8/8/6KR w - - 0 1", attendus: ["h1h4"],
+            fr: {"titre": "L'enfilade", "texte": ["L'enfilade est l'inverse du clouage : on attaque la pièce la plus précieuse, qui doit s'écarter et laisse prendre la pièce placée derrière.", "Elle marche avec les pièces qui tirent de loin : tour, fou et dame."], "question": "Donnez échec au roi pour gagner ensuite la dame qui se trouve derrière lui.", "bravo": "Tour en h4 avec échec : le roi s'écarte, et la tour prend la dame."},
+            en: {"titre": "The skewer", "texte": ["A skewer is the reverse of a pin: you attack the most valuable piece, it has to step aside and you capture the piece behind it.", "It works with long-range pieces: rook, bishop and queen."], "question": "Check the king to win the queen standing behind it.", "bravo": "Rook to h4 with check: the king steps aside and the rook takes the queen."}
+        },
+        {
+            id: "decouverte", type: "coup", fen: "4k3/8/5q2/8/4N3/8/8/4RK2 w - - 0 1", attendus: ["e4f6"],
+            fr: {"titre": "L'attaque à la découverte", "texte": ["On déplace une pièce pour dévoiler l'attaque d'une pièce placée derrière elle. Si la pièce qui bouge fait aussi une menace, l'adversaire ne peut pas tout parer.", "Quand la découverte donne échec, c'est encore plus fort."], "question": "Le cavalier masque la tour. Prenez la dame avec le cavalier : le roi est en échec !", "bravo": "Cavalier prend la dame et la tour donne échec : la dame est gagnée."},
+            en: {"titre": "Discovered attack", "texte": ["You move a piece to unveil the attack of a piece standing behind it. If the moving piece also makes a threat, your opponent cannot meet both.", "When the discovery gives check, it is even stronger."], "question": "The knight hides the rook. Capture the queen with the knight: the king is in check!", "bravo": "The knight takes the queen and the rook gives check: the queen is won."}
+        },
+        {
+            id: "escalier", type: "mat", fen: "7k/R7/8/8/8/8/1R6/K7 w - - 0 1", 
+            fr: {"titre": "Le mat de l'escalier", "texte": ["Deux tours suffisent à mater : l'une coupe une rangée, l'autre donne échec sur la rangée suivante, et le roi n'a plus de case.", "On avance en « escalier » jusqu'au bord."], "question": "Trouvez le mat en un coup avec les deux tours.", "bravo": "Mat ! La tour a7 couvre la septième rangée, la tour b8 donne échec."},
+            en: {"titre": "The ladder mate", "texte": ["Two rooks are enough to mate: one cuts off a rank, the other checks on the next rank, and the king has nowhere to go.", "You advance like a staircase toward the edge."], "question": "Find the mate in one with the two rooks.", "bravo": "Mate! The a7 rook covers the seventh rank, the b8 rook gives check."}
+        },
+        {
+            id: "deviation", type: "coup", fen: "r5k1/5ppp/8/8/8/8/1Q3PPP/1R4K1 w - - 0 1", attendus: ["b2b8"],
+            fr: {"titre": "Sacrifier pour mater", "texte": ["Parfois on offre sa plus forte pièce pour détourner un défenseur. Ici la tour a8 garde la dernière rangée : si elle prend la dame, elle abandonne sa garde.", "Avant de sacrifier, vérifiez que le mat suit à tous les coups."], "question": "Sacrifiez la dame en b8 : si la tour prend, la tour b1 donne mat.", "bravo": "Dame en b8 ! Si Txb8, Txb8 est mat. Le roi est enfermé par ses propres pions."},
+            en: {"titre": "Sacrifice for mate", "texte": ["Sometimes you offer your strongest piece to deflect a defender. Here the a8 rook guards the back rank: if it takes the queen, it gives up that guard.", "Before sacrificing, check that mate follows every time."], "question": "Sacrifice the queen on b8: if the rook takes, the b1 rook mates.", "bravo": "Queen to b8! If ...Rxb8, Rxb8 is mate. The king is locked in by its own pawns."}
         }
     ];
 

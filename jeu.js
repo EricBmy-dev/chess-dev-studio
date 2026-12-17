@@ -44,7 +44,7 @@
             "v10-installer-texte": "Install the app (works offline)",
             "v10-ch-parcours": "Path",
             "v10-parcours-title": "Beginner path",
-            "v10-parcours-intro": "Ten two-minute lessons, from the board to the fork. Each ends with an exercise on the board or a question. Your progress is saved on this device.",
+            "v10-parcours-intro": "Fifteen two-minute lessons, from the board to tactics (fork, pin, skewer…). Each ends with an exercise on the board or a question. Your progress is saved on this device.",
             "v10-parcours-board": "Lesson board",
             "v10-puzzle-difficulte": "Difficulty",
             "v10-puzzle-tous": "All",
@@ -192,6 +192,32 @@
         indice: { skill: 20, depth: 12 },
         revue: { skill: 20, depth: 11 }
     };
+
+    /* -------- Niveau adaptatif : estimation de votre Elo contre les 5 niveaux -------- */
+
+    const CLE_ELO = "chessdev-elo";
+    const ELO_NIVEAU = { 1: 600, 2: 900, 3: 1300, 4: 1800, 5: 2300 };
+
+    const lireElo = () => {
+        const e = lire(CLE_ELO, null);
+        return e && typeof e.elo === "number" ? e : { elo: 1000, parties: 0 };
+    };
+
+    // Niveau le plus proche de votre estimation, un cran au-dessus pour progresser
+    function niveauAuto(){
+        const cible = lireElo().elo + 80;
+        return Number(Object.keys(ELO_NIVEAU).sort((a, b) => Math.abs(ELO_NIVEAU[a] - cible) - Math.abs(ELO_NIVEAU[b] - cible))[0]);
+    }
+
+    function majElo(niveau, resultat){
+        const e = lireElo();
+        const attendu = 1 / (1 + Math.pow(10, (ELO_NIVEAU[niveau] - e.elo) / 400));
+        const k = e.parties < 10 ? 48 : 24;
+        const score = resultat === "g" ? 1 : resultat === "n" ? 0.5 : 0;
+        ecrire(CLE_ELO, { elo: Math.max(300, Math.round(e.elo + k * (score - attendu))), parties: e.parties + 1 });
+    }
+
+    window.ChessElo = { lire: lireElo, niveauAuto, ELO_NIVEAU };
 
     const TXT = {
         fr: {
@@ -593,6 +619,7 @@
             joueur: partie.joueur,
             couleur: partie.couleurChoisie,
             niveau: partie.niveau,
+            auto: partie.auto,
             fin: partie.fin,
             mode: partie.mode,
             modeChoisi: partie.modeChoisi,
@@ -618,6 +645,7 @@
         partie.joueur = s.joueur === "b" ? "b" : "w";
         partie.couleurChoisie = ["w", "b", "x"].includes(s.couleur) ? s.couleur : partie.joueur;
         partie.niveau = NIVEAUX[s.niveau] ? s.niveau : 3;
+        partie.auto = s.auto === true;
         partie.fin = s.fin || null;
         partie.mode = s.mode === "deux" ? "deux" : "ordi";
         partie.modeChoisi = s.modeChoisi === "deux" ? "deux" : (s.modeChoisi === "ordi" ? "ordi" : partie.mode);
@@ -656,6 +684,7 @@
         moteurAnnuler();
 
         partie.mode = partie.modeChoisi;
+        if(partie.auto && partie.mode === "ordi") partie.niveau = niveauAuto();
         partie.joueur = partie.mode === "deux" ? "w"
             : partie.couleurChoisie === "x" ? (Math.random() < 0.5 ? "w" : "b") : partie.couleurChoisie;
         partie.horloge = partie.cadence
@@ -985,6 +1014,9 @@
     // La dernière position de la partie qui correspond à une ouverture connue
     function nomOuverture(positions = partie.positions){
 
+        // Position de départ : rien à reconnaître, on évite de construire l'index au chargement
+        if(positions.length < 2) return null;
+
         if(!indexOuvertures) construireIndexOuvertures();
 
         for(let i = positions.length - 1; i > 0; i--){
@@ -1185,6 +1217,8 @@
         });
 
         ecrire(CLE_HISTORIQUE, liste.slice(-300));
+
+        if(partie.mode === "ordi") majElo(partie.niveau, resultat);
 
         document.dispatchEvent(new CustomEvent("partie:terminee"));
 
@@ -1728,7 +1762,7 @@
         }
 
         // Réglages
-        $$(".partie-niveaux [data-niveau]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.niveau) === partie.niveau)));
+        $$(".partie-niveaux [data-niveau]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.niveau === "auto" ? !!partie.auto : (!partie.auto && Number(b.dataset.niveau) === partie.niveau))));
         $$(".partie-couleurs [data-couleur]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.couleur === partie.couleurChoisie)));
         $$(".partie-modes [data-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.mode === partie.modeChoisi)));
         $$(".partie-cadences [data-cadence]").forEach(b => b.setAttribute("aria-pressed", String(Number(b.dataset.cadence) === partie.cadence)));
@@ -1738,7 +1772,7 @@
         battreHorloge();
 
         const nom = $("#partie-niveau-nom");
-        if(nom) nom.textContent = t.niveau(partie.niveau, NIVEAUX[partie.niveau].nom[en() ? 1 : 0]);
+        if(nom) nom.textContent = (partie.auto ? (en() ? "Auto · " : "Auto · ") : "") + t.niveau(partie.niveau, NIVEAUX[partie.niveau].nom[en() ? 1 : 0]) + (partie.auto ? ` · Elo ≈ ${lireElo().elo}` : "");
 
         // Liste des coups
         const liste = $("#partie-coups");
@@ -1814,7 +1848,8 @@
         partie.fin = partie.fin || (partie.positions.length > 1 ? detecterFin() : null);
 
         $$(".partie-niveaux [data-niveau]").forEach(b => b.addEventListener("click", () => {
-            partie.niveau = Number(b.dataset.niveau);
+            partie.auto = b.dataset.niveau === "auto";
+            partie.niveau = partie.auto ? niveauAuto() : Number(b.dataset.niveau);
             sauver();
             rendrePartie();
         }));
@@ -2206,6 +2241,14 @@
 
         annonceur.textContent = "";
         setTimeout(() => { annonceur.textContent = texte; }, 30);
+
+        // Voix de synthèse, si activée dans les réglages (utile sans lecteur d'écran)
+        if(document.documentElement.dataset.voix === "on" && window.speechSynthesis){
+            speechSynthesis.cancel();
+            const u = new SpeechSynthesisUtterance(texte);
+            u.lang = en() ? "en-US" : "fr-FR";
+            speechSynthesis.speak(u);
+        }
 
     }
 

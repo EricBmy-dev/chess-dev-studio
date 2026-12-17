@@ -52,3 +52,14 @@ test("badges et sauvegarde : export puis import de la progression", async ({ pag
 
     await expect(page.evaluate(() => ChessProgres.importer('{"app":"autre"}', false))).rejects.toThrow();
 });
+
+test("niveau Auto : l'Elo estimé suit les résultats et choisit le niveau", async ({ page }) => {
+    await ouvrir(page, "/jouer/partie");
+    expect(await page.evaluate(() => ChessElo.niveauAuto())).toBe(2); // 1000 Elo de départ → niveau 2 (900) ou 3
+    await page.evaluate(() => localStorage.setItem("chessdev-elo", JSON.stringify({ elo: 1700, parties: 12 })));
+    expect(await page.evaluate(() => ChessElo.niveauAuto())).toBe(4);
+    await page.click('[data-niveau="auto"]');
+    await expect(page.locator("#partie-niveau-nom")).toContainText("Auto");
+    await expect(page.locator("#partie-niveau-nom")).toContainText("1700");
+    await expect(page.locator('[data-niveau="auto"]')).toHaveAttribute("aria-pressed", "true");
+});

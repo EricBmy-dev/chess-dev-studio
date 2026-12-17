@@ -24,7 +24,7 @@ test("parcours : une question puis un coup sur l'échiquier", async ({ page }) =
     await expect(page.locator("#parcours-titre")).toHaveText("Comment bougent les pièces");
     await jouer(page, "#parcours-plateau", "c3", "d5");
     await expect(page.locator("#parcours-retour")).toContainText("prend la dame");
-    await expect(page.locator("#parcours-progression")).toHaveText("2 / 10 leçons terminées");
+    await expect(page.locator("#parcours-progression")).toHaveText("2 / 15 leçons terminées");
 });
 
 test("répertoire : une ligne jouée sans faute revient dans un jour", async ({ page }) => {
@@ -61,4 +61,44 @@ test("finales : sept finales, la défense se joue avec les noirs", async ({ page
     await page.click('[data-finale="6"]');
     await expect(page.locator("#finale-plateau")).toHaveClass(/retourne/);
     await expect(page.locator("#finale-etat")).toContainText("0 / 20 coups tenus");
+});
+
+test("Vision : coordonnées, couleur de case et cavalier", async ({ page }) => {
+    await ouvrir(page, "/jouer/vision");
+    // Coordonnées : cliquer la case demandée marque un point
+    await page.click("#vision-demarrer");
+    const nom = (await page.locator("#vision-question").textContent()).replace("Trouvez ", "").trim();
+    await page.click(`#vision-plateau [data-square="${nom}"]`);
+    await expect(page.locator("#vision-score")).toHaveText("Score : 1");
+    // Couleur de case : la bonne réponse est reconnue
+    await page.click('[data-vision-mode="couleur"]');
+    await page.click("#vision-demarrer");
+    const q = (await page.locator("#vision-question").textContent()).split(" :")[0].trim();
+    const claire = await page.evaluate(sq => ChessVision.claire(sq), q);
+    await page.click(claire ? "#vision-claire" : "#vision-foncee");
+    await expect(page.locator("#vision-score")).toHaveText("Score : 1");
+    // Cavalier : la distance en sauts est exacte (a1 → b3 = 1, a1 → h8 = 6)
+    expect(await page.evaluate(() => [ChessVision.distanceCavalier("a1", "b3"), ChessVision.distanceCavalier("a1", "h8")])).toEqual([1, 6]);
+});
+
+test("répertoire : on ajoute sa propre ligne, elle s'entraîne et se supprime", async ({ page }) => {
+    await ouvrir(page, "/jouer/ouvertures");
+    await page.click('[data-ouv-mode="entrainer"]');
+    await page.locator("#rep-ajout summary").click();
+    await page.fill("#rep-ajout-nom", "Ma Vienne");
+    await page.fill("#rep-ajout-coups", "1. e4 e5 2. Nc3 Nf6 3. f4");
+    await page.click("#rep-ajout-valider");
+    await expect(page.locator("#rep-ajout-message")).toContainText("Ligne ajoutée");
+    await expect(page.locator(".rep-perso .rep-nom")).toHaveText("Ma Vienne");
+    // Un coup illégal est refusé
+    await page.fill("#rep-ajout-coups", "e4 e5 Ke3 Nf6");
+    await page.click("#rep-ajout-valider");
+    await expect(page.locator("#rep-ajout-message")).toContainText("illégal");
+    // Elle survit au rechargement puis se supprime
+    await page.reload();
+    await page.click('[data-ouv-mode="entrainer"]');
+    await expect(page.locator(".rep-perso")).toHaveCount(1);
+    await page.locator(".rep-perso").hover();
+    await page.click(".rep-suppr");
+    await expect(page.locator(".rep-perso")).toHaveCount(0);
 });

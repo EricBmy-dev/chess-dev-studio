@@ -342,6 +342,7 @@
                 <a href="#/jouer/quiz" class="subnav-link" data-tool-link="quiz">Quiz</a>
                 <a href="#/jouer/pendule" class="subnav-link" data-tool-link="pendule" data-i18n="v7-tool-pendule">Pendule</a>
                 <a href="#/jouer/finales" class="subnav-link" data-tool-link="finales" data-i18n="v11-tool-finales">Finales</a>
+                <a href="#/jouer/vision" class="subnav-link" data-tool-link="vision" data-i18n="v13-tool-vision">Vision</a>
                 <a href="#/jouer/stats" class="subnav-link" data-tool-link="stats" data-i18n="v10-tool-stats">Mes stats</a>
             </div>
         </nav>
@@ -354,7 +355,7 @@
                     <span class="line" data-i18n="v7-play-title1">Jouer</span>
                     <span class="line line--outline" data-i18n="v7-play-title2">S'entraîner</span>
                 </h1>
-                <p class="lead" data-i18n="v11-play-lead">Neuf outils, zéro installation. Choisissez une carte et lancez-vous.</p>
+                <p class="lead" data-i18n="v11-play-lead">Dix outils, zéro installation. Choisissez une carte et lancez-vous.</p>
                 <div class="play-floaters" aria-hidden="true">
                     <span class="floater floater--a"><svg class="sticker sticker--white" viewBox="0 0 45 45"><use href="#pc-n"/></svg></span>
                     <span class="floater floater--b"><svg class="sticker sticker--yellow" viewBox="0 0 45 45"><use href="#pc-k"/></svg></span>
@@ -419,8 +420,15 @@
                     <svg class="bento-sticker piece-sticker" viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-r"/></svg>
                     <span class="bento-go" aria-hidden="true">↗</span>
                 </a>
-                <a href="#/jouer/stats" class="bento-card bento-card--stats">
+                <a href="#/jouer/vision" class="bento-card bento-card--vision">
                     <span class="bento-num">09</span>
+                    <span class="bento-title" data-i18n="v13-tool-vision">Vision</span>
+                    <span class="bento-text" data-i18n="v13-bento-vision">Coordonnées, couleur des cases et sauts de cavalier : entraînez votre regard contre la montre.</span>
+                    <svg class="bento-sticker piece-sticker" viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-n"/></svg>
+                    <span class="bento-go" aria-hidden="true">↗</span>
+                </a>
+                <a href="#/jouer/stats" class="bento-card bento-card--stats">
+                    <span class="bento-num">10</span>
                     <span class="bento-title" data-i18n="v10-tool-stats">Mes stats</span>
                     <span class="bento-text" data-i18n="v11-bento-stats">Série, classement, badges et sauvegarde de votre progression.</span>
                     <span class="bento-go" aria-hidden="true">↗</span>
@@ -433,7 +441,7 @@
             <header class="tool-head">
                 <span class="tool-num">01</span>
                 <h1 id="puzzle-titre" class="tool-title" data-i18n="puzzle-title">Puzzles tactiques</h1>
-                <p class="tool-lead" data-i18n="puzzle-intro">Plus de 160 puzzles, du plus facile au plus difficile. Choisissez une catégorie, un niveau et un motif (fourchette, mat du couloir…), puis jouez le coup en faisant glisser la pièce ou en cliquant. Votre classement évolue à chaque première tentative, et vos propres erreurs reviennent pour être retravaillées.</p>
+                <p class="tool-lead" data-i18n="puzzle-intro">Plus de 1 000 puzzles, du plus facile au plus difficile. Choisissez une catégorie, un niveau et un motif (fourchette, mat du couloir…), puis jouez le coup en faisant glisser la pièce ou en cliquant. Votre classement évolue à chaque première tentative, et vos propres erreurs reviennent pour être retravaillées.</p>
             </header>
             <div class="tool-window">
                 <div class="segmented echiquier-selecteur" role="group" aria-label="Catégorie">
@@ -556,6 +564,7 @@
                         <fieldset class="partie-reglage partie-reglage--ordi">
                             <legend class="field-label" data-i18n="v8-partie-niveau">Niveau</legend>
                             <div class="segmented partie-niveaux" role="group">
+                                <button type="button" class="echiquier-onglet" data-niveau="auto" aria-pressed="false" title="Le niveau s'adapte à vos résultats" data-i18n="v13-niveau-auto">Auto</button>
                                 <button type="button" class="echiquier-onglet" data-niveau="1" aria-pressed="false">1</button>
                                 <button type="button" class="echiquier-onglet" data-niveau="2" aria-pressed="false">2</button>
                                 <button type="button" class="echiquier-onglet" data-niveau="3" aria-pressed="true">3</button>
@@ -594,6 +603,54 @@
                         </div>
                     </div>
                 </div>
+                <details class="duel" id="duel">
+                    <summary data-i18n="v13-duel-titre">Jouer à distance contre un ami</summary>
+                    <div class="duel-corps">
+                        <p class="duel-intro" data-i18n="v13-duel-intro">Connexion directe de navigateur à navigateur, sans serveur : vous vous échangez deux codes, puis la partie commence. Vous jouez les Blancs, votre ami les Noirs.</p>
+                        <div class="duel-etapes" id="duel-etapes">
+                            <label class="duel-option"><input type="checkbox" id="duel-internet"> <span data-i18n="v13-duel-internet">Jouer à travers Internet (contacte un serveur STUN public de Google pour trouver votre adresse)</span></label>
+                            <div class="control-row control-row--wrap">
+                                <button type="button" class="btn btn-primary btn-sm" id="duel-creer" data-i18n="v13-duel-creer">Inviter un ami</button>
+                            </div>
+                            <div id="duel-hote" hidden>
+                                <p class="field-label" data-i18n="v13-duel-hote-1">1. Envoyez ce lien à votre ami</p>
+                                <div class="duel-copie"><input type="text" id="duel-lien" class="rep-champ" readonly aria-label="Lien d'invitation" data-i18n-aria="v13-duel-lien"><button type="button" class="echiquier-btn" data-duel-copier="duel-lien" data-i18n="v13-duel-copier">Copier</button></div>
+                                <p class="field-label" data-i18n="v13-duel-hote-2">2. Collez ici le code qu'il vous renvoie</p>
+                                <textarea id="duel-reponse" class="rep-champ" rows="3" aria-label="Code de réponse" data-i18n-aria="v13-duel-reponse"></textarea>
+                                <button type="button" class="btn btn-primary btn-sm" id="duel-connecter" data-i18n="v13-duel-connecter">Connecter</button>
+                            </div>
+                            <div id="duel-invite" hidden>
+                                <p class="field-label" data-i18n="v13-duel-invite-1">Renvoyez ce code à votre ami</p>
+                                <div class="duel-copie"><textarea id="duel-code" class="rep-champ" rows="3" readonly aria-label="Code de réponse" data-i18n-aria="v13-duel-reponse"></textarea><button type="button" class="echiquier-btn" data-duel-copier="duel-code" data-i18n="v13-duel-copier">Copier</button></div>
+                            </div>
+                            <details class="duel-manuel">
+                                <summary data-i18n="v13-duel-manuel">J'ai reçu un code d'invitation</summary>
+                                <textarea id="duel-code-invitation" class="rep-champ" rows="3" aria-label="Code d'invitation" data-i18n-aria="v13-duel-code-inv"></textarea>
+                                <button type="button" class="btn btn-ghost btn-sm" id="duel-rejoindre" data-i18n="v13-duel-rejoindre">Rejoindre</button>
+                            </details>
+                        </div>
+                        <p id="duel-message" class="puzzle-message" aria-live="polite"></p>
+                        <div class="board-layout" id="duel-jeu" hidden>
+                            <div class="board-col">
+                                <div id="duel-plateau" class="echiquier-plateau jouable" role="group" aria-label="Échiquier de la partie à distance" data-i18n-aria="v13-duel-board"></div>
+                            </div>
+                            <div class="side-col">
+                                <p class="turn-hint" id="duel-etat" aria-live="polite"></p>
+                                <div id="duel-promotion" class="promotion-selecteur" hidden>
+                                    <p data-i18n="promotion-label">Promotion :</p>
+                                    <button data-piece="Q">♛</button>
+                                    <button data-piece="R">♜</button>
+                                    <button data-piece="B">♝</button>
+                                    <button data-piece="N">♞</button>
+                                </div>
+                                <div class="control-row control-row--wrap">
+                                    <button type="button" class="echiquier-btn" id="duel-abandon" data-i18n="v8-partie-abandon">Abandonner</button>
+                                    <button type="button" class="echiquier-btn" id="duel-quitter" data-i18n="v13-duel-quitter">Quitter</button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </details>
             </div>
         </section>
 
@@ -671,6 +728,7 @@
                             <button id="analyse-export-fen" class="echiquier-btn" data-i18n="analyse-export-fen">Copier FEN</button>
                             <button id="analyse-export-pgn" class="echiquier-btn" data-i18n="analyse-export-pgn">Exporter PGN</button>
                             <button id="analyse-lien" class="echiquier-btn" data-i18n="v11-analyse-lien">Copier le lien</button>
+                            <button id="analyse-repertoire" class="echiquier-btn" data-i18n="v13-analyse-rep">Ajouter au répertoire</button>
                         </div>
                         <p id="analyse-copie-confirmation" class="analyse-copie-confirmation" hidden aria-live="polite"></p>
                         <p class="hint analyse-annot-aide" data-i18n="v11-analyse-annot">Astuce : clic droit sur l'échiquier pour tracer une flèche (en glissant) ou entourer une case. Maj pour le vert, Alt pour le bleu ; un clic gauche efface tout.</p>
@@ -755,6 +813,19 @@
                             <button type="button" class="btn btn-primary btn-sm" id="repertoire-reviser" data-i18n="v11-rep-reviser">Réviser les lignes du jour</button>
                         </div>
                         <ul class="repertoire-liste" id="repertoire-liste"></ul>
+                        <details class="rep-ajout" id="rep-ajout">
+                            <summary data-i18n="v13-rep-ajout">Ajouter ma propre ligne</summary>
+                            <div class="rep-ajout-corps">
+                                <label class="field-label" for="rep-ajout-nom" data-i18n="v13-rep-nom">Nom</label>
+                                <input type="text" id="rep-ajout-nom" class="rep-champ" maxlength="60" data-i18n-placeholder="v13-rep-nom-ph" placeholder="Ma ligne">
+                                <label class="field-label" for="rep-ajout-camp" data-i18n="v13-rep-camp">Votre camp</label>
+                                <select id="rep-ajout-camp" class="rep-champ"><option value="w" data-i18n="v13-rep-blancs">Blancs</option><option value="b" data-i18n="v13-rep-noirs">Noirs</option></select>
+                                <label class="field-label" for="rep-ajout-coups" data-i18n="v13-rep-coups">Coups (notation anglaise, ex. e4 e5 Nf3 Nc6)</label>
+                                <textarea id="rep-ajout-coups" class="rep-champ" rows="3" placeholder="1. e4 e5 2. Nf3 Nc6 3. Bb5 a6"></textarea>
+                                <button type="button" class="btn btn-primary btn-sm" id="rep-ajout-valider" data-i18n="v13-rep-ajouter">Ajouter au répertoire</button>
+                                <p class="puzzle-message" id="rep-ajout-message" aria-live="polite"></p>
+                            </div>
+                        </details>
                     </div>
                     <div class="board-layout" id="repertoire-seance" hidden>
                         <div class="board-col">
@@ -881,9 +952,51 @@
         </section>
 
         <!-- OUTIL : MES STATS -->
-        <section class="tool-panel" data-tool="stats" id="stats" aria-labelledby="stats-titre" hidden>
+        <!-- OUTIL : VISION -->
+        <section class="tool-panel" data-tool="vision" id="vision" aria-labelledby="vision-titre" hidden>
             <header class="tool-head">
                 <span class="tool-num">09</span>
+                <h1 id="vision-titre" class="tool-title" data-i18n="v13-vision-title">Vision de l'échiquier</h1>
+                <p class="tool-lead" data-i18n="v13-vision-intro">Trois exercices courts pour voir l'échiquier sans réfléchir : retrouver une case par son nom, distinguer claire et foncée, et faire sauter un cavalier à travers le plateau.</p>
+            </header>
+            <div class="tool-window">
+                <div class="vision board-layout">
+                    <div class="board-col">
+                        <div id="vision-plateau" class="echiquier-plateau vision-plateau" role="group" aria-label="Échiquier d'entraînement" data-i18n-aria="v13-vision-board"></div>
+                    </div>
+                    <div class="side-col">
+                        <div class="vision-modes" role="group" aria-label="Exercice">
+                            <button type="button" class="echiquier-onglet" data-vision-mode="coords" aria-pressed="true" data-i18n="v13-vision-coords">Coordonnées</button>
+                            <button type="button" class="echiquier-onglet" data-vision-mode="couleur" aria-pressed="false" data-i18n="v13-vision-couleur">Couleur de case</button>
+                            <button type="button" class="echiquier-onglet" data-vision-mode="cavalier" aria-pressed="false" data-i18n="v13-vision-cavalier">Cavalier</button>
+                        </div>
+                        <p class="vision-aide" data-vision-aide="coords" data-i18n="v13-vision-aide-coords">Un nom de case apparaît : cliquez-la sur l'échiquier avant la fin du temps.</p>
+                        <p class="vision-aide" data-vision-aide="couleur" data-i18n="v13-vision-aide-couleur" hidden>Un nom de case apparaît : est-elle claire ou foncée ? (flèches gauche et droite du clavier)</p>
+                        <p class="vision-aide" data-vision-aide="cavalier" data-i18n="v13-vision-aide-cavalier" hidden>Amenez le cavalier sur la case cible en un minimum de sauts. Chemin parfait : 2 points, plus long : 1.</p>
+                        <div class="vision-vue" role="group" aria-label="Orientation">
+                            <button type="button" class="echiquier-btn" data-vision-vue="w" aria-pressed="true" data-i18n="v13-vision-blancs">Vue des Blancs</button>
+                            <button type="button" class="echiquier-btn" data-vision-vue="b" aria-pressed="false" data-i18n="v13-vision-noirs">Vue des Noirs</button>
+                        </div>
+                        <p id="vision-question" class="vision-question" aria-live="polite"></p>
+                        <div class="vision-stats">
+                            <span id="vision-temps" class="vision-chip"></span>
+                            <span id="vision-score" class="vision-chip"></span>
+                            <span id="vision-record" class="vision-chip"></span>
+                            <span id="vision-retour" class="vision-retour" aria-live="polite"></span>
+                        </div>
+                        <div class="vision-actions">
+                            <button type="button" class="btn btn-primary" id="vision-demarrer" data-i18n="v13-vision-demarrer">Démarrer</button>
+                            <button type="button" class="btn btn-ghost vision-rep" id="vision-claire" data-i18n="v13-vision-claire" hidden>Claire</button>
+                            <button type="button" class="btn btn-ghost vision-rep" id="vision-foncee" data-i18n="v13-vision-foncee" hidden>Foncée</button>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <section class="tool-panel" data-tool="stats" id="stats" aria-labelledby="stats-titre" hidden>
+            <header class="tool-head">
+                <span class="tool-num">10</span>
                 <h1 id="stats-titre" class="tool-title" data-i18n="v10-stats-title">Mes stats</h1>
                 <p class="tool-lead" data-i18n="v10-stats-intro">Vos séries, puzzles, quiz et parties, en un coup d'œil. Tout reste sur cet appareil : rien n'est envoyé.</p>
             </header>
@@ -941,7 +1054,7 @@
             <header class="chapter-head">
                 <span class="chapter-num">00</span>
                 <h2 id="ch-parcours-title" class="chapter-title" data-i18n="v10-parcours-title">Parcours débutant</h2>
-                <p class="chapter-lead" data-i18n="v10-parcours-intro">Dix leçons de deux minutes, de l'échiquier à la fourchette. Chacune se termine par un exercice sur l'échiquier ou une question. Votre progression est gardée sur cet appareil.</p>
+                <p class="chapter-lead" data-i18n="v10-parcours-intro">Quinze leçons de deux minutes, de l'échiquier aux tactiques (fourchette, clouage, enfilade…). Chacune se termine par un exercice sur l'échiquier ou une question. Votre progression est gardée sur cet appareil.</p>
             </header>
             <div class="chapter-body parcours">
                 <div class="parcours-suivi">
@@ -1288,6 +1401,7 @@
                     <a href="#/jouer/quiz">Quiz</a>
                     <a href="#/jouer/pendule" data-i18n="v7-tool-pendule">Pendule</a>
                     <a href="#/jouer/finales" data-i18n="v11-tool-finales">Finales</a>
+                    <a href="#/jouer/vision" data-i18n="v13-tool-vision">Vision</a>
                     <a href="#/jouer/stats" data-i18n="v10-tool-stats">Mes stats</a>
                 </div>
                 <div>
@@ -1356,22 +1470,48 @@
                 <legend data-i18n="v12-legende-confort">Confort</legend>
                 <label class="reglages-ligne"><span><span data-i18n="v12-daltonien">Mode daltonien</span><small data-i18n="v12-daltonien-aide">Bleu et orange au lieu de vert et rouge</small></span><input type="checkbox" id="reglage-daltonien"></label>
                 <label class="reglages-ligne"><span><span data-i18n="v12-animations">Réduire les animations</span><small data-i18n="v12-animations-aide">Complet au prochain chargement de la page</small></span><input type="checkbox" id="reglage-animations"></label>
+                <label class="reglages-ligne"><span><span data-i18n="v13-voix">Annonces vocales des coups</span><small data-i18n="v13-voix-aide">Lit à voix haute les coups joués et les cases explorées</small></span><input type="checkbox" id="reglage-voix"></label>
                 <label class="reglages-ligne"><span data-i18n="v12-volume">Volume des sons</span><input type="range" id="reglage-volume" min="0" max="100" step="5" value="70"></label>
             </fieldset>
             <div class="reglages-pied">
                 <button type="button" class="btn btn-ghost btn-sm" id="reglages-defaut" data-i18n="v12-defaut">Valeurs par défaut</button>
+                <button type="button" class="btn btn-ghost btn-sm" id="raccourcis-ouvrir" data-i18n="v13-raccourcis">Raccourcis clavier</button>
                 <button class="btn btn-primary btn-sm" value="fermer" data-i18n="v12-ok">Terminé</button>
             </div>
+        </form>
+    </dialog>
+
+    <dialog id="raccourcis" class="reglages" aria-labelledby="raccourcis-titre">
+        <form method="dialog" class="reglages-corps">
+            <div class="reglages-tete">
+                <h2 id="raccourcis-titre" data-i18n="v13-raccourcis">Raccourcis clavier</h2>
+                <button class="icon-btn" value="fermer" aria-label="Fermer" data-i18n-aria="v12-fermer">✕</button>
+            </div>
+            <dl class="raccourcis-liste">
+                <div><dt><kbd>?</kbd></dt><dd data-i18n="v13-k-aide">Afficher cette aide</dd></div>
+                <div><dt><kbd>T</kbd></dt><dd data-i18n="v13-k-theme">Thème clair ou sombre</dd></div>
+                <div><dt><kbd>L</kbd></dt><dd data-i18n="v13-k-langue">Français ou anglais</dd></div>
+                <div><dt><kbd>S</kbd></dt><dd data-i18n="v13-k-sons">Sons activés ou coupés</dd></div>
+                <div><dt><kbd>R</kbd></dt><dd data-i18n="v13-k-reglages">Ouvrir les réglages</dd></div>
+                <div><dt><kbd>←</kbd> <kbd>→</kbd> <kbd>↑</kbd> <kbd>↓</kbd></dt><dd data-i18n="v13-k-fleches">Parcourir les cases d'un échiquier</dd></div>
+                <div><dt><kbd>Entrée</kbd> / <kbd>Espace</kbd></dt><dd data-i18n="v13-k-entree">Sélectionner une pièce, puis sa case d'arrivée</dd></div>
+                <div><dt><kbd>Début</kbd> / <kbd>Fin</kbd></dt><dd data-i18n="v13-k-debut">Aller au bord de la rangée</dd></div>
+                <div><dt><kbd>Échap</kbd></dt><dd data-i18n="v13-k-echap">Fermer une fenêtre</dd></div>
+            </dl>
+            <div class="reglages-pied"><button class="btn btn-primary btn-sm" value="fermer" data-i18n="v12-ok">Terminé</button></div>
         </form>
     </dialog>
 
     <script src="vendor/gsap.min.js" defer></script>
     <script src="vendor/ScrollTrigger.min.js" defer></script>
     <script src="script.js" defer></script>
+    <script src="puzzles-plus.js" defer></script>
     <script src="jeu.js" defer></script>
     <script src="app.js" defer></script>
     <script src="progres.js" defer></script>
     <script src="entrainement.js" defer></script>
+    <script src="vision.js" defer></script>
+    <script src="duel.js" defer></script>
     <script src="reglages.js" defer></script>
 </body>
 </html>

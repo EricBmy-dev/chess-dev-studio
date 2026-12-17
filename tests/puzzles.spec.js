@@ -65,7 +65,9 @@ test("le filtre de difficulté réduit la liste", async ({ page }) => {
 test("filtre par motif : seuls les puzzles du motif choisi restent", async ({ page }) => {
     await ouvrir(page, "/jouer/puzzles");
     const options = await page.locator("#puzzle-motif option").allInnerTexts();
-    expect(options[0]).toBe("Tous les motifs (86)");
+    expect(options[0]).toMatch(/^Tous les motifs \(\d+\)$/);
+    const total = Number(options[0].match(/\((\d+)\)/)[1]);
+    expect(total).toBeGreaterThan(300);
     expect(options.some(o => o.startsWith("Mat du couloir"))).toBe(true);
     await page.selectOption("#puzzle-motif", "cavalier");
     await expect(page.locator("#puzzle-compteur")).toHaveText(/^1 \/ (\d+)$/);

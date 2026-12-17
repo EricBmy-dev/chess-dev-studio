@@ -1280,7 +1280,7 @@ const traductionsEN = {
     "promotion-label": "Promote to:",
     "nav-puzzles": "Puzzles",
     "puzzle-title": "Tactical puzzles",
-    "puzzle-intro": "Over 160 puzzles, from easiest to hardest. Pick a category, a level and a theme (fork, back-rank mate…), then play the move by dragging the piece or clicking. Your rating changes with every first attempt, and your own mistakes come back to be practised.",
+    "puzzle-intro": "Over 1,000 puzzles, from easiest to hardest. Pick a category, a level and a theme (fork, back-rank mate…), then play the move by dragging the piece or clicking. Your rating changes with every first attempt, and your own mistakes come back to be practised.",
     "puzzle-cat-mat1": "Mate in 1",
     "puzzle-cat-mat2": "Mate in 2",
     "puzzle-cat-tactique": "Tactic (Stockfish)",
@@ -3021,6 +3021,10 @@ function initialiserAnalyse(){
 
     if(boutonLien) boutonLien.addEventListener("click", copierLienAnalyse);
 
+    const boutonRep = document.getElementById("analyse-repertoire");
+
+    if(boutonRep) boutonRep.addEventListener("click", ajouterAnalyseAuRepertoire);
+
     // Analyse reçue par lien avant que la page soit prête
     if(window.lienAnalyseEnAttente){
         chargerLienAnalyse(window.lienAnalyseEnAttente);
@@ -3081,6 +3085,19 @@ function copierFenAnalyse(){
         );
 
     }
+
+}
+
+function ajouterAnalyseAuRepertoire(){
+
+    const positions = AnalyseEtat.positions;
+
+    if(positions.length <= 1 || !window.ChessEntrainement) return;
+
+    const coups = pvVersSAN(positions[0].etat, positions.slice(1).map(p => p.coup.from + p.coup.to + (p.coup.promotion ? p.coup.promotion.toLowerCase() : "")), Infinity, true)
+        .replace(/(\d+)… /, "$1... ");
+
+    window.ChessEntrainement.proposerLigne(coups);
 
 }
 
@@ -3661,6 +3678,9 @@ const MOTIFS_PUZZLE = {
 function motifsPuzzle(p){
 
     if(p._motifs) return p._motifs;
+
+    // Puzzles générés : motifs fournis avec les données (pas de calcul au chargement)
+    if(p.m){ p._motifs = p.m; return p._motifs; }
 
     const m = new Set();
     const t = (p.theme || "").toLowerCase();
@@ -4552,7 +4572,8 @@ function initialiserPuzzles(){
 
     if(selectMotif){
 
-        remplirMotifsPuzzle();
+        if(window.requestIdleCallback) requestIdleCallback(() => remplirMotifsPuzzle(), { timeout: 1500 });
+        else setTimeout(remplirMotifsPuzzle, 300);
 
         selectMotif.addEventListener("change", ()=> changerMotifPuzzle(selectMotif.value));
 

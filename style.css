@@ -6298,3 +6298,86 @@ html[data-animations="off"] *::after{
     .brand{ font-size:1.2rem; gap:.35rem; }
     .brand-mark{ width:24px; height:24px; }
 }
+
+/* =====================================================
+   V13 — Courbe du classement et forme récente
+===================================================== */
+.stats-carte--courbe{ grid-column:1 / -1; }
+.stats-courbe{ width:100%; height:auto; overflow:visible; }
+.stats-courbe-grille line{ stroke:var(--line); stroke-width:1; vector-effect:non-scaling-stroke; }
+.stats-courbe-grille text{ font-size:11px; fill:currentColor; opacity:.65; font-weight:700; }
+.stats-courbe-aire{ fill:var(--blue); opacity:.12; }
+.stats-courbe-ligne{ fill:none; stroke:var(--blue); stroke-width:3; stroke-linejoin:round; stroke-linecap:round; vector-effect:non-scaling-stroke; }
+.stats-courbe-point{ fill:var(--yellow); stroke:var(--ink); stroke-width:2; vector-effect:non-scaling-stroke; }
+body.dark-mode .stats-courbe-ligne{ stroke:var(--blue-soft); }
+body.dark-mode .stats-courbe-aire{ fill:var(--blue-soft); }
+.stats-forme{ display:flex; gap:4px; flex-wrap:wrap; }
+.stats-forme i{ width:14px; height:26px; border-radius:4px; background:#a9a59b; display:block; }
+.stats-forme .forme-g{ background:var(--ok-vif); }
+.stats-forme .forme-p{ background:var(--ko-vif); }
+
+/* Raccourcis clavier */
+.raccourcis-liste{ display:grid; gap:.55rem; margin:0; }
+.raccourcis-liste > div{ display:grid; grid-template-columns:8.5rem 1fr; gap:.8rem; align-items:center; }
+.raccourcis-liste dt{ display:flex; gap:.25rem; flex-wrap:wrap; }
+.raccourcis-liste dd{ margin:0; }
+.raccourcis-liste kbd{ display:inline-block; min-width:1.9rem; padding:.2rem .5rem; text-align:center; font:inherit; font-size:.82rem; font-weight:800; border:2px solid var(--line); border-bottom-width:4px; border-radius:8px; background:var(--bg); color:var(--fg); }
+
+/* =====================================================
+   V13 — Vision
+===================================================== */
+.bento-card--vision{ grid-column:span 5; background:var(--yellow); color:var(--ink); overflow:hidden; }
+.bento-card--vision .bento-sticker{ --sticker-fill:var(--blue); transform:rotate(8deg); }
+.bento-card--vision:hover .bento-sticker{ transform:rotate(0deg) translateY(-12px); }
+.bento-card--finales{ grid-column:span 7; }
+.bento-card--stats{ grid-column:span 12; min-height:0; }
+@media (max-width:899px){ .bento-card--vision, .bento-card--stats{ grid-column:auto; min-height:210px; } }
+.vision-plateau{ cursor:pointer; }
+.vision-plateau .echiquier-case{ cursor:pointer; }
+.vision-plateau .echiquier-case::before, .vision-plateau .echiquier-case::after{ content:none !important; }
+.vision-plateau .echiquier-case.vision-cible{ box-shadow:inset 0 0 0 100vmax var(--sq-select); }
+.vision-plateau .echiquier-case.vision-chemin{ box-shadow:inset 0 0 0 100vmax var(--sq-last); }
+.vision-plateau .echiquier-case.vision-bon{ box-shadow:inset 0 0 0 100vmax var(--ok-vif); }
+.vision-plateau .echiquier-case.vision-mauvais{ box-shadow:inset 0 0 0 100vmax var(--ko-vif); }
+.vision-sans-plateau{ opacity:.35; pointer-events:none; }
+.vision-modes{ display:flex; gap:.5rem; flex-wrap:wrap; }
+.vision-vue{ display:flex; gap:.5rem; flex-wrap:wrap; }
+.vision-aide{ margin:0; opacity:.8; }
+.vision-question{ margin:.4rem 0; font-family:var(--f-display); font-weight:900; font-size:clamp(1.3rem, 3vw, 1.9rem); line-height:1.15; min-height:2.4em; }
+.vision-stats{ display:flex; gap:.5rem; flex-wrap:wrap; align-items:center; }
+.vision-chip{ padding:.3rem .8rem; border-radius:999px; border:2px solid var(--line); font-weight:800; font-size:.9rem; }
+.vision-retour{ font-weight:900; font-size:1.2rem; min-width:2rem; }
+.vision-retour.is-ok{ color:var(--ok); }
+.vision-retour.is-ko{ color:var(--ko); }
+.vision-actions{ display:flex; gap:.6rem; flex-wrap:wrap; }
+.vision-actions .btn[hidden]{ display:none; }
+.vision-modes{ padding:.3rem; border:2px solid var(--line); border-radius:999px; width:fit-content; max-width:100%; }
+.vision-modes .echiquier-onglet[aria-pressed="true"]{ background:var(--ink); color:var(--yellow); }
+body.dark-mode .vision-modes .echiquier-onglet[aria-pressed="true"]{ background:var(--yellow); color:var(--ink); }
+.vision-vue .echiquier-btn[aria-pressed="true"]{ background:var(--ink); color:var(--yellow); }
+body.dark-mode .vision-vue .echiquier-btn[aria-pressed="true"]{ background:var(--yellow); color:var(--ink); }
+.bento-card--vision .bento-text{ max-width:56%; }
+
+/* Répertoire personnel */
+.repertoire-liste li{ position:relative; }
+.rep-taux{ font-size:.78rem; font-weight:800; opacity:.7; white-space:nowrap; }
+.rep-suppr{ position:absolute; top:50%; right:.5rem; transform:translateY(-50%); width:28px; height:28px; border-radius:50%; border:2px solid var(--line); background:var(--surface); color:var(--surface-fg); font-weight:800; line-height:1; cursor:pointer; opacity:0; transition:opacity .2s; }
+.repertoire-liste li:hover .rep-suppr, .rep-suppr:focus-visible{ opacity:1; }
+.rep-perso .rep-ligne{ padding-right:2.8rem; }
+@media (hover:none){ .rep-suppr{ opacity:.7; } }
+.rep-ajout{ margin-top:1.2rem; border:2px solid var(--line); border-radius:var(--radius-sm); padding:.8rem 1rem; }
+.rep-ajout summary{ cursor:pointer; font-weight:800; }
+.rep-ajout-corps{ display:grid; gap:.5rem; margin-top:.8rem; max-width:34rem; }
+.rep-champ{ font:inherit; padding:.5rem .7rem; border:2px solid var(--line); border-radius:10px; background:var(--bg); color:var(--fg); width:100%; }
+
+/* Partie à distance */
+.duel{ margin-top:1.5rem; border:2px solid var(--line); border-radius:var(--radius-sm); padding:.9rem 1.1rem; }
+.duel > summary{ cursor:pointer; font-weight:800; font-size:1.05rem; }
+.duel-corps{ display:grid; gap:.9rem; margin-top:.9rem; }
+.duel-intro{ margin:0; opacity:.8; max-width:46rem; }
+.duel-etapes{ display:grid; gap:.8rem; max-width:40rem; }
+.duel-option{ display:flex; gap:.6rem; align-items:flex-start; font-size:.92rem; }
+.duel-option input{ margin-top:.25rem; accent-color:var(--blue); }
+.duel-copie{ display:grid; grid-template-columns:1fr auto; gap:.5rem; align-items:start; }
+.duel-manuel summary{ cursor:pointer; font-weight:700; margin-bottom:.5rem; }
+.duel-manuel textarea{ margin-bottom:.5rem; }

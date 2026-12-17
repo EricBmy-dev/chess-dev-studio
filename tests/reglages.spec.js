@@ -33,3 +33,18 @@ test("les réglages s'appliquent tout de suite et survivent au rechargement", as
     await expect(html).not.toHaveAttribute("data-plateau", /.*/);
     await expect(html).not.toHaveAttribute("data-daltonien", /.*/);
 });
+
+test("la touche ? ouvre l'aide des raccourcis, T change le thème", async ({ page }) => {
+    await ouvrir(page, "/jouer/puzzles");
+    await page.keyboard.press("?");
+    await expect(page.locator("#raccourcis")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(page.locator("#raccourcis")).toBeHidden();
+    const avant = await page.evaluate(() => document.body.classList.contains("dark-mode"));
+    await page.keyboard.press("t");
+    expect(await page.evaluate(() => document.body.classList.contains("dark-mode"))).toBe(!avant);
+    // La voix est un simple réglage : l'attribut suit la case
+    await page.click("#reglages-ouvrir");
+    await page.check("#reglage-voix");
+    await expect(page.locator("html")).toHaveAttribute("data-voix", "on");
+});
