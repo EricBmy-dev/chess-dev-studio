@@ -14,13 +14,14 @@ Le site a trois espaces : l'accueil, **Jouer** et **Apprendre**.
 | Outil | Description |
 |---|---|
 | **Partie** | Contre l'ordinateur (5 niveaux, moteur Stockfish) ou à deux sur le même écran, avec pendule, indice, nom de l'ouverture en direct, export PGN et revue de la partie (courbe d'évaluation, erreurs et gaffes). Toutes les règles sont gérées : roque, prise en passant, promotion, nulle. |
-| **Puzzles** | Plus de 160 puzzles (mats en 1 et en 2, tactiques vérifiées par Stockfish), classés par difficulté, avec un classement du joueur façon Elo. Plus le puzzle du jour avec sa série de jours consécutifs et un bouton de partage. |
+| **Puzzles** | Plus de 160 puzzles (mats en 1 et en 2, tactiques vérifiées par Stockfish), filtrables par difficulté et par motif (mat du couloir, fourchette, clouage…), avec un classement du joueur façon Elo. La catégorie **Mes erreurs** reprend les erreurs relevées par la revue de vos parties, à revoir à intervalles espacés. Plus le puzzle du jour avec sa série de jours consécutifs et un bouton de partage. |
 | **Rush** | 3 minutes, 3 vies, le plus de puzzles possible. Le record est conservé. |
 | **Analyse** | Chargement d'une partie (PGN) et analyse par Stockfish. |
-| **Ouvertures** | Les grandes ouvertures, coup par coup, sur un échiquier. |
+| **Ouvertures** | Les grandes ouvertures, coup par coup, sur un échiquier, et un **répertoire à réviser** : douze lignes (blancs et noirs) à rejouer de mémoire, qui reviennent à intervalles croissants jusqu'à être maîtrisées. |
 | **Quiz** | Un petit quiz pour vérifier ses bases. |
 | **Pendule** | Horloge d'échecs pour jouer à deux sur un vrai échiquier, avec le temps de départ réglable. |
-| **Mes stats** | Série du jour, classement puzzles, record du Rush, meilleur score au quiz, résultats des parties par niveau. |
+| **Finales** | Sept finales essentielles contre Stockfish à pleine force : mats avec la dame, la tour ou deux tours, l'opposition, la règle du carré, Lucena, et une défense à tenir. Jusqu'à trois étoiles par finale. |
+| **Mes stats** | Série du jour, classement puzzles, record du Rush, meilleur score au quiz, résultats des parties par niveau, erreurs à revoir, badges, et export ou import de toute la progression dans un fichier. |
 
 ### Apprendre
 
@@ -36,7 +37,7 @@ Un **parcours débutant** de dix leçons interactives (chacune se termine par un
 - **Thème clair et sombre**, **français et anglais**.
 - **Animations** avec GSAP. Elles sont réduites quand le système demande moins de mouvement.
 - **Pièces « stickers »** de l'accueil et de l'espace Jouer : on peut les décoller, les lancer, et elles retombent.
-- **Données locales** : partie en cours, statistiques, classement et progression du parcours restent dans le navigateur (`localStorage`). Rien n'est envoyé.
+- **Données locales** : partie en cours, statistiques, classement et progression restent dans le navigateur (`localStorage`). Rien n'est envoyé. « Mes stats » permet d'exporter le tout dans un fichier JSON et de le réimporter sur un autre appareil.
 
 ## Lancer le site en local
 
@@ -57,7 +58,8 @@ index.html     Page unique : accueil, Jouer, Apprendre (routes par #/…)
 style.css      Styles (thèmes clair et sombre, responsive)
 script.js      Moteur d'échecs (règles, FEN, SAN), plateaux, puzzles, quiz, textes anglais
 jeu.js         Partie (ordinateur ou à deux), revue, Rush, accessibilité clavier
-progres.js     Statistiques, classement des puzzles, parcours d'apprentissage
+progres.js     Statistiques, badges, sauvegarde, erreurs à revoir, parcours d'apprentissage
+entrainement.js  Finales contre Stockfish, répertoire d'ouvertures
 app.js         Routeur, animations, puzzle du jour, série, stickers
 sw.js          Service worker (cache hors ligne)
 404.html       Renvoie les adresses inconnues vers la page 404 du site

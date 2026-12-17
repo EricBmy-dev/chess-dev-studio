@@ -5,7 +5,7 @@
 
    Routes :
      #/                         Accueil
-     #/jouer[/outil]            Espace Jouer  (partie, puzzles, rush, analyse, ouvertures, quiz, pendule)
+     #/jouer[/outil]            Espace Jouer  (partie, puzzles, rush, analyse, ouvertures, quiz, pendule, finales, stats)
      #/apprendre[/chapitre]     Espace Apprendre (bases, histoire, ouvertures, champions, ia, bienfaits, ressources)
 ===================================================== */
 
@@ -112,7 +112,7 @@ const ChessApp = (() => {
 
     const VIEWS = { home: "view-home", play: "view-play", learn: "view-learn", notfound: "view-404" };
 
-    const TOOLS = ["hub","partie","puzzles","rush","analyse","ouvertures","quiz","pendule","stats"];
+    const TOOLS = ["hub","partie","puzzles","rush","analyse","ouvertures","quiz","pendule","finales","stats"];
 
     const CHAPTERS = ["parcours","bases","histoire","ouvertures","champions","ia","bienfaits","ressources"];
 
@@ -885,7 +885,7 @@ const ChessApp = (() => {
 
                 const cases = $$(".echiquier-case", plateau);
 
-                if(cases.length === 64) tl.from(cases, { scale: 0.6, opacity: 0, duration: 0.4, stagger: { each: 0.006, from: "center", grid: [8, 8] }, ease: "back.out(2)" }, "contenu");
+                if(cases.length === 64) tl.from(cases, { scale: 0.6, opacity: 0, duration: 0.4, stagger: { each: 0.006, from: "center", grid: [8, 8] }, ease: "back.out(2)", clearProps: "transform,scale,opacity" }, "contenu");
 
             });
 

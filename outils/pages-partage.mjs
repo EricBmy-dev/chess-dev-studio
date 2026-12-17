@@ -23,9 +23,10 @@ const SITE = "https://ericbmy-dev.github.io/chess-dev-studio/";
 const PAGES = [
     { chemin: "jouer", route: "/jouer", image: "jouer", titre: "Jouer", description: "Affrontez Stockfish, résolvez des puzzles, lancez un Puzzle Rush ou analysez vos parties, directement dans le navigateur." },
     { chemin: "jouer/partie", route: "/jouer/partie", image: "partie", titre: "Jouer une partie", description: "Contre Stockfish (5 niveaux) ou à deux sur le même écran : pendule, indices, export PGN et revue de la partie." },
-    { chemin: "jouer/puzzles", route: "/jouer/puzzles", image: "puzzles", titre: "Puzzles d'échecs", description: "Plus de 160 puzzles (mats en 1, en 2 et tactiques) classés par difficulté, avec votre classement." },
+    { chemin: "jouer/puzzles", route: "/jouer/puzzles", image: "puzzles", titre: "Puzzles d'échecs", description: "Plus de 160 puzzles (mats en 1, en 2 et tactiques) classés par difficulté et par motif, avec votre classement et vos propres erreurs à retravailler." },
     { chemin: "jouer/rush", route: "/jouer/rush", image: "rush", titre: "Puzzle Rush", description: "Trois minutes, trois vies : trouvez le plus de mats possible et battez votre record." },
     { chemin: "jouer/analyse", route: "/jouer/analyse", image: "analyse", titre: "Analyse Stockfish", description: "Collez un PGN ou une FEN, rejouez la partie et demandez son avis au moteur Stockfish." },
+    { chemin: "jouer/finales", route: "/jouer/finales", image: "jouer", titre: "Finales essentielles", description: "Mater avec la dame ou la tour, l'opposition, la position de Lucena : sept finales à jouer contre Stockfish." },
     { chemin: "jouer/quiz", route: "/jouer/quiz", image: "quiz", titre: "Quiz d'échecs", description: "Douze questions sur les règles, l'histoire et les champions, chacune avec son explication." },
     { chemin: "apprendre", route: "/apprendre", image: "apprendre", titre: "Apprendre les échecs", description: "Règles, histoire, ouvertures, grands champions, IA : le guide des échecs, avec un parcours débutant." },
     { chemin: "apprendre/parcours", route: "/apprendre/parcours", image: "parcours", titre: "Parcours débutant", description: "Dix leçons de deux minutes, de l'échiquier à la fourchette, chacune avec un exercice." }

@@ -326,6 +326,7 @@
                 <a href="#/jouer/ouvertures" class="subnav-link" data-tool-link="ouvertures" data-i18n="nav-ouvertures">Ouvertures</a>
                 <a href="#/jouer/quiz" class="subnav-link" data-tool-link="quiz">Quiz</a>
                 <a href="#/jouer/pendule" class="subnav-link" data-tool-link="pendule" data-i18n="v7-tool-pendule">Pendule</a>
+                <a href="#/jouer/finales" class="subnav-link" data-tool-link="finales" data-i18n="v11-tool-finales">Finales</a>
                 <a href="#/jouer/stats" class="subnav-link" data-tool-link="stats" data-i18n="v10-tool-stats">Mes stats</a>
             </div>
         </nav>
@@ -338,7 +339,7 @@
                     <span class="line" data-i18n="v7-play-title1">Jouer</span>
                     <span class="line line--outline" data-i18n="v7-play-title2">S'entraîner</span>
                 </h1>
-                <p class="lead" data-i18n="v7-play-lead">Sept outils, zéro installation. Choisissez une carte et lancez-vous.</p>
+                <p class="lead" data-i18n="v11-play-lead">Neuf outils, zéro installation. Choisissez une carte et lancez-vous.</p>
                 <div class="play-floaters" aria-hidden="true">
                     <span class="floater floater--a"><svg class="sticker sticker--white" viewBox="0 0 45 45"><use href="#pc-n"/></svg></span>
                     <span class="floater floater--b"><svg class="sticker sticker--yellow" viewBox="0 0 45 45"><use href="#pc-k"/></svg></span>
@@ -393,6 +394,20 @@
                     <span class="bento-title">Rush</span>
                     <span class="bento-clock" aria-hidden="true">3:00</span>
                     <span class="bento-text" data-i18n="v8-bento-rush">Un maximum de mats en 3 minutes. Trois erreurs et c'est fini.</span>
+                    <span class="bento-go" aria-hidden="true">↗</span>
+                </a>
+                <a href="#/jouer/finales" class="bento-card bento-card--finales">
+                    <span class="bento-num">08</span>
+                    <span class="bento-title" data-i18n="v11-tool-finales">Finales</span>
+                    <span class="bento-text" data-i18n="v11-bento-finales">Mater avec la dame ou la tour, l'opposition, Lucena : sept finales clés contre le moteur.</span>
+                    <span class="bento-stars" aria-hidden="true">★★★</span>
+                    <svg class="bento-sticker piece-sticker" viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-r"/></svg>
+                    <span class="bento-go" aria-hidden="true">↗</span>
+                </a>
+                <a href="#/jouer/stats" class="bento-card bento-card--stats">
+                    <span class="bento-num">09</span>
+                    <span class="bento-title" data-i18n="v10-tool-stats">Mes stats</span>
+                    <span class="bento-text" data-i18n="v11-bento-stats">Série, classement, badges et sauvegarde de votre progression.</span>
                     <span class="bento-go" aria-hidden="true">↗</span>
                 </a>
             </div>
@@ -685,7 +700,11 @@
                 <p class="tool-lead" data-i18n="ouv-echiquier-desc">Choisissez une ouverture et avancez coup par coup pour visualiser comment la position se construit sur l'échiquier.</p>
             </header>
             <div class="tool-window">
-                <div class="echiquier-widget">
+                <div class="segmented ouv-modes" role="group" aria-label="Mode" data-i18n-aria="v11-ouv-mode">
+                    <button type="button" class="echiquier-onglet" data-ouv-mode="explorer" aria-pressed="true" data-i18n="v11-ouv-explorer">Explorer</button>
+                    <button type="button" class="echiquier-onglet" data-ouv-mode="entrainer" aria-pressed="false" data-i18n="v11-ouv-entrainer">Réviser mon répertoire</button>
+                </div>
+                <div class="echiquier-widget" id="ouv-explorer">
                     <div class="segmented segmented--scroll echiquier-selecteur" id="echiquier-selecteur" role="group" aria-label="Ouverture">
                         <button class="echiquier-onglet active" data-ouverture="italienne" data-i18n="tab-italienne">Italienne</button>
                         <button class="echiquier-onglet" data-ouverture="sicilienne" data-i18n="tab-sicilienne">Sicilienne</button>
@@ -708,6 +727,35 @@
                             </div>
                             <button id="echiquier-reset" class="echiquier-btn echiquier-btn-reset" data-i18n="echiquier-reset">Réinitialiser</button>
                             <a href="#/apprendre/ouvertures" class="text-link"><span data-i18n="v7-ouv-lire">Lire le guide des ouvertures</span> <span aria-hidden="true">↗</span></a>
+                        </div>
+                    </div>
+                </div>
+                <div class="repertoire" id="repertoire" hidden>
+                    <div class="repertoire-liste-bloc" id="repertoire-liste-bloc">
+                        <p class="repertoire-intro" data-i18n="v11-rep-intro">Douze lignes principales, avec les blancs et avec les noirs. Jouez de mémoire les coups de votre camp : l'ordinateur joue l'autre. Chaque ligne revient à intervalles croissants (1, 3, 7, 14 puis 30 jours) jusqu'à être maîtrisée.</p>
+                        <div class="repertoire-entete">
+                            <p class="repertoire-resume" id="repertoire-resume" aria-live="polite"></p>
+                            <button type="button" class="btn btn-primary btn-sm" id="repertoire-reviser" data-i18n="v11-rep-reviser">Réviser les lignes du jour</button>
+                        </div>
+                        <ul class="repertoire-liste" id="repertoire-liste"></ul>
+                    </div>
+                    <div class="board-layout" id="repertoire-seance" hidden>
+                        <div class="board-col">
+                            <div id="repertoire-plateau" class="echiquier-plateau jouable" aria-label="Échiquier du répertoire" data-i18n-aria="v11-rep-board"></div>
+                        </div>
+                        <div class="side-col">
+                            <p class="repertoire-tete"><span class="rep-camp" id="repertoire-camp"></span> <strong class="opening-name" id="repertoire-titre"></strong></p>
+                            <div class="repertoire-jauge" aria-hidden="true"><span id="repertoire-progres"></span></div>
+                            <p class="echiquier-notation opening-moves" id="repertoire-coups"></p>
+                            <p id="repertoire-message" class="puzzle-message" aria-live="polite"></p>
+                            <div class="control-row">
+                                <button type="button" class="echiquier-btn" id="repertoire-montrer" data-i18n="v11-rep-indice">Montrer le coup</button>
+                                <button type="button" class="echiquier-btn" id="repertoire-quitter" data-i18n="v11-rep-quitter">Retour à la liste</button>
+                            </div>
+                            <div class="control-row" id="repertoire-fin" hidden>
+                                <button type="button" class="btn btn-primary btn-sm" id="repertoire-suivante" data-ligne=""></button>
+                                <button type="button" class="echiquier-btn" id="repertoire-rejouer"></button>
+                            </div>
                         </div>
                     </div>
                 </div>
@@ -776,10 +824,49 @@
             </div>
         </section>
 
+        <!-- OUTIL : FINALES -->
+        <section class="tool-panel" data-tool="finales" id="finales" aria-labelledby="finales-titre" hidden>
+            <header class="tool-head">
+                <span class="tool-num">08</span>
+                <h1 id="finales-titre" class="tool-title" data-i18n="v11-finales-title">Les finales essentielles</h1>
+                <p class="tool-lead" data-i18n="v11-finales-intro">Sept finales que tout joueur doit connaître, jouées contre Stockfish à pleine force. Matez, allez à dame ou tenez la nulle : l'ordinateur se défend du mieux possible.</p>
+            </header>
+            <div class="tool-window">
+                <div class="finales board-layout">
+                    <div class="board-col">
+                        <div id="finale-plateau" class="echiquier-plateau jouable" aria-label="Échiquier de la finale" data-i18n-aria="v11-finales-board"></div>
+                    </div>
+                    <div class="side-col">
+                        <h2 class="finale-titre" id="finale-titre"></h2>
+                        <p class="finale-objectif" id="finale-objectif"></p>
+                        <p class="finale-conseil" id="finale-conseil"></p>
+                        <p class="turn-hint finale-etat" id="finale-etat"></p>
+                        <p id="finale-message" class="puzzle-message" aria-live="polite"></p>
+                        <div id="finale-promotion" class="promotion-selecteur" hidden>
+                            <p data-i18n="promotion-label">Promotion :</p>
+                            <button data-piece="Q">♛</button>
+                            <button data-piece="R">♜</button>
+                            <button data-piece="B">♝</button>
+                            <button data-piece="N">♞</button>
+                        </div>
+                        <div class="control-row">
+                            <button type="button" class="echiquier-btn" id="finale-indice" data-i18n="v11-finales-indice">Indice</button>
+                            <button type="button" class="echiquier-btn" id="finale-recommencer" data-i18n="v11-finales-recommencer">Recommencer</button>
+                            <button type="button" class="btn btn-primary btn-sm" id="finale-suivante" data-i18n="v11-finales-suivante" hidden>Finale suivante</button>
+                        </div>
+                        <div class="finales-menu">
+                            <p class="field-label"><span data-i18n="v11-finales-liste">Les finales</span> · <span id="finales-progression"></span></p>
+                            <ol class="finales-liste" id="finales-liste"></ol>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
         <!-- OUTIL : MES STATS -->
         <section class="tool-panel" data-tool="stats" id="stats" aria-labelledby="stats-titre" hidden>
             <header class="tool-head">
-                <span class="tool-num">08</span>
+                <span class="tool-num">09</span>
                 <h1 id="stats-titre" class="tool-title" data-i18n="v10-stats-title">Mes stats</h1>
                 <p class="tool-lead" data-i18n="v10-stats-intro">Vos séries, puzzles, quiz et parties, en un coup d'œil. Tout reste sur cet appareil : rien n'est envoyé.</p>
             </header>
@@ -1183,6 +1270,7 @@
                     <a href="#/jouer/ouvertures" data-i18n="nav-ouvertures">Ouvertures</a>
                     <a href="#/jouer/quiz">Quiz</a>
                     <a href="#/jouer/pendule" data-i18n="v7-tool-pendule">Pendule</a>
+                    <a href="#/jouer/finales" data-i18n="v11-tool-finales">Finales</a>
                     <a href="#/jouer/stats" data-i18n="v10-tool-stats">Mes stats</a>
                 </div>
                 <div>
@@ -1231,5 +1319,6 @@
     <script src="jeu.js"></script>
     <script src="app.js"></script>
     <script src="progres.js"></script>
+    <script src="entrainement.js"></script>
 </body>
 </html>
