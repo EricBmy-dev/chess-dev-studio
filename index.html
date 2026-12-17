@@ -453,6 +453,23 @@
                 <div class="board-layout partie-widget">
                     <div class="board-col">
                         <div id="partie-plateau" class="echiquier-plateau jouable" aria-label="Échiquier de la partie" data-i18n-aria="v8-partie-board"></div>
+                        <section class="revue" id="partie-revue" aria-labelledby="revue-titre" hidden>
+                            <div class="revue-tete">
+                                <h2 class="revue-titre" id="revue-titre" data-i18n="v10-revue-titre">Revue de la partie</h2>
+                                <button type="button" class="echiquier-btn" data-revue="quitter" data-i18n="v10-revue-quitter">Revenir à la partie</button>
+                            </div>
+                            <p class="revue-statut" aria-live="polite"></p>
+                            <svg class="revue-courbe" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Courbe d'évaluation : en haut, avantage aux blancs" data-i18n-aria="v10-revue-courbe"></svg>
+                            <div class="control-row revue-nav">
+                                <button type="button" class="echiquier-btn" data-revue="debut" aria-label="Début" data-i18n-aria="v10-revue-debut">⏮</button>
+                                <button type="button" class="echiquier-btn" data-revue="prec" aria-label="Coup précédent" data-i18n-aria="v10-revue-prec">◀</button>
+                                <button type="button" class="echiquier-btn" data-revue="suiv" aria-label="Coup suivant" data-i18n-aria="v10-revue-suiv">▶</button>
+                                <button type="button" class="echiquier-btn" data-revue="fin" aria-label="Fin" data-i18n-aria="v10-revue-fin">⏭</button>
+                            </div>
+                            <p class="fleches-legende"><span class="pastille pastille--partie"></span> <span data-i18n="v10-revue-legende-joue">Coup joué</span> <span class="pastille pastille--moteur"></span> <span data-i18n="v10-revue-legende-moteur">Meilleur coup selon Stockfish</span></p>
+                            <div class="revue-bilan"></div>
+                            <div class="revue-moments"></div>
+                        </section>
                     </div>
                     <div class="side-col">
                         <div class="turn-card">
@@ -515,6 +532,7 @@
                             <button type="button" id="partie-indice" class="echiquier-btn" data-i18n="v9-partie-indice">Indice</button>
                             <button type="button" id="partie-annuler" class="echiquier-btn" data-i18n="v8-partie-annuler">Annuler le coup</button>
                             <button type="button" id="partie-abandon" class="echiquier-btn" data-i18n="v8-partie-abandon">Abandonner</button>
+                            <button type="button" id="partie-revoir" class="echiquier-btn" aria-pressed="false" data-i18n="v10-partie-revoir">Revoir la partie</button>
                             <button type="button" id="partie-analyser" class="echiquier-btn" data-i18n="v8-partie-analyser">Analyser la partie</button>
                         </div>
                         <div class="control-row control-row--wrap">

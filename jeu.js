@@ -38,6 +38,16 @@
             "v9-partie-pgn-copier": "Copy PGN",
             "v9-partie-pgn-telecharger": "Download PGN",
             "v9-partie-ouverture": "Opening",
+            "v10-partie-revoir": "Review the game",
+            "v10-revue-titre": "Game review",
+            "v10-revue-quitter": "Back to the game",
+            "v10-revue-courbe": "Evaluation graph: up means White is better",
+            "v10-revue-debut": "Start",
+            "v10-revue-prec": "Previous move",
+            "v10-revue-suiv": "Next move",
+            "v10-revue-fin": "End",
+            "v10-revue-legende-joue": "Move played",
+            "v10-revue-legende-moteur": "Stockfish's best move",
             "v9-404-eyebrow": "Illegal move",
             "v9-404-texte": "This page doesn't exist, or no longer does. Don't worry: the game goes on elsewhere.",
             "v9-404-accueil": "Back to home",
@@ -164,7 +174,8 @@
         3: { skill: 6,  depth: 5,  hasard: 0,    nom: ["Intermédiaire", "Intermediate"] },
         4: { skill: 12, depth: 9,  hasard: 0,    nom: ["Fort", "Strong"] },
         5: { skill: 20, movetime: 1200, hasard: 0, nom: ["Maître", "Master"] },
-        indice: { skill: 20, depth: 12 }
+        indice: { skill: 20, depth: 12 },
+        revue: { skill: 20, depth: 11 }
     };
 
     const TXT = {
@@ -393,6 +404,11 @@
 
                 if(!fini && ligne.includes("readyok")){ fini = true; resolve(moteur.w); return; }
 
+                if(ligne.startsWith("info") && moteur.req && moteur.req.surInfo && !moteur.req.annule && ligne.includes(" score ")){
+                    moteur.req.surInfo(ligne);
+                    return;
+                }
+
                 if(ligne.startsWith("bestmove")){
 
                     const req = moteur.req;
@@ -429,11 +445,11 @@
 
     }
 
-    function moteurCoup(fen, niveau){
+    function moteurCoup(fen, niveau, surInfo = null){
 
         return moteurDemarrer().then(() => new Promise(resolve => {
 
-            const req = { fen, niveau, resolve, annule: false };
+            const req = { fen, niveau, resolve, annule: false, surInfo };
 
             if(moteur.req){
 
@@ -617,6 +633,8 @@
 
     function nouvellePartie(){
 
+        if(revue.actif){ revue.actif = false; revue.gen++; revue.encours = false; revue.cle = ""; }
+
         partie.gen++;
         moteurAnnuler();
 
@@ -730,7 +748,7 @@
 
     function clicPartie(sq){
 
-        if(partie.fin || partie.reflexion) return;
+        if(partie.fin || partie.reflexion || revue.actif) return;
 
         const etat = etatCourant();
 
@@ -779,6 +797,8 @@
     function annulerCoup(){
 
         if(partie.positions.length < 2) return;
+
+        if(revue.actif){ revue.actif = false; revue.gen++; revue.encours = false; revue.cle = ""; }
 
         partie.gen++;
         moteurAnnuler();
@@ -1142,6 +1162,377 @@
 
     }
 
+    /* -------- Revue de partie : évaluation de chaque position par Stockfish -------- */
+
+    const revue = { actif: false, index: 0, evals: [], fini: false, gen: 0, cle: "" };
+
+    const cleRevue = () => partie.positions.slice(1).map(p => versUCI(p.coup)).join(" ");
+
+    // Probabilité de gain (0-100) pour les blancs, à partir d'une évaluation en centipions
+    const probaGain = cp => 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
+
+    // Évaluation du point de vue des blancs, en centipions (un mat compte comme ±10 000)
+    function cpBlancs(ev){
+        if(!ev) return 0;
+        if(ev.mate !== null && ev.mate !== undefined) return ev.mate > 0 ? 10000 - ev.mate * 10 : ev.mate < 0 ? -10000 - ev.mate * 10 : (ev.mateDe === "w" ? -10000 : 10000);
+        return ev.cp;
+    }
+
+    function evaluerPosition(i, gen){
+
+        const etat = partie.positions[i].etat;
+        const signe = etat.turn === "w" ? 1 : -1;
+
+        // Position finale : pas besoin du moteur
+        if(genererCoupsLegaux(etat).length === 0){
+            return Promise.resolve(estEnEchec(etat, etat.turn)
+                ? { cp: 0, mate: 0, mateDe: etat.turn, best: null }
+                : { cp: 0, mate: null, best: null });
+        }
+
+        let dernier = { cp: 0, mate: null };
+
+        const surInfo = ligne => {
+            if(/ (lower|upper)bound/.test(ligne)) return;
+            const cp = ligne.match(/ score cp (-?\d+)/);
+            const mat = ligne.match(/ score mate (-?\d+)/);
+            if(cp) dernier = { cp: signe * Number(cp[1]), mate: null };
+            else if(mat) dernier = { cp: 0, mate: signe * Number(mat[1]) };
+        };
+
+        return moteurCoup(exporterFEN(etat), "revue", surInfo).then(uci => {
+            if(gen !== revue.gen) return null;
+            if(uci === null) return null;
+            const coup = uci && uci !== "(none)" ? coupUCIVersObjet(etat, uci) : null;
+            return { cp: dernier.cp, mate: dernier.mate, best: coup ? { from: coup.from, to: coup.to, san: coupVersSAN(etat, coup, en()), coup } : null };
+        });
+
+    }
+
+    // Qualité de chaque coup : perte de probabilité de gain pour le camp qui joue
+    function classer(i){
+
+        const avant = revue.evals[i - 1], apres = revue.evals[i];
+        if(!avant || !apres) return null;
+
+        const joueur = partie.positions[i - 1].etat.turn;
+        const perteJ = joueur === "w"
+            ? probaGain(cpBlancs(avant)) - probaGain(cpBlancs(apres))
+            : probaGain(cpBlancs(apres)) - probaGain(cpBlancs(avant));
+        const p = Math.max(0, perteJ);
+
+        // Le coup joué est celui du moteur : jamais une faute
+        const jouer = partie.positions[i].coup;
+        const meilleur = avant.best && avant.best.from === jouer.from && avant.best.to === jouer.to;
+
+        let type = null;
+        if(!meilleur){
+            if(p >= 30) type = "gaffe";
+            else if(p >= 20) type = "erreur";
+            else if(p >= 10) type = "imprecision";
+        }
+
+        const precision = Math.max(0, Math.min(100, 103.1668 * Math.exp(-0.04354 * (meilleur ? 0 : p)) - 3.1669));
+
+        return { joueur, perte: p, type, precision };
+
+    }
+
+    function lancerRevue(){
+
+        if(partie.positions.length < 2) return;
+
+        const cle = cleRevue();
+
+        revue.actif = true;
+        revue.index = partie.positions.length - 1;
+
+        if(revue.cle === cle && (revue.fini || revue.encours)){ rendrePartie(); return; }
+
+        revue.cle = cle;
+        revue.evals = [];
+        revue.fini = false;
+        revue.encours = true;
+
+        const gen = ++revue.gen;
+
+        rendrePartie();
+
+        const suivante = i => {
+
+            if(gen !== revue.gen) return;
+
+            if(i >= partie.positions.length){
+                revue.fini = true;
+                revue.encours = false;
+                rendrePartie();
+                return;
+            }
+
+            evaluerPosition(i, gen).then(ev => {
+                if(gen !== revue.gen) return;
+                if(ev === null){ revue.encours = false; revue.cle = ""; rendrePartie(); return; }
+                revue.evals[i] = ev;
+                rendreRevue();
+                suivante(i + 1);
+            }).catch(() => {
+                if(gen !== revue.gen) return;
+                revue.encours = false;
+                revue.cle = "";
+                revue.erreur = true;
+                rendrePartie();
+            });
+
+        };
+
+        revue.erreur = false;
+        suivante(0);
+
+    }
+
+    function quitterRevue(){
+
+        if(!revue.actif) return;
+
+        revue.actif = false;
+
+        if(revue.encours){ revue.gen++; revue.encours = false; revue.cle = ""; moteurAnnuler(); }
+
+        rendrePartie();
+
+    }
+
+    function allerRevue(i){
+
+        if(!revue.actif) return;
+
+        revue.index = Math.max(0, Math.min(partie.positions.length - 1, i));
+        rendrePartie();
+
+    }
+
+    const RV = () => en() ? {
+        titre: "Game review",
+        calcul: (n, t) => `Stockfish is analyzing… ${n} / ${t}`,
+        ko: "The engine couldn't load: review unavailable.",
+        debut: "Starting position",
+        types: { imprecision: "Inaccuracy", erreur: "Mistake", gaffe: "Blunder" },
+        bon: "Good move",
+        meilleur: san => `Best was ${san}.`,
+        moteur: "Engine's choice.",
+        precision: "Accuracy",
+        imprecisions: "Inaccuracies",
+        erreurs: "Mistakes",
+        gaffes: "Blunders",
+        moments: "Key moments",
+        aucun: "No major mistakes: a clean game!",
+        eval: "Evaluation"
+    } : {
+        titre: "Revue de la partie",
+        calcul: (n, t) => `Stockfish analyse… ${n} / ${t}`,
+        ko: "Le moteur n'a pas pu se charger : revue indisponible.",
+        debut: "Position de départ",
+        types: { imprecision: "Imprécision", erreur: "Erreur", gaffe: "Gaffe" },
+        bon: "Bon coup",
+        meilleur: san => `Le meilleur était ${san}.`,
+        moteur: "Le choix du moteur.",
+        precision: "Précision",
+        imprecisions: "Imprécisions",
+        erreurs: "Erreurs",
+        gaffes: "Gaffes",
+        moments: "Moments clés",
+        aucun: "Aucune grosse erreur : partie propre !",
+        eval: "Évaluation"
+    };
+
+    const SYMBOLES = { imprecision: "?!", erreur: "?", gaffe: "??" };
+
+    function texteEval(ev){
+        if(!ev) return "";
+        if(ev.mate !== null && ev.mate !== undefined){
+            if(ev.mate === 0) return "#";
+            return (ev.mate > 0 ? "+" : "−") + "M" + Math.abs(ev.mate);
+        }
+        const v = ev.cp / 100;
+        return (v > 0 ? "+" : v < 0 ? "−" : "") + Math.abs(v).toFixed(1);
+    }
+
+    function rendreRevue(){
+
+        const bloc = $("#partie-revue");
+
+        if(!bloc) return;
+
+        bloc.hidden = !revue.actif;
+
+        if(!revue.actif) return;
+
+        const r = RV(), t = T();
+        const n = partie.positions.length;
+        const faits = revue.evals.filter(Boolean).length;
+
+        // Statut
+        const statut = $(".revue-statut", bloc);
+        statut.hidden = revue.fini;
+        statut.textContent = revue.erreur ? r.ko : r.calcul(faits, n);
+
+        // Courbe d'évaluation (blancs en haut)
+        const svg = $(".revue-courbe", bloc);
+        const xs = i => n > 1 ? (i / (n - 1)) * 100 : 0;
+        const ys = i => 40 - (probaGain(cpBlancs(revue.evals[i])) / 100) * 40;
+
+        let chemin = "", points = "";
+
+        for(let i = 0; i < n; i++){
+            if(!revue.evals[i]) break;
+            chemin += (i ? " L" : "M") + xs(i).toFixed(2) + " " + ys(i).toFixed(2);
+            if(i > 0 && revue.fini){
+                const c = classer(i);
+                if(c && c.type && c.type !== "imprecision") points += `<circle class="revue-point revue-point--${c.type}" cx="${xs(i).toFixed(2)}" cy="${ys(i).toFixed(2)}" r="1.4"/>`;
+            }
+        }
+
+        const dernierX = revue.evals.filter(Boolean).length ? xs(revue.evals.filter(Boolean).length - 1).toFixed(2) : 0;
+        const aire = chemin ? `${chemin} L${dernierX} 40 L0 40 Z` : "";
+
+        svg.innerHTML =
+            `<rect class="revue-fond" x="0" y="0" width="100" height="40"/>` +
+            (aire ? `<path class="revue-aire" d="${aire}"/>` : "") +
+            `<line class="revue-milieu" x1="0" y1="20" x2="100" y2="20"/>` +
+            (chemin ? `<path class="revue-ligne" d="${chemin}"/>` : "") +
+            points +
+            `<line class="revue-curseur" x1="${xs(revue.index).toFixed(2)}" y1="0" x2="${xs(revue.index).toFixed(2)}" y2="40"/>`;
+
+        // Bilan par camp
+        const bilan = $(".revue-bilan", bloc);
+        const noms = partie.mode === "deux" ? { w: t.blancs, b: t.noirs }
+            : { w: partie.joueur === "w" ? t.vous : "Stockfish", b: partie.joueur === "b" ? t.vous : "Stockfish" };
+
+        if(revue.fini){
+
+            const stats = { w: { p: [], imprecision: 0, erreur: 0, gaffe: 0 }, b: { p: [], imprecision: 0, erreur: 0, gaffe: 0 } };
+            const moments = [];
+
+            for(let i = 1; i < n; i++){
+                const c = classer(i);
+                if(!c) continue;
+                stats[c.joueur].p.push(c.precision);
+                if(c.type){
+                    stats[c.joueur][c.type]++;
+                    if(c.type !== "imprecision") moments.push(i);
+                }
+            }
+
+            const moy = a => a.length ? Math.round(a.reduce((x, y) => x + y, 0) / a.length) : "–";
+
+            bilan.innerHTML =
+                `<table><thead><tr><th></th><th scope="col">${noms.w}</th><th scope="col">${noms.b}</th></tr></thead><tbody>` +
+                `<tr><th scope="row">${r.precision}</th><td><strong>${moy(stats.w.p)}${stats.w.p.length ? " %" : ""}</strong></td><td><strong>${moy(stats.b.p)}${stats.b.p.length ? " %" : ""}</strong></td></tr>` +
+                `<tr><th scope="row"><span class="revue-sym revue-sym--imprecision">?!</span> ${r.imprecisions}</th><td>${stats.w.imprecision}</td><td>${stats.b.imprecision}</td></tr>` +
+                `<tr><th scope="row"><span class="revue-sym revue-sym--erreur">?</span> ${r.erreurs}</th><td>${stats.w.erreur}</td><td>${stats.b.erreur}</td></tr>` +
+                `<tr><th scope="row"><span class="revue-sym revue-sym--gaffe">??</span> ${r.gaffes}</th><td>${stats.w.gaffe}</td><td>${stats.b.gaffe}</td></tr>` +
+                `</tbody></table>`;
+
+            const liste = $(".revue-moments", bloc);
+            let e = parserFEN(DEPART);
+            const sans = partie.positions.slice(1).map(p => { const s = coupVersSAN(e, p.coup, en()); e = p.etat; return s; });
+
+            liste.innerHTML = `<p class="field-label">${r.moments}</p>` + (moments.length
+                ? "<ul>" + moments.map(i => {
+                    const c = classer(i);
+                    const num = Math.ceil(i / 2) + (i % 2 ? ". " : "… ");
+                    return `<li><button type="button" class="revue-moment${revue.index === i ? " is-current" : ""}" data-ply="${i}"><span class="revue-sym revue-sym--${c.type}">${SYMBOLES[c.type]}</span> ${num}${sans[i - 1]} <small>${noms[c.joueur]}</small></button></li>`;
+                }).join("") + "</ul>"
+                : `<p class="revue-aucun">${r.aucun}</p>`);
+
+        }else{
+
+            bilan.innerHTML = "";
+            $(".revue-moments", bloc).innerHTML = "";
+
+        }
+
+        // Navigation
+        $("[data-revue=debut]", bloc).disabled = revue.index === 0;
+        $("[data-revue=prec]", bloc).disabled = revue.index === 0;
+        $("[data-revue=suiv]", bloc).disabled = revue.index >= n - 1;
+        $("[data-revue=fin]", bloc).disabled = revue.index >= n - 1;
+
+    }
+
+    function texteRevue(){
+
+        const r = RV();
+        const i = revue.index;
+        const ev = revue.evals[i];
+        const evTxt = ev && ev.mate !== 0 ? ` (${texteEval(ev)})` : "";
+
+        if(i === 0) return { titre: r.debut, msg: ev ? `${r.eval} : ${texteEval(ev)}` : "" };
+
+        const avant = partie.positions[i - 1].etat;
+        const san = coupVersSAN(avant, partie.positions[i].coup, en());
+        const num = Math.ceil(i / 2) + (i % 2 ? ". " : "… ");
+        const titre = num + san + evTxt;
+
+        if(!revue.fini) return { titre, msg: "" };
+
+        const c = classer(i);
+        const meilleur = revue.evals[i - 1] && revue.evals[i - 1].best;
+
+        if(c && c.type) return { titre, msg: `${r.types[c.type]} (${SYMBOLES[c.type]}). ` + (meilleur ? r.meilleur(meilleur.san) : "") };
+
+        const estMoteur = meilleur && meilleur.from === partie.positions[i].coup.from && meilleur.to === partie.positions[i].coup.to;
+
+        return { titre, msg: estMoteur ? r.moteur : r.bon };
+
+    }
+
+    function initRevue(){
+
+        const bloc = $("#partie-revue");
+
+        if(!bloc) return;
+
+        bloc.addEventListener("click", e => {
+
+            const nav = e.target.closest("[data-revue]");
+            if(nav){
+                const a = nav.dataset.revue;
+                if(a === "debut") allerRevue(0);
+                if(a === "prec") allerRevue(revue.index - 1);
+                if(a === "suiv") allerRevue(revue.index + 1);
+                if(a === "fin") allerRevue(partie.positions.length - 1);
+                if(a === "quitter") quitterRevue();
+                return;
+            }
+
+            const m = e.target.closest("[data-ply]");
+            if(m) allerRevue(Number(m.dataset.ply));
+
+        });
+
+        // Clic sur la courbe : aller au coup le plus proche
+        $(".revue-courbe", bloc).addEventListener("click", e => {
+            const box = e.currentTarget.getBoundingClientRect();
+            const n = partie.positions.length;
+            allerRevue(Math.round(((e.clientX - box.left) / box.width) * (n - 1)));
+        });
+
+        bloc.addEventListener("keydown", e => {
+            if(e.target.closest(".echiquier-plateau")) return;
+            if(e.key === "ArrowLeft"){ e.preventDefault(); allerRevue(revue.index - 1); }
+            if(e.key === "ArrowRight"){ e.preventDefault(); allerRevue(revue.index + 1); }
+        });
+
+        // Coups de la liste cliquables pendant la revue
+        const liste = $("#partie-coups");
+        if(liste) liste.addEventListener("click", e => {
+            const s = e.target.closest("[data-ply]");
+            if(s && revue.actif) allerRevue(Number(s.dataset.ply));
+        });
+
+    }
+
     /* -------- Affichage -------- */
 
     function peindrePartie(){
@@ -1149,6 +1540,31 @@
         const plateau = $("#partie-plateau");
 
         if(!plateau) return;
+
+        if(revue.actif){
+
+            // Revue : position choisie, meilleur coup (vert) et coup joué ensuite (orange)
+            const pos = partie.positions[revue.index];
+            peindre(plateau, pos.etat, { dernier: pos.coup });
+
+            let calqueR = plateau.querySelector(".fleches");
+            if(!calqueR){
+                calqueR = document.createElementNS("http://www.w3.org/2000/svg", "svg");
+                calqueR.setAttribute("class", "fleches");
+                calqueR.setAttribute("viewBox", "0 0 100 100");
+                calqueR.setAttribute("aria-hidden", "true");
+                plateau.appendChild(calqueR);
+            }
+
+            const suivant = partie.positions[revue.index + 1];
+            const ev = revue.evals[revue.index];
+            let html = "";
+            if(suivant) html += svgFleche(suivant.coup.from, suivant.coup.to, "fleche fleche--partie");
+            if(ev && ev.best && !(suivant && suivant.coup.from === ev.best.from && suivant.coup.to === ev.best.to)) html += svgFleche(ev.best.from, ev.best.to, "fleche fleche--moteur");
+            calqueR.innerHTML = html;
+            return;
+
+        }
 
         const dernier = partie.positions[partie.positions.length - 1].coup;
 
@@ -1214,7 +1630,13 @@
             piece.classList.toggle("piece-noire", etat.turn === "b");
         }
 
-        if(partie.fin){
+        if(revue.actif){
+
+            const tr = texteRevue();
+            titre.textContent = tr.titre;
+            msg.textContent = tr.msg;
+
+        }else if(partie.fin){
 
             const g = partie.fin.gagnant;
             titre.textContent = g === null ? t.nulle
@@ -1238,8 +1660,9 @@
         const carte = titre.closest(".turn-card");
         if(carte){
             const deux = partie.mode === "deux";
-            carte.classList.toggle("is-win", !!partie.fin && !!partie.fin.gagnant && (deux || partie.fin.gagnant === partie.joueur));
-            carte.classList.toggle("is-loss", !deux && !!partie.fin && !!partie.fin.gagnant && partie.fin.gagnant !== partie.joueur);
+            carte.classList.toggle("is-review", revue.actif);
+            carte.classList.toggle("is-win", !revue.actif && !!partie.fin && !!partie.fin.gagnant && (deux || partie.fin.gagnant === partie.joueur));
+            carte.classList.toggle("is-loss", !revue.actif && !deux && !!partie.fin && !!partie.fin.gagnant && partie.fin.gagnant !== partie.joueur);
         }
 
         // Réglages
@@ -1266,10 +1689,12 @@
             partie.positions.slice(1).forEach((p, i) => {
 
                 const san = coupVersSAN(e, p.coup, en());
-                const dernier = i === partie.positions.length - 2 ? ' class="is-last"' : "";
+                const courant = revue.actif ? i + 1 === revue.index : i === partie.positions.length - 2;
+                const c = revue.actif && revue.fini ? classer(i + 1) : null;
+                const sym = c && c.type ? `<sup class="revue-sym revue-sym--${c.type}">${SYMBOLES[c.type]}</sup>` : "";
 
                 if(i % 2 === 0) html += `<li><span class="partie-num">${i / 2 + 1}.</span>`;
-                html += ` <span${dernier}>${san}</span>`;
+                html += ` <span data-ply="${i + 1}"${courant ? ' class="is-last"' : ""}>${san}${sym}</span>`;
                 if(i % 2 === 1) html += "</li>";
 
                 e = p.etat;
@@ -1280,7 +1705,11 @@
 
             liste.innerHTML = html;
             liste.hidden = partie.positions.length < 2;
-            liste.scrollTop = liste.scrollHeight;
+            liste.classList.toggle("is-review", revue.actif);
+
+            const actuel = liste.querySelector(".is-last");
+            if(revue.actif && actuel) liste.scrollTop = actuel.offsetTop - liste.clientHeight / 2;
+            else liste.scrollTop = liste.scrollHeight;
 
         }
 
@@ -1289,7 +1718,14 @@
         set("#partie-annuler", partie.positions.length < 2);
         set("#partie-abandon", !!partie.fin || partie.positions.length < 2);
         set("#partie-analyser", partie.positions.length < 2);
-        set("#partie-indice", !!partie.fin || partie.reflexion || !humain(etat.turn));
+        set("#partie-indice", !!partie.fin || partie.reflexion || revue.actif || !humain(etat.turn));
+        set("#partie-revoir", !partie.fin || partie.positions.length < 2);
+        set("#partie-annuler", partie.positions.length < 2 || revue.actif);
+
+        const revoir = $("#partie-revoir");
+        if(revoir) revoir.setAttribute("aria-pressed", String(revue.actif));
+
+        rendreRevue();
         set("#partie-pgn-copier", partie.positions.length < 2);
         set("#partie-pgn-telecharger", partie.positions.length < 2);
 
@@ -1356,6 +1792,9 @@
         on("#partie-abandon", abandonner);
         on("#partie-analyser", analyserPartie);
         on("#partie-indice", demanderIndice);
+        on("#partie-revoir", () => { if(revue.actif) quitterRevue(); else lancerRevue(); });
+
+        initRevue();
         on("#partie-pgn-copier", copierPGN);
         on("#partie-pgn-telecharger", telechargerPGN);
 
