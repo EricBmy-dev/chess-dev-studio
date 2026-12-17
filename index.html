@@ -400,13 +400,22 @@
             <header class="tool-head">
                 <span class="tool-num">01</span>
                 <h1 id="puzzle-titre" class="tool-title" data-i18n="puzzle-title">Puzzles tactiques</h1>
-                <p class="tool-lead" data-i18n="puzzle-intro">Choisissez une catégorie, puis jouez le coup demandé (en faisant glisser la pièce ou en cliquant) pour résoudre le puzzle.</p>
+                <p class="tool-lead" data-i18n="puzzle-intro">Plus de 160 puzzles, du plus facile au plus difficile. Choisissez une catégorie et un niveau, puis jouez le coup (en faisant glisser la pièce ou en cliquant). Votre classement évolue à chaque première tentative.</p>
             </header>
             <div class="tool-window">
                 <div class="segmented echiquier-selecteur" role="group" aria-label="Catégorie">
                     <button class="echiquier-onglet puzzle-onglet active" data-categorie="mat1" data-i18n="puzzle-cat-mat1">Mat en 1</button>
                     <button class="echiquier-onglet puzzle-onglet" data-categorie="mat2" data-i18n="puzzle-cat-mat2">Mat en 2</button>
                     <button class="echiquier-onglet puzzle-onglet" data-categorie="tactique" data-i18n="puzzle-cat-tactique">Tactique (Stockfish)</button>
+                </div>
+                <div class="puzzle-filtres">
+                    <div class="segmented puzzle-difficulte" role="group" aria-label="Difficulté" data-i18n-aria="v10-puzzle-difficulte">
+                        <button type="button" class="echiquier-onglet" data-difficulte="tous" aria-pressed="true" data-i18n="v10-puzzle-tous">Tous</button>
+                        <button type="button" class="echiquier-onglet" data-difficulte="facile" aria-pressed="false" data-i18n="v10-puzzle-facile">Facile</button>
+                        <button type="button" class="echiquier-onglet" data-difficulte="moyen" aria-pressed="false" data-i18n="v10-puzzle-moyen">Moyen</button>
+                        <button type="button" class="echiquier-onglet" data-difficulte="difficile" aria-pressed="false" data-i18n="v10-puzzle-difficile">Difficile</button>
+                    </div>
+                    <p class="puzzle-classement" id="puzzle-classement"><span data-i18n="v10-puzzle-classement">Votre classement</span> <strong>1000</strong> <span class="puzzle-delta" aria-live="polite"></span></p>
                 </div>
                 <div class="puzzle-widget board-layout">
                     <div class="board-col">
@@ -424,6 +433,7 @@
                             <span id="puzzle-theme" class="puzzle-theme tag"></span>
                             <span id="puzzle-compteur" class="puzzle-compteur counter-tag">1 / 8</span>
                         </div>
+                        <p id="puzzle-niveau" class="puzzle-niveau"></p>
                         <div class="puzzle-progress" aria-hidden="true"><span></span></div>
                         <p id="puzzle-message" class="puzzle-message" aria-live="polite"></p>
                         <div id="puzzle-promotion" class="promotion-selecteur" hidden>

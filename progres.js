@@ -12,6 +12,8 @@
 
     const CLE = "chessdev-progres";
 
+    const CLASSEMENT_DEPART = 1000;
+
     const en = () => (typeof langueActuelle !== "undefined") && langueActuelle === "en";
 
     const $ = (sel, root = document) => root.querySelector(sel);
@@ -30,7 +32,7 @@
         const p = lire(CLE, {});
         const base = typeof p === "object" && p ? p : {};
 
-        base.puzzles = Object.assign({ resolus: {}, reussites: 0, echecs: 0, premiers: 0 }, base.puzzles || {});
+        base.puzzles = Object.assign({ resolus: {}, reussites: 0, echecs: 0, premiers: 0, classement: CLASSEMENT_DEPART, comptes: 0 }, base.puzzles || {});
         base.quiz = Object.assign({ meilleur: 0, total: 0, parties: 0, dernier: null }, base.quiz || {});
 
         return base;
@@ -60,10 +62,19 @@
 
         surChangement(fn){ ecouteurs.push(fn); },
 
-        // reussi : puzzle trouvé ; dejaRate : une erreur avant sur ce même puzzle
-        noterPuzzle(categorie, index, reussi, dejaRate){
+        // reussi : puzzle trouvé ; dejaRate : une erreur avant sur ce même puzzle.
+        // Classement façon Elo : seule la première tentative d'un puzzle jamais résolu compte.
+        noterPuzzle(categorie, cle, reussi, dejaRate, cote){
             return changer(p => {
-                const cle = categorie + ":" + index;
+                let delta = 0;
+                const compte = !p.puzzles.resolus[cle] && !(reussi && dejaRate) && typeof cote === "number";
+                if(compte){
+                    const attendu = 1 / (1 + Math.pow(10, (cote - p.puzzles.classement) / 400));
+                    const k = p.puzzles.comptes < 30 ? 32 : 20;
+                    delta = Math.round(k * ((reussi ? 1 : 0) - attendu));
+                    p.puzzles.classement = Math.max(100, p.puzzles.classement + delta);
+                    p.puzzles.comptes++;
+                }
                 if(reussi){
                     p.puzzles.reussites++;
                     if(!dejaRate) p.puzzles.premiers++;
@@ -71,7 +82,7 @@
                 }else{
                     p.puzzles.echecs++;
                 }
-                p.dernierPuzzle = { cle, reussi: !!reussi, dejaRate: !!dejaRate, date: Date.now() };
+                p.dernierPuzzle = { cle, reussi: !!reussi, dejaRate: !!dejaRate, delta, date: Date.now() };
                 return p.dernierPuzzle;
             });
         },
@@ -245,8 +256,8 @@
                 </article>
                 <article class="stats-carte stats-carte--puzzles">
                     <h2 class="stats-titre">${t.puzzles}</h2>
-                    <p class="stats-grand"><strong>${nbResolus}</strong> <span>${t.resolus(nbResolus)}</span></p>
-                    <p class="stats-sous">${t.sur(totalPuzzles())}${tauxPremier !== null ? " · " + t.premier(tauxPremier) : ""}</p>
+                    <p class="stats-grand"><strong>${Math.round(p.puzzles.classement)}</strong> <span>${t.classement}</span></p>
+                    <p class="stats-sous">${nbResolus} ${t.resolus(nbResolus)} ${t.sur(totalPuzzles())}${tauxPremier !== null ? " · " + t.premier(tauxPremier) : ""}</p>
                 </article>
                 <article class="stats-carte stats-carte--rush">
                     <h2 class="stats-titre">${t.rush}</h2>

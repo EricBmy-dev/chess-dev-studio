@@ -5392,3 +5392,69 @@ body.dark-mode .revue-sym--gaffe{ color:#ff7a7a; }
     .stats-recentes li{ grid-template-columns:6.8rem 1fr auto; gap:.5rem; }
     .stats-recentes li > span:nth-child(3){ display:none; }
 }
+
+/* =====================================================
+   V10 · Puzzles : difficulté et classement
+===================================================== */
+
+.puzzle-filtres{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    justify-content:space-between;
+    gap:.8rem 1.2rem;
+    margin:0 0 1.2rem;
+}
+
+.puzzle-classement{
+    display:flex;
+    align-items:baseline;
+    gap:.5rem;
+    margin:0;
+    font-weight:600;
+}
+
+.puzzle-classement strong{
+    font-size:1.6rem;
+    font-variant-numeric:tabular-nums;
+}
+
+.puzzle-delta{
+    font-weight:800;
+    font-variant-numeric:tabular-nums;
+}
+
+.puzzle-delta.is-up{ color:#1d7a37; }
+.puzzle-delta.is-down{ color:#b8321f; }
+body.dark-mode .puzzle-delta.is-up{ color:#6fdc8c; }
+body.dark-mode .puzzle-delta.is-down{ color:#ff8a7a; }
+
+.puzzle-niveau{
+    display:flex;
+    flex-wrap:wrap;
+    align-items:center;
+    gap:.5rem;
+    margin:0;
+    font-size:.85rem;
+    font-weight:700;
+}
+
+.puzzle-niveau::before{
+    content:"";
+    width:.7rem;
+    height:.7rem;
+    border:2px solid currentColor;
+    border-radius:50%;
+}
+
+.puzzle-niveau--facile::before{ background:#2fa84f; }
+.puzzle-niveau--moyen::before{ background:#f2b01e; }
+.puzzle-niveau--difficile::before{ background:#e0503a; }
+
+.puzzle-fait{
+    padding:.05rem .5rem;
+    border-radius:99px;
+    background:#c9f2b4;
+    color:#0f0f0f;
+    font-size:.78rem;
+}

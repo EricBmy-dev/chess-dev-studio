@@ -1280,7 +1280,7 @@ const traductionsEN = {
     "promotion-label": "Promote to:",
     "nav-puzzles": "Puzzles",
     "puzzle-title": "Tactical puzzles",
-    "puzzle-intro": "Choose a category, then play the requested move (drag the piece or click) to solve the puzzle.",
+    "puzzle-intro": "Over 160 puzzles, from easiest to hardest. Pick a category and a level, then play the move (drag the piece or click). Your rating changes with every first attempt.",
     "puzzle-cat-mat1": "Mate in 1",
     "puzzle-cat-mat2": "Mate in 2",
     "puzzle-cat-tactique": "Tactic (Stockfish)",
@@ -1428,11 +1428,11 @@ function appliquerLangue(langue){
 
     if(themeEl && typeof ENSEMBLES_PUZZLES !== "undefined" && typeof puzzleIndex !== "undefined"){
 
-        const ensembleActuel = ENSEMBLES_PUZZLES[puzzleCategorie];
+        const puzzle = puzzlesAffiches()[puzzleIndex];
 
-        themeEl.textContent = langue === "en"
-            ? ensembleActuel[puzzleIndex].theme_en
-            : ensembleActuel[puzzleIndex].theme;
+        if(puzzle) themeEl.textContent = langue === "en" ? puzzle.theme_en : puzzle.theme;
+
+        afficherInfosPuzzle();
 
     }
 
@@ -3246,91 +3246,198 @@ log("✅ Module 9 decies bis chargé");
 
 const PUZZLES_MAT1 = [
 
-    { fen:"6k1/5ppp/8/8/8/8/8/4R2K w - - 0 1", theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
-    { fen:"4k3/8/4K3/8/8/8/8/6R1 w - - 0 1", theme:"Mat en 1 — Tour, roi acculé", theme_en:"Mate in 1 — Rook mate, cornered king" },
-    { fen:"7k/5Q2/6K1/8/8/8/8/8 w - - 0 1", theme:"Mat en 1 — Dame collée", theme_en:"Mate in 1 — Queen mate, king pinned to edge" },
-    { fen:"3r2k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", theme:"Mat en 1 — Couloir (tours)", theme_en:"Mate in 1 — Back-rank mate (rooks)" },
-    { fen:"6k1/8/6K1/8/8/8/8/7Q w - - 0 1", theme:"Mat en 1 — Dame, roi acculé", theme_en:"Mate in 1 — Queen mate, cornered king" },
-    { fen:"7k/R7/1R6/8/8/8/8/6K1 w - - 0 1", theme:"Mat en 1 — Escalier", theme_en:"Mate in 1 — Ladder mate" },
-    { fen:"6k1/8/6K1/8/8/8/8/2Q5 w - - 0 1", theme:"Mat en 1 — Dame soutenue par le roi", theme_en:"Mate in 1 — King-supported queen mate" },
-    { fen:"k7/2K5/8/8/8/8/8/1Q6 w - - 0 1", theme:"Mat en 1 — Dame, roi au coin", theme_en:"Mate in 1 — Queen mate, king in the corner" },
+    { fen:"6k1/5ppp/8/8/8/8/8/4R2K w - - 0 1", cote:770, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"4k3/8/4K3/8/8/8/8/6R1 w - - 0 1", cote:780, theme:"Mat en 1 — Tour, roi acculé", theme_en:"Mate in 1 — Rook mate, cornered king" },
+    { fen:"7k/5Q2/6K1/8/8/8/8/8 w - - 0 1", cote:960, theme:"Mat en 1 — Dame collée", theme_en:"Mate in 1 — Queen mate, king pinned to edge" },
+    { fen:"3r2k1/5ppp/8/8/8/8/5PPP/3R2K1 w - - 0 1", cote:750, theme:"Mat en 1 — Couloir (tours)", theme_en:"Mate in 1 — Back-rank mate (rooks)" },
+    { fen:"6k1/8/6K1/8/8/8/8/7Q w - - 0 1", cote:890, theme:"Mat en 1 — Dame, roi acculé", theme_en:"Mate in 1 — Queen mate, cornered king" },
+    { fen:"7k/R7/1R6/8/8/8/8/6K1 w - - 0 1", cote:940, theme:"Mat en 1 — Escalier", theme_en:"Mate in 1 — Ladder mate" },
+    { fen:"6k1/8/6K1/8/8/8/8/2Q5 w - - 0 1", cote:820, theme:"Mat en 1 — Dame soutenue par le roi", theme_en:"Mate in 1 — King-supported queen mate" },
+    { fen:"k7/2K5/8/8/8/8/8/1Q6 w - - 0 1", cote:970, theme:"Mat en 1 — Dame, roi au coin", theme_en:"Mate in 1 — Queen mate, king in the corner" },
 
-    { fen:"k7/8/K7/8/8/8/8/Q7 w - - 0 1", theme:"Mat en 1 — Dame en diagonale (coin a8)", theme_en:"Mate in 1 — Diagonal queen mate (a8 corner)" },
-    { fen:"k7/8/K7/8/8/8/Q7/8 w - - 0 1", theme:"Mat en 1 — Dame rapprochée (coin a8)", theme_en:"Mate in 1 — Close queen mate (a8 corner)" },
-    { fen:"7k/Q7/5K2/8/8/8/8/8 w - - 0 1", theme:"Mat en 1 — Dame et roi (coin h8)", theme_en:"Mate in 1 — Queen & king mate (h8 corner)" },
-    { fen:"7k/1Q6/5K2/8/8/8/8/8 w - - 0 1", theme:"Mat en 1 — Variante coin h8", theme_en:"Mate in 1 — h8 corner variation" },
-    { fen:"8/8/8/8/Q7/K7/8/k7 w - - 0 1", theme:"Mat en 1 — Roi noir en a1", theme_en:"Mate in 1 — Black king on a1" },
-    { fen:"8/8/8/Q7/8/K7/8/k7 w - - 0 1", theme:"Mat en 1 — Variante coin a1", theme_en:"Mate in 1 — a1 corner variation" },
-    { fen:"8/8/8/8/8/8/8/Q4K1k w - - 0 1", theme:"Mat en 1 — Roi noir en h1", theme_en:"Mate in 1 — Black king on h1" },
-    { fen:"8/8/8/8/8/8/Q7/5K1k w - - 0 1", theme:"Mat en 1 — Variante coin h1", theme_en:"Mate in 1 — h1 corner variation" },
+    { fen:"k7/8/K7/8/8/8/8/Q7 w - - 0 1", cote:870, theme:"Mat en 1 — Dame en diagonale (coin a8)", theme_en:"Mate in 1 — Diagonal queen mate (a8 corner)" },
+    { fen:"k7/8/K7/8/8/8/Q7/8 w - - 0 1", cote:910, theme:"Mat en 1 — Dame rapprochée (coin a8)", theme_en:"Mate in 1 — Close queen mate (a8 corner)" },
+    { fen:"7k/Q7/5K2/8/8/8/8/8 w - - 0 1", cote:900, theme:"Mat en 1 — Dame et roi (coin h8)", theme_en:"Mate in 1 — Queen & king mate (h8 corner)" },
+    { fen:"7k/1Q6/5K2/8/8/8/8/8 w - - 0 1", cote:980, theme:"Mat en 1 — Variante coin h8", theme_en:"Mate in 1 — h8 corner variation" },
+    { fen:"8/8/8/8/Q7/K7/8/k7 w - - 0 1", cote:870, theme:"Mat en 1 — Roi noir en a1", theme_en:"Mate in 1 — Black king on a1" },
+    { fen:"8/8/8/Q7/8/K7/8/k7 w - - 0 1", cote:910, theme:"Mat en 1 — Variante coin a1", theme_en:"Mate in 1 — a1 corner variation" },
+    { fen:"8/8/8/8/8/8/8/Q4K1k w - - 0 1", cote:870, theme:"Mat en 1 — Roi noir en h1", theme_en:"Mate in 1 — Black king on h1" },
+    { fen:"8/8/8/8/8/8/Q7/5K1k w - - 0 1", cote:890, theme:"Mat en 1 — Variante coin h1", theme_en:"Mate in 1 — h1 corner variation" },
 
-    { fen:"k7/8/K7/8/8/8/8/2R5 w - - 0 1", theme:"Mat en 1 — Tour (coin a8)", theme_en:"Mate in 1 — Rook mate (a8 corner)" },
-    { fen:"k7/8/K7/8/8/8/2R5/8 w - - 0 1", theme:"Mat en 1 — Tour rapprochée (coin a8)", theme_en:"Mate in 1 — Close rook mate (a8 corner)" },
-    { fen:"7k/5K2/8/8/8/8/8/R7 w - - 0 1", theme:"Mat en 1 — Tour (coin h8)", theme_en:"Mate in 1 — Rook mate (h8 corner)" },
-    { fen:"7k/5K2/8/8/8/8/R7/8 w - - 0 1", theme:"Mat en 1 — Variante coin h8", theme_en:"Mate in 1 — h8 corner variation" },
-    { fen:"8/8/8/8/8/K7/2R5/k7 w - - 0 1", theme:"Mat en 1 — Roi noir en a1", theme_en:"Mate in 1 — Black king on a1" },
-    { fen:"8/8/8/8/8/K1R5/8/k7 w - - 0 1", theme:"Mat en 1 — Variante coin a1", theme_en:"Mate in 1 — a1 corner variation" },
-    { fen:"8/8/8/8/8/R7/8/5K1k w - - 0 1", theme:"Mat en 1 — Roi noir en h1", theme_en:"Mate in 1 — Black king on h1" },
-    { fen:"8/8/8/8/R7/8/8/5K1k w - - 0 1", theme:"Mat en 1 — Variante coin h1", theme_en:"Mate in 1 — h1 corner variation" },
+    { fen:"k7/8/K7/8/8/8/8/2R5 w - - 0 1", cote:770, theme:"Mat en 1 — Tour (coin a8)", theme_en:"Mate in 1 — Rook mate (a8 corner)" },
+    { fen:"k7/8/K7/8/8/8/2R5/8 w - - 0 1", cote:770, theme:"Mat en 1 — Tour rapprochée (coin a8)", theme_en:"Mate in 1 — Close rook mate (a8 corner)" },
+    { fen:"7k/5K2/8/8/8/8/8/R7 w - - 0 1", cote:820, theme:"Mat en 1 — Tour (coin h8)", theme_en:"Mate in 1 — Rook mate (h8 corner)" },
+    { fen:"7k/5K2/8/8/8/8/R7/8 w - - 0 1", cote:820, theme:"Mat en 1 — Variante coin h8", theme_en:"Mate in 1 — h8 corner variation" },
+    { fen:"8/8/8/8/8/K7/2R5/k7 w - - 0 1", cote:810, theme:"Mat en 1 — Roi noir en a1", theme_en:"Mate in 1 — Black king on a1" },
+    { fen:"8/8/8/8/8/K1R5/8/k7 w - - 0 1", cote:770, theme:"Mat en 1 — Variante coin a1", theme_en:"Mate in 1 — a1 corner variation" },
+    { fen:"8/8/8/8/8/R7/8/5K1k w - - 0 1", cote:770, theme:"Mat en 1 — Roi noir en h1", theme_en:"Mate in 1 — Black king on h1" },
+    { fen:"8/8/8/8/R7/8/8/5K1k w - - 0 1", cote:770, theme:"Mat en 1 — Variante coin h1", theme_en:"Mate in 1 — h1 corner variation" },
 
     // Motifs de mat classiques, en position de partie
-    { fen:"6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1", theme:"Mat en 1 — Mat étouffé", theme_en:"Mate in 1 — Smothered mate" },
-    { fen:"8/4N1pk/8/3R4/8/8/6PP/6K1 w - - 0 1", theme:"Mat en 1 — Mat d'Anastasia", theme_en:"Mate in 1 — Anastasia's mate" },
-    { fen:"7k/1R6/5N2/8/8/8/8/K7 w - - 0 1", theme:"Mat en 1 — Mat arabe (tour et cavalier)", theme_en:"Mate in 1 — Arabian mate (rook and knight)" },
-    { fen:"2kr4/p2n4/8/8/5B2/8/4B3/6K1 w - - 0 1", theme:"Mat en 1 — Mat de Boden (deux fous)", theme_en:"Mate in 1 — Boden's mate (two bishops)" },
-    { fen:"3rkr2/8/8/8/8/8/Q7/6K1 w - - 0 1", theme:"Mat en 1 — Mat épaulette", theme_en:"Mate in 1 — Epaulette mate" },
-    { fen:"r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4", theme:"Mat en 1 — Coup du berger", theme_en:"Mate in 1 — Scholar's mate" },
-    { fen:"5rk1/5ppp/8/7Q/8/3B4/8/6K1 w - - 0 1", theme:"Mat en 1 — Dame et fou sur h7", theme_en:"Mate in 1 — Queen and bishop on h7" },
-    { fen:"7k/7p/8/8/7B/8/8/6RK w - - 0 1", theme:"Mat en 1 — Mat de Morphy", theme_en:"Mate in 1 — Morphy's mate" },
-    { fen:"4k3/5ppp/8/6B1/8/8/8/3R2K1 w - - 0 1", theme:"Mat en 1 — Mat de l'Opéra", theme_en:"Mate in 1 — Opera mate" },
-    { fen:"6k1/5p1p/5P1Q/8/8/8/8/6K1 w - - 0 1", theme:"Mat en 1 — Dame soutenue par un pion", theme_en:"Mate in 1 — Pawn-supported queen" },
-    { fen:"5rk1/5ppp/8/6NQ/8/8/8/6K1 w - - 0 1", theme:"Mat en 1 — Dame et cavalier sur h7", theme_en:"Mate in 1 — Queen and knight on h7" },
-    { fen:"6k1/5p1p/6p1/8/8/2Q5/1B6/6K1 w - - 0 1", theme:"Mat en 1 — Dame et fou sur la grande diagonale", theme_en:"Mate in 1 — Queen and bishop on the long diagonal" }
+    { fen:"6rk/6pp/8/6N1/8/8/8/6K1 w - - 0 1", cote:820, theme:"Mat en 1 — Mat étouffé", theme_en:"Mate in 1 — Smothered mate" },
+    { fen:"8/4N1pk/8/3R4/8/8/6PP/6K1 w - - 0 1", cote:810, theme:"Mat en 1 — Mat d'Anastasia", theme_en:"Mate in 1 — Anastasia's mate" },
+    { fen:"7k/1R6/5N2/8/8/8/8/K7 w - - 0 1", cote:840, theme:"Mat en 1 — Mat arabe (tour et cavalier)", theme_en:"Mate in 1 — Arabian mate (rook and knight)" },
+    { fen:"2kr4/p2n4/8/8/5B2/8/4B3/6K1 w - - 0 1", cote:850, theme:"Mat en 1 — Mat de Boden (deux fous)", theme_en:"Mate in 1 — Boden's mate (two bishops)" },
+    { fen:"3rkr2/8/8/8/8/8/Q7/6K1 w - - 0 1", cote:890, theme:"Mat en 1 — Mat épaulette", theme_en:"Mate in 1 — Epaulette mate" },
+    { fen:"r1bqkb1r/pppp1ppp/2n2n2/4p2Q/2B1P3/8/PPPP1PPP/RNB1K1NR w KQkq - 4 4", cote:890, theme:"Mat en 1 — Coup du berger", theme_en:"Mate in 1 — Scholar's mate" },
+    { fen:"5rk1/5ppp/8/7Q/8/3B4/8/6K1 w - - 0 1", cote:860, theme:"Mat en 1 — Dame et fou sur h7", theme_en:"Mate in 1 — Queen and bishop on h7" },
+    { fen:"7k/7p/8/8/7B/8/8/6RK w - - 0 1", cote:870, theme:"Mat en 1 — Mat de Morphy", theme_en:"Mate in 1 — Morphy's mate" },
+    { fen:"4k3/5ppp/8/6B1/8/8/8/3R2K1 w - - 0 1", cote:840, theme:"Mat en 1 — Mat de l'Opéra", theme_en:"Mate in 1 — Opera mate" },
+    { fen:"6k1/5p1p/5P1Q/8/8/8/8/6K1 w - - 0 1", cote:900, theme:"Mat en 1 — Dame soutenue par un pion", theme_en:"Mate in 1 — Pawn-supported queen" },
+    { fen:"5rk1/5ppp/8/6NQ/8/8/8/6K1 w - - 0 1", cote:770, theme:"Mat en 1 — Dame et cavalier sur h7", theme_en:"Mate in 1 — Queen and knight on h7" },
+    { fen:"6k1/5p1p/6p1/8/8/2Q5/1B6/6K1 w - - 0 1", cote:880, theme:"Mat en 1 — Dame et fou sur la grande diagonale", theme_en:"Mate in 1 — Queen and bishop on the long diagonal" },
+
+    // Générés et vérifiés automatiquement (mat unique, ou meilleur coup net selon Stockfish)
+    { fen:"3k4/2pp4/2P5/4R3/6R1/8/PPP4n/2K5 w - - 0 1", cote:890, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"4k3/3ppp2/8/8/Q7/8/PP6/2K5 w - - 0 1", cote:820, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"2b1k3/r3pp1r/3p4/8/R7/8/PP1N4/1KQ5 w - - 0 1", cote:810, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"6k1/6pp/8/8/3Q4/b5P1/5P1P/Q5KR w - - 0 1", cote:940, theme:"Mat en 1 — Mat à la dame", theme_en:"Mate in 1 — Queen mate" },
+    { fen:"r5k1/5ppp/2Q4p/8/8/8/6PP/7K w - - 0 1", cote:830, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"1RB3k1/6pp/5p2/8/8/8/PP1r4/1KR5 w - - 0 1", cote:1070, theme:"Mat en 1 — Mat au fou", theme_en:"Mate in 1 — Bishop mate" },
+    { fen:"4k3/3ppp2/8/8/1p3Q2/n4B2/5PPP/6K1 w - - 0 1", cote:860, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"2k5/ppp5/8/3R4/5n2/2Q4n/6PP/7K w - - 0 1", cote:950, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"7k/6pp/8/3n4/8/1R1Q2P1/5P2/6K1 w - - 0 1", cote:880, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"2k3N1/ppp5/8/8/QR6/8/7P/7K w - - 0 1", cote:880, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"2k5/ppp5/8/4Q2R/8/1r6/8/7K w - - 0 1", cote:1000, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"1b2k3/3ppp2/8/1Q6/8/8/PPP5/2K5 w - - 0 1", cote:800, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"5k2/4pp2/4nRQ1/8/8/8/6PP/7K w - - 0 1", cote:890, theme:"Mat en 1 — Mat à la dame", theme_en:"Mate in 1 — Queen mate" },
+    { fen:"5k2/4pppq/3p4/R7/5Q2/6p1/PPP5/B1K5 w - - 0 1", cote:900, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"6k1/6pp/5pQ1/8/8/6r1/1q3PPP/6K1 w - - 0 1", cote:880, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"6k1/7p/7Q/1Q1r4/8/8/PP6/1K6 w - - 0 1", cote:1140, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"2k5/ppp1Pr1R/8/6Q1/8/3p4/6P1/7K w - - 0 1", cote:1070, theme:"Mat en 1 — Promotion et mat", theme_en:"Mate in 1 — Promotion mate" },
+    { fen:"4k3/3ppp2/8/8/1n6/6P1/3Q1P1P/2Q3K1 w - - 0 1", cote:880, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"4k3/R1bppp2/1p6/4Q3/8/8/5P1P/6K1 w - - 0 1", cote:920, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"2R2N1k/6pp/5np1/8/B7/6P1/5P1P/6K1 w - - 0 1", cote:960, theme:"Mat en 1 — Mat au cavalier", theme_en:"Mate in 1 — Knight mate" },
+    { fen:"5k2/2R1pppr/8/4N3/1N6/8/5PPP/6K1 w - - 0 1", cote:910, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"2k5/pppR4/5B2/p7/4r3/8/8/7K w - - 0 1", cote:840, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"6k1/5ppp/8/4R3/3n2N1/6PR/5P1P/6K1 w - - 0 1", cote:880, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"2n3k1/6pp/8/8/5R2/6PR/5P1P/2R3K1 w - - 0 1", cote:830, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"4k3/3ppp2/8/5Q2/8/4r3/PP5R/2K5 w - - 0 1", cote:950, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"4k2b/2P1pp2/3p4/8/8/2n5/6PP/1b5K w - - 0 1", cote:830, theme:"Mat en 1 — Promotion et mat", theme_en:"Mate in 1 — Promotion mate" },
+    { fen:"4k3/3pppRN/1r6/8/8/6P1/5P1P/4Q1K1 w - - 0 1", cote:900, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"3k4/2Rpp3/3r4/1b6/1p6/8/6PP/2R4K w - - 0 1", cote:840, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"4k3/3ppp2/8/5Q2/8/2Rn4/PP5N/1K6 w - - 0 1", cote:940, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"7k/3R2p1/8/8/4Q3/8/5P1P/6K1 w - - 0 1", cote:1030, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"4k3/3ppp2/7p/8/8/3Q2P1/2R2P2/6K1 w - - 0 1", cote:890, theme:"Mat en 1 — Mat du couloir", theme_en:"Mate in 1 — Back-rank mate" },
+    { fen:"4k3/2P1pp2/n2p4/8/b7/8/5PPP/6K1 w - - 0 1", cote:840, theme:"Mat en 1 — Promotion et mat", theme_en:"Mate in 1 — Promotion mate" },
+    { fen:"2k5/ppp1P3/8/r7/7P/5B2/6PP/7K w - - 0 1", cote:930, theme:"Mat en 1 — Promotion et mat", theme_en:"Mate in 1 — Promotion mate" },
+    { fen:"1rk5/ppp5/4n3/3N4/5b2/6P1/5P1P/3R2K1 w - - 0 1", cote:910, theme:"Mat en 1 — Mat au cavalier", theme_en:"Mate in 1 — Knight mate" },
+    { fen:"R3N1k1/5pp1/7p/8/3b4/4Qb2/PP6/1K6 w - - 0 1", cote:1030, theme:"Mat en 1 — Mat au cavalier", theme_en:"Mate in 1 — Knight mate" },
+    { fen:"7k/4N1pp/5P2/r3N3/8/r7/6PP/7K w - - 0 1", cote:960, theme:"Mat en 1 — Mat au cavalier", theme_en:"Mate in 1 — Knight mate" },
+    { fen:"6k1/4P1pp/5p2/8/2P4r/r5R1/5PPP/6K1 w - - 0 1", cote:910, theme:"Mat en 1 — Promotion et mat", theme_en:"Mate in 1 — Promotion mate" },
+    { fen:"Q3N1k1/5pp1/1n5p/6p1/8/8/5P1P/6K1 w - - 0 1", cote:990, theme:"Mat en 1 — Mat au cavalier", theme_en:"Mate in 1 — Knight mate" },
+    { fen:"6k1/6p1/7R/8/4B2q/5R2/PPP5/2K5 w - - 0 1", cote:1020, theme:"Mat en 1 — Mat au fou", theme_en:"Mate in 1 — Bishop mate" },
+    { fen:"7k/6R1/7N/4Q3/4p2b/8/5PPP/6K1 w - - 0 1", cote:1400, theme:"Mat en 1 — Mat au cavalier", theme_en:"Mate in 1 — Knight mate" },
+    { fen:"7k/5P1p/8/6n1/4Rn2/5N2/P7/1K6 w - - 0 1", cote:950, theme:"Mat en 1 — Promotion et mat", theme_en:"Mate in 1 — Promotion mate" },
+    { fen:"Q1N4k/6pp/1n6/8/8/3p4/1PP5/2K5 w - - 0 1", cote:950, theme:"Mat en 1 — Mat au cavalier", theme_en:"Mate in 1 — Knight mate" },
+    { fen:"2R1N2k/6p1/7p/4n2p/8/6P1/5P1P/6K1 w - - 0 1", cote:970, theme:"Mat en 1 — Mat au cavalier", theme_en:"Mate in 1 — Knight mate" },
+    { fen:"QN1k4/2rpp3/8/8/5N2/8/1P6/1K6 w - - 0 1", cote:1000, theme:"Mat en 1 — Mat au cavalier", theme_en:"Mate in 1 — Knight mate" },
+    { fen:"4k3/4pp1p/3pN3/8/8/6P1/2B2P1P/6K1 w - - 0 1", cote:920, theme:"Mat en 1 — Mat au fou", theme_en:"Mate in 1 — Bishop mate" },
+    { fen:"6k1/3N1p1p/3p4/6B1/6Q1/8/5P1P/6K1 w - - 0 1", cote:1210, theme:"Mat en 1 — Mat au fou", theme_en:"Mate in 1 — Bishop mate" },
+    { fen:"4k1BR/4p3/3p4/8/6p1/8/6P1/6K1 w - - 0 1", cote:1030, theme:"Mat en 1 — Mat au fou", theme_en:"Mate in 1 — Bishop mate" },
+    { fen:"2B3kq/6pp/1N6/8/5Q2/8/6PP/6K1 w - - 0 1", cote:1020, theme:"Mat en 1 — Mat au fou", theme_en:"Mate in 1 — Bishop mate" },
+    { fen:"1kB1R3/ppp5/8/8/8/4rNp1/PPP5/2K5 w - - 0 1", cote:1050, theme:"Mat en 1 — Mat au fou", theme_en:"Mate in 1 — Bishop mate" },
+    { fen:"2k1B2Q/ppp5/1q6/8/4r3/3Q4/6PP/7K w - - 0 1", cote:1280, theme:"Mat en 1 — Mat au fou", theme_en:"Mate in 1 — Bishop mate" }
 
 ];
 
 const PUZZLES_MAT2 = [
 
-    { fen:"k7/8/8/K7/8/8/Q7/8 w - - 0 1", theme:"Mat en 2 — Technique dame + roi", theme_en:"Mate in 2 — King & queen technique" },
-    { fen:"k7/4Q3/8/K7/8/8/8/8 w - - 0 1", theme:"Mat en 2 — Dame proche du roi noir", theme_en:"Mate in 2 — Queen near the black king" },
-    { fen:"k7/8/8/K2R4/8/8/8/8 w - - 0 1", theme:"Mat en 2 — Technique tour + roi", theme_en:"Mate in 2 — King & rook technique" },
-    { fen:"7k/1Q6/8/4K3/8/8/8/8 w - - 0 1", theme:"Mat en 2 — Roi noir dans le coin h8", theme_en:"Mate in 2 — Black king in the h8 corner" },
-    { fen:"7k/8/4K3/8/8/8/Q7/8 w - - 0 1", theme:"Mat en 2 — Dame à distance", theme_en:"Mate in 2 — Queen from afar" },
-    { fen:"k7/3R4/8/1K6/8/8/8/8 w - - 0 1", theme:"Mat en 2 — Tour déjà avancée", theme_en:"Mate in 2 — Rook already advanced" },
+    { fen:"k7/8/8/K7/8/8/Q7/8 w - - 0 1", cote:1170, theme:"Mat en 2 — Technique dame + roi", theme_en:"Mate in 2 — King & queen technique" },
+    { fen:"k7/4Q3/8/K7/8/8/8/8 w - - 0 1", cote:1440, theme:"Mat en 2 — Dame proche du roi noir", theme_en:"Mate in 2 — Queen near the black king" },
+    { fen:"k7/8/8/K2R4/8/8/8/8 w - - 0 1", cote:1410, theme:"Mat en 2 — Technique tour + roi", theme_en:"Mate in 2 — King & rook technique" },
+    { fen:"7k/1Q6/8/4K3/8/8/8/8 w - - 0 1", cote:1450, theme:"Mat en 2 — Roi noir dans le coin h8", theme_en:"Mate in 2 — Black king in the h8 corner" },
+    { fen:"7k/8/4K3/8/8/8/Q7/8 w - - 0 1", cote:1430, theme:"Mat en 2 — Dame à distance", theme_en:"Mate in 2 — Queen from afar" },
+    { fen:"k7/3R4/8/1K6/8/8/8/8 w - - 0 1", cote:1420, theme:"Mat en 2 — Tour déjà avancée", theme_en:"Mate in 2 — Rook already advanced" },
 
-    { fen:"k7/8/8/K7/8/8/1Q6/8 w - - 0 1", theme:"Mat en 2 — Coin a8, dame en b2", theme_en:"Mate in 2 — a8 corner, queen on b2" },
-    { fen:"k7/8/8/K1Q5/8/8/8/8 w - - 0 1", theme:"Mat en 2 — Coin a8, dame en c5", theme_en:"Mate in 2 — a8 corner, queen on c5" },
-    { fen:"7k/Q7/8/4K3/8/8/8/8 w - - 0 1", theme:"Mat en 2 — Coin h8, dame en a7", theme_en:"Mate in 2 — h8 corner, queen on a7" },
-    { fen:"8/8/8/1Q6/K7/8/8/k7 w - - 0 1", theme:"Mat en 2 — Coin a1, dame en b5", theme_en:"Mate in 2 — a1 corner, queen on b5" },
-    { fen:"8/8/8/8/8/8/1Q6/4K2k w - - 0 1", theme:"Mat en 2 — Coin h1, dame en b2", theme_en:"Mate in 2 — h1 corner, queen on b2" },
-    { fen:"k7/8/8/K7/8/8/8/3R4 w - - 0 1", theme:"Mat en 2 — Coin a8, tour en d1", theme_en:"Mate in 2 — a8 corner, rook on d1" },
-    { fen:"k7/4R3/8/K7/8/8/8/8 w - - 0 1", theme:"Mat en 2 — Coin a8, tour en e7", theme_en:"Mate in 2 — a8 corner, rook on e7" },
-    { fen:"7k/8/4K3/8/8/8/8/1R6 w - - 0 1", theme:"Mat en 2 — Coin h8, tour en b1", theme_en:"Mate in 2 — h8 corner, rook on b1" },
-    { fen:"8/3R4/8/8/K7/8/8/k7 w - - 0 1", theme:"Mat en 2 — Coin a1, tour en d7", theme_en:"Mate in 2 — a1 corner, rook on d7" },
-    { fen:"8/8/1R6/8/8/8/8/4K2k w - - 0 1", theme:"Mat en 2 — Coin h1, tour en b6", theme_en:"Mate in 2 — h1 corner, rook on b6" },
+    { fen:"k7/8/8/K7/8/8/1Q6/8 w - - 0 1", cote:1440, theme:"Mat en 2 — Coin a8, dame en b2", theme_en:"Mate in 2 — a8 corner, queen on b2" },
+    { fen:"k7/8/8/K1Q5/8/8/8/8 w - - 0 1", cote:1440, theme:"Mat en 2 — Coin a8, dame en c5", theme_en:"Mate in 2 — a8 corner, queen on c5" },
+    { fen:"7k/Q7/8/4K3/8/8/8/8 w - - 0 1", cote:1440, theme:"Mat en 2 — Coin h8, dame en a7", theme_en:"Mate in 2 — h8 corner, queen on a7" },
+    { fen:"8/8/8/1Q6/K7/8/8/k7 w - - 0 1", cote:1430, theme:"Mat en 2 — Coin a1, dame en b5", theme_en:"Mate in 2 — a1 corner, queen on b5" },
+    { fen:"8/8/8/8/8/8/1Q6/4K2k w - - 0 1", cote:1440, theme:"Mat en 2 — Coin h1, dame en b2", theme_en:"Mate in 2 — h1 corner, queen on b2" },
+    { fen:"k7/8/8/K7/8/8/8/3R4 w - - 0 1", cote:1410, theme:"Mat en 2 — Coin a8, tour en d1", theme_en:"Mate in 2 — a8 corner, rook on d1" },
+    { fen:"k7/4R3/8/K7/8/8/8/8 w - - 0 1", cote:1410, theme:"Mat en 2 — Coin a8, tour en e7", theme_en:"Mate in 2 — a8 corner, rook on e7" },
+    { fen:"7k/8/4K3/8/8/8/8/1R6 w - - 0 1", cote:1420, theme:"Mat en 2 — Coin h8, tour en b1", theme_en:"Mate in 2 — h8 corner, rook on b1" },
+    { fen:"8/3R4/8/8/K7/8/8/k7 w - - 0 1", cote:1410, theme:"Mat en 2 — Coin a1, tour en d7", theme_en:"Mate in 2 — a1 corner, rook on d7" },
+    { fen:"8/8/1R6/8/8/8/8/4K2k w - - 0 1", cote:1410, theme:"Mat en 2 — Coin h1, tour en b6", theme_en:"Mate in 2 — h1 corner, rook on b6" },
 
     // Combinaisons avec sacrifice
-    { fen:"5r1k/6pp/7N/3Q4/8/8/6PP/6K1 w - - 0 1", theme:"Mat en 2 — Legs de Philidor (mat étouffé)", theme_en:"Mate in 2 — Philidor's legacy (smothered mate)" },
-    { fen:"2r3k1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1", theme:"Mat en 2 — Tours doublées sur le couloir", theme_en:"Mate in 2 — Doubled rooks on the back rank" },
-    { fen:"7k/4N1pp/8/4R3/7Q/8/8/6K1 w - - 0 1", theme:"Mat en 2 — Sacrifice en h7 (Anastasia)", theme_en:"Mate in 2 — Sacrifice on h7 (Anastasia)" }
+    { fen:"5r1k/6pp/7N/3Q4/8/8/6PP/6K1 w - - 0 1", cote:1360, theme:"Mat en 2 — Legs de Philidor (mat étouffé)", theme_en:"Mate in 2 — Philidor's legacy (smothered mate)" },
+    { fen:"2r3k1/5ppp/8/8/8/8/3R1PPP/3R2K1 w - - 0 1", cote:1320, theme:"Mat en 2 — Tours doublées sur le couloir", theme_en:"Mate in 2 — Doubled rooks on the back rank" },
+    { fen:"7k/4N1pp/8/4R3/7Q/8/8/6K1 w - - 0 1", cote:1230, theme:"Mat en 2 — Sacrifice en h7 (Anastasia)", theme_en:"Mate in 2 — Sacrifice on h7 (Anastasia)" },
+
+    // Générés et vérifiés automatiquement (mat unique, ou meilleur coup net selon Stockfish)
+    { fen:"1k6/pp2R3/8/4r3/8/Q5P1/B4P1P/6K1 w - - 0 1", cote:1220, theme:"Mat en 2 — Échecs forcés", theme_en:"Mate in 2 — Forcing checks" },
+    { fen:"6k1/7p/6p1/6N1/8/3R1RP1/5P1P/6K1 w - - 0 1", cote:1450, theme:"Mat en 2 — Coup tranquille", theme_en:"Mate in 2 — Quiet move" },
+    { fen:"6k1/R4p1p/2Q5/8/8/p7/5P1P/6K1 w - - 0 1", cote:1500, theme:"Mat en 2 — Coup tranquille", theme_en:"Mate in 2 — Quiet move" },
+    { fen:"4k3/4pp2/2p4N/4Q3/1p6/6P1/p1Q2P1P/6K1 w - - 0 1", cote:1220, theme:"Mat en 2 — Échecs forcés", theme_en:"Mate in 2 — Forcing checks" },
+    { fen:"2r4k/8/8/nQ5N/8/8/6PP/7K w - - 0 1", cote:1200, theme:"Mat en 2 — Échecs forcés", theme_en:"Mate in 2 — Forcing checks" },
+    { fen:"6k1/5p1p/8/8/5N2/1n2R3/3QpPPP/6K1 w - - 0 1", cote:1230, theme:"Mat en 2 — Échecs forcés", theme_en:"Mate in 2 — Forcing checks" },
+    { fen:"6k1/5pBp/p7/3Q4/8/3N4/5P1P/6K1 w - - 0 1", cote:1500, theme:"Mat en 2 — Coup tranquille", theme_en:"Mate in 2 — Quiet move" },
+    { fen:"B3k3/4pp2/3p2p1/7R/8/8/1Q3P1P/6K1 w - - 0 1", cote:1250, theme:"Mat en 2 — Échecs forcés", theme_en:"Mate in 2 — Forcing checks" },
+    { fen:"q5k1/5ppp/4q3/8/5N2/3pR3/6PP/Q6K w - - 0 1", cote:1170, theme:"Mat en 2 — Échecs forcés", theme_en:"Mate in 2 — Forcing checks" },
+    { fen:"6k1/7p/6p1/8/7n/Q3R3/6PP/7K w - - 0 1", cote:1210, theme:"Mat en 2 — Échecs forcés", theme_en:"Mate in 2 — Forcing checks" },
+    { fen:"6k1/4Qpp1/3p3p/3Q4/8/2p3P1/5BpP/6K1 w - - 0 1", cote:1210, theme:"Mat en 2 — Échecs forcés", theme_en:"Mate in 2 — Forcing checks" },
+    { fen:"7k/r1N2qpp/8/4Q3/8/5R2/PP6/1K6 w - - 0 1", cote:1500, theme:"Mat en 2 — Coup tranquille", theme_en:"Mate in 2 — Quiet move" },
+    { fen:"4k3/3pp3/8/2R3p1/7Q/8/6PP/4Q2K w - - 0 1", cote:1540, theme:"Mat en 2 — Coup tranquille", theme_en:"Mate in 2 — Quiet move" },
+    { fen:"7k/3q2pp/4R3/6p1/8/n1Q3P1/2R4P/6K1 w - - 0 1", cote:1410, theme:"Mat en 2 — Sacrifice", theme_en:"Mate in 2 — Sacrifice" },
+    { fen:"6k1/5ppp/2n5/Q7/P7/2N5/1P6/1K6 w - - 0 1", cote:1190, theme:"Mat en 2 — Échecs forcés", theme_en:"Mate in 2 — Forcing checks" },
+    { fen:"7k/6p1/6bp/2p5/6Q1/3R2P1/5P1P/6K1 w - - 0 1", cote:1430, theme:"Mat en 2 — Coup tranquille", theme_en:"Mate in 2 — Quiet move" },
+    { fen:"2k5/ppp5/7R/1p6/8/2Q5/5PPP/6K1 w - - 0 1", cote:1520, theme:"Mat en 2 — Coup tranquille", theme_en:"Mate in 2 — Quiet move" },
+    { fen:"Bk6/ppp5/8/6q1/3Q4/8/5PPP/6K1 w - - 0 1", cote:1210, theme:"Mat en 2 — Échecs forcés", theme_en:"Mate in 2 — Forcing checks" },
+    { fen:"n3b2k/6p1/7p/2B5/8/8/1Q4PP/7K w - - 0 1", cote:1520, theme:"Mat en 2 — Coup tranquille", theme_en:"Mate in 2 — Quiet move" },
+    { fen:"6k1/3b1pp1/2p3Bp/6R1/8/6Q1/PP6/1K6 w - - 0 1", cote:1230, theme:"Mat en 2 — Échecs forcés", theme_en:"Mate in 2 — Forcing checks" },
+    { fen:"4N1k1/5ppp/8/2Q1n2N/8/8/PP6/1K6 w - - 0 1", cote:1370, theme:"Mat en 2 — Sacrifice", theme_en:"Mate in 2 — Sacrifice" },
+    { fen:"5rk1/6pp/r6Q/8/8/r7/PPP3B1/2K3Q1 w - - 0 1", cote:1250, theme:"Mat en 2 — Échecs forcés", theme_en:"Mate in 2 — Forcing checks" },
+    { fen:"6k1/2N3pp/1b1Q4/8/5r2/8/PP4Q1/1K5n w - - 0 1", cote:1270, theme:"Mat en 2 — Échecs forcés", theme_en:"Mate in 2 — Forcing checks" },
+    { fen:"6kN/5pp1/7p/8/3n4/5Q2/Q5PP/7K w - - 0 1", cote:1200, theme:"Mat en 2 — Échecs forcés", theme_en:"Mate in 2 — Forcing checks" },
+    { fen:"2k5/ppp5/4n3/1R6/8/1Q6/4n1PP/3n3K w - - 0 1", cote:1150, theme:"Mat en 2 — Échecs forcés", theme_en:"Mate in 2 — Forcing checks" },
+    { fen:"4k3/3p1p2/8/3n4/8/5Q2/PP5Q/1K6 w - - 0 1", cote:1260, theme:"Mat en 2 — Échecs forcés", theme_en:"Mate in 2 — Forcing checks" },
+    { fen:"7k/4Q1p1/7p/p4N1n/8/7Q/6PP/7K w - - 0 1", cote:1450, theme:"Mat en 2 — Coup tranquille", theme_en:"Mate in 2 — Quiet move" },
+    { fen:"6k1/2b2ppp/8/3n4/R7/8/2N2BPP/7K w - - 0 1", cote:1210, theme:"Mat en 2 — Échecs forcés", theme_en:"Mate in 2 — Forcing checks" },
+    { fen:"6k1/5p2/1Q1nN3/8/8/8/PPP5/2K5 w - - 0 1", cote:1210, theme:"Mat en 2 — Échecs forcés", theme_en:"Mate in 2 — Forcing checks" },
+    { fen:"7k/5ppp/2q5/8/8/1R6/PP3N2/1K6 w - - 0 1", cote:1170, theme:"Mat en 2 — Échecs forcés", theme_en:"Mate in 2 — Forcing checks" },
+    { fen:"4k3/3p4/8/1Q6/6n1/8/1Q3PP1/6K1 w - - 0 1", cote:1510, theme:"Mat en 2 — Coup tranquille", theme_en:"Mate in 2 — Quiet move" },
+    { fen:"6k1/3Q1pp1/7p/1b6/8/1n6/P7/1K3Q2 w - - 0 1", cote:1190, theme:"Mat en 2 — Échecs forcés", theme_en:"Mate in 2 — Forcing checks" },
+    { fen:"7k/6p1/3Q3p/8/2R5/5BP1/5P1P/6K1 w - - 0 1", cote:1520, theme:"Mat en 2 — Coup tranquille", theme_en:"Mate in 2 — Quiet move" },
+    { fen:"4B2k/6p1/1Q5p/8/8/8/6PP/7K w - - 0 1", cote:1470, theme:"Mat en 2 — Coup tranquille", theme_en:"Mate in 2 — Quiet move" },
+    { fen:"6k1/6pp/B4p2/5Q2/8/2Q4p/6PP/7K w - - 0 1", cote:1280, theme:"Mat en 2 — Échecs forcés", theme_en:"Mate in 2 — Forcing checks" }
 
 ];
 
 const PUZZLES_TACTIQUE = [
 
-    { fen:"4k3/8/8/7q/6N1/8/8/6K1 w - - 0 1", theme:"Tactique — Fourchette de cavalier", theme_en:"Tactic — Knight fork" },
-    { fen:"6k1/8/8/q7/8/8/8/R5K1 w - - 0 1", theme:"Tactique — Pièce non défendue", theme_en:"Tactic — Undefended piece" },
-    { fen:"6k1/5p2/8/3b4/8/1B6/6PP/6K1 w - - 0 1", theme:"Tactique — Gagner une pièce", theme_en:"Tactic — Win a piece" },
+    { fen:"4k3/8/8/7q/6N1/8/8/6K1 w - - 0 1", cote:1330, theme:"Tactique — Fourchette de cavalier", theme_en:"Tactic — Knight fork" },
+    { fen:"6k1/8/8/q7/8/8/8/R5K1 w - - 0 1", cote:1140, theme:"Tactique — Pièce non défendue", theme_en:"Tactic — Undefended piece" },
+    { fen:"6k1/5p2/8/3b4/8/1B6/6PP/6K1 w - - 0 1", cote:1340, theme:"Tactique — Gagner une pièce", theme_en:"Tactic — Win a piece" },
 
-    { fen:"4r1k1/5ppp/8/8/8/1B6/5PPP/6K1 w - - 0 1", theme:"Tactique — Clouage et gain de la tour", theme_en:"Tactic — Pin and win the rook" },
-    { fen:"6k1/4rppp/8/2B5/8/8/5PPP/6K1 w - - 0 1", theme:"Tactique — Fourchette de fou", theme_en:"Tactic — Bishop fork" },
-    { fen:"3r2k1/5ppp/8/8/8/5N2/5PPP/6K1 w - - 0 1", theme:"Tactique — Fourchette de cavalier (tour)", theme_en:"Tactic — Knight fork (rook)" },
-    { fen:"6k1/3n1ppp/8/8/B7/8/5PPP/6K1 w - - 0 1", theme:"Tactique — Cavalier non défendu", theme_en:"Tactic — Undefended knight" },
-    { fen:"r5k1/5ppp/8/8/8/8/1R3PPP/6K1 w - - 0 1", theme:"Tactique — Colonne ouverte", theme_en:"Tactic — Open file" },
-    { fen:"6k1/2q2ppp/8/8/4N3/8/5PPP/6K1 w - - 0 1", theme:"Tactique — Fourchette de cavalier (dame)", theme_en:"Tactic — Knight fork (queen)" },
-    { fen:"r3k3/pp6/8/1N6/8/8/PP6/4K3 w - - 0 1", theme:"Tactique — Fourchette royale", theme_en:"Tactic — Royal fork" },
-    { fen:"6q1/5k2/8/1B6/8/8/PP6/7K w - - 0 1", theme:"Tactique — Enfilade", theme_en:"Tactic — Skewer" },
-    { fen:"r5k1/6pp/8/8/8/8/5PPP/3Q2K1 w - - 0 1", theme:"Tactique — Double attaque de la dame", theme_en:"Tactic — Queen double attack" }
+    { fen:"4r1k1/5ppp/8/8/8/1B6/5PPP/6K1 w - - 0 1", cote:1350, theme:"Tactique — Clouage et gain de la tour", theme_en:"Tactic — Pin and win the rook" },
+    { fen:"6k1/4rppp/8/2B5/8/8/5PPP/6K1 w - - 0 1", cote:1350, theme:"Tactique — Fourchette de fou", theme_en:"Tactic — Bishop fork" },
+    { fen:"3r2k1/5ppp/8/8/8/5N2/5PPP/6K1 w - - 0 1", cote:1340, theme:"Tactique — Fourchette de cavalier (tour)", theme_en:"Tactic — Knight fork (rook)" },
+    { fen:"6k1/3n1ppp/8/8/B7/8/5PPP/6K1 w - - 0 1", cote:1140, theme:"Tactique — Cavalier non défendu", theme_en:"Tactic — Undefended knight" },
+    { fen:"r5k1/5ppp/8/8/8/8/1R3PPP/6K1 w - - 0 1", cote:1360, theme:"Tactique — Colonne ouverte", theme_en:"Tactic — Open file" },
+    { fen:"6k1/2q2ppp/8/8/4N3/8/5PPP/6K1 w - - 0 1", cote:1350, theme:"Tactique — Fourchette de cavalier (dame)", theme_en:"Tactic — Knight fork (queen)" },
+    { fen:"r3k3/pp6/8/1N6/8/8/PP6/4K3 w - - 0 1", cote:1350, theme:"Tactique — Fourchette royale", theme_en:"Tactic — Royal fork" },
+    { fen:"6q1/5k2/8/1B6/8/8/PP6/7K w - - 0 1", cote:1340, theme:"Tactique — Enfilade", theme_en:"Tactic — Skewer" },
+    { fen:"r5k1/6pp/8/8/8/8/5PPP/3Q2K1 w - - 0 1", cote:1380, theme:"Tactique — Double attaque de la dame", theme_en:"Tactic — Queen double attack" },
+
+    // Générés et vérifiés automatiquement (mat unique, ou meilleur coup net selon Stockfish)
+    { fen:"7k/5ppp/2r2b2/8/6nR/B4N2/PPP3p1/2K5 w - - 0 1", cote:1280, theme:"Tactique — Pièce en prise", theme_en:"Tactic — Hanging piece" },
+    { fen:"2k5/ppp5/4p3/7n/6R1/P3P1r1/N1rP1PR1/4K3 w - - 0 1", cote:1430, theme:"Tactique — Échange gagnant", theme_en:"Tactic — Winning exchange" },
+    { fen:"2k5/ppp5/2pB4/4n3/6q1/1b6/PPPQ2N1/2K5 w - - 0 1", cote:1300, theme:"Tactique — Pièce en prise", theme_en:"Tactic — Hanging piece" },
+    { fen:"6k1/2q2p1p/6p1/1R6/8/1PrQ4/PPPN1n2/2K5 w - - 0 1", cote:1460, theme:"Tactique — Échange gagnant", theme_en:"Tactic — Winning exchange" },
+    { fen:"2k5/pppN4/1r6/pRR5/8/3pr2n/PPP4P/2K5 w - - 0 1", cote:1330, theme:"Tactique — Fourchette de cavalier", theme_en:"Tactic — Knight fork" },
+    { fen:"4k3/r2p1p2/4p3/8/2p1n2N/R7/5PPP/7K w - - 0 1", cote:1270, theme:"Tactique — Pièce en prise", theme_en:"Tactic — Hanging piece" },
+    { fen:"2k5/ppp3b1/8/4p3/r5RB/8/4PPPP/7K w - - 0 1", cote:1270, theme:"Tactique — Pièce en prise", theme_en:"Tactic — Hanging piece" },
+    { fen:"7k/3npppp/2p4P/2R5/5N2/5r2/5PPP/7K w - - 0 1", cote:1280, theme:"Tactique — Pièce en prise", theme_en:"Tactic — Hanging piece" },
+    { fen:"4k3/3pqp2/2n1p3/2N5/1r6/7R/1Q3PPP/6K1 w - - 0 1", cote:1580, theme:"Tactique — Double attaque", theme_en:"Tactic — Double attack" },
+    { fen:"4k3/R2p1p2/4p3/3r2n1/4N3/8/5PPP/6K1 w - - 0 1", cote:1530, theme:"Tactique — Fourchette de cavalier", theme_en:"Tactic — Knight fork" },
+    { fen:"6k1/3q1pPp/3r2p1/8/3R1p2/2Q5/5PPP/6K1 w - - 0 1", cote:1660, theme:"Tactique — Coup tranquille gagnant", theme_en:"Tactic — Quiet winning move" },
+    { fen:"6k1/5p1p/4N1p1/2rnRP2/1p6/4P3/3P1P2/4K3 w - - 0 1", cote:1260, theme:"Tactique — Pièce en prise", theme_en:"Tactic — Hanging piece" },
+    { fen:"6k1/N4ppp/1R4r1/1r1n4/8/6P1/5PRP/6K1 w - - 0 1", cote:1260, theme:"Tactique — Pièce en prise", theme_en:"Tactic — Hanging piece" },
+    { fen:"4k3/1p1p1p2/4pB1N/n7/2r5/1R1bP3/3P1P2/4K3 w - - 0 1", cote:1280, theme:"Tactique — Pièce en prise", theme_en:"Tactic — Hanging piece" },
+    { fen:"2k5/pppp4/n2Pp3/1R1q4/6r1/6QN/PPP5/2K5 w - - 0 1", cote:1300, theme:"Tactique — Pièce en prise", theme_en:"Tactic — Hanging piece" },
+    { fen:"6k1/Q4p1p/6p1/8/3q4/1p3bPB/5P1P/6K1 w - - 0 1", cote:1280, theme:"Tactique — Pièce en prise", theme_en:"Tactic — Hanging piece" }
 
 ];
 
@@ -3341,6 +3448,93 @@ const ENSEMBLES_PUZZLES = {
 };
 
 let puzzleCategorie = "mat1";
+
+/* -------- Difficulté et classement des puzzles -------- */
+
+let puzzleDifficulte = "tous";
+
+const COTE_DEFAUT = { mat1: 900, mat2: 1350, tactique: 1500 };
+
+const cotePuzzle = (p, cat) => p.cote || COTE_DEFAUT[cat] || 1000;
+
+const cacheTri = {};
+
+// Chaque catégorie, du plus facile au plus difficile ; seuils aux tiers
+function puzzlesTries(cat){
+
+    if(!cacheTri[cat]){
+        const liste = ENSEMBLES_PUZZLES[cat].slice().sort((a, b) => cotePuzzle(a, cat) - cotePuzzle(b, cat));
+        const cotes = liste.map(p => cotePuzzle(p, cat));
+        cacheTri[cat] = { liste, seuils: [cotes[Math.floor(cotes.length / 3)], cotes[Math.floor(cotes.length * 2 / 3)]] };
+    }
+
+    return cacheTri[cat];
+
+}
+
+function niveauPuzzle(p, cat){
+
+    const [a, b] = puzzlesTries(cat).seuils;
+    const c = cotePuzzle(p, cat);
+    return c < a ? "facile" : c < b ? "moyen" : "difficile";
+
+}
+
+function puzzlesAffiches(){
+
+    const { liste } = puzzlesTries(puzzleCategorie);
+    return puzzleDifficulte === "tous" ? liste : liste.filter(p => niveauPuzzle(p, puzzleCategorie) === puzzleDifficulte);
+
+}
+
+const puzzleActuel = () => puzzlesAffiches()[puzzleIndex];
+
+const NIVEAUX_PUZZLE = {
+    facile: ["Facile", "Easy"],
+    moyen: ["Moyen", "Medium"],
+    difficile: ["Difficile", "Hard"]
+};
+
+let deltaClassement = null;
+
+function afficherInfosPuzzle(){
+
+    const estAnglais = (typeof langueActuelle !== "undefined") && langueActuelle === "en";
+    const p = puzzleActuel();
+    const niveauEl = document.getElementById("puzzle-niveau");
+
+    if(niveauEl && p){
+        const n = niveauPuzzle(p, puzzleCategorie);
+        const fait = window.ChessProgres && ChessProgres.lire().puzzles.resolus[clePuzzleActuel()];
+        niveauEl.className = "puzzle-niveau puzzle-niveau--" + n;
+        niveauEl.innerHTML = `${NIVEAUX_PUZZLE[n][estAnglais ? 1 : 0]} · ${cotePuzzle(p, puzzleCategorie)}` +
+            (fait ? ` <span class="puzzle-fait">✓ ${estAnglais ? "solved" : "résolu"}</span>` : "");
+    }
+
+    const classementEl = document.getElementById("puzzle-classement");
+
+    if(classementEl && window.ChessProgres){
+        const c = ChessProgres.lire().puzzles.classement;
+        const valeur = classementEl.querySelector("strong");
+        const delta = classementEl.querySelector(".puzzle-delta");
+        valeur.textContent = Math.round(c);
+        delta.textContent = deltaClassement === null || deltaClassement === 0 ? "" : (deltaClassement > 0 ? "+" : "−") + Math.abs(deltaClassement);
+        delta.className = "puzzle-delta" + (deltaClassement > 0 ? " is-up" : deltaClassement < 0 ? " is-down" : "");
+    }
+
+}
+
+function changerDifficultePuzzle(niveau){
+
+    puzzleDifficulte = niveau;
+
+    document.querySelectorAll(".puzzle-difficulte [data-difficulte]").forEach(b => {
+        b.setAttribute("aria-pressed", String(b.dataset.difficulte === niveau));
+    });
+
+    chargerPuzzle(0);
+
+}
 
 let puzzleIndex = 0;
 
@@ -3448,9 +3642,11 @@ function afficherPositionPuzzle(){
 
 function chargerPuzzle(index){
 
-    const ensemble = ENSEMBLES_PUZZLES[puzzleCategorie];
+    const ensemble = puzzlesAffiches();
 
     puzzleIndex = ((index % ensemble.length) + ensemble.length) % ensemble.length;
+
+    deltaClassement = null;
 
     puzzleEtatActuel = parserFEN(ensemble[puzzleIndex].fen);
 
@@ -3504,6 +3700,8 @@ function chargerPuzzle(index){
 
     }
 
+    afficherInfosPuzzle();
+
 }
 
 function changerCategoriePuzzle(categorie){
@@ -3523,13 +3721,26 @@ function changerCategoriePuzzle(categorie){
 // Puzzle déjà manqué une fois (pour le classement : seule la première tentative compte)
 let puzzleRateCle = null;
 
-const clePuzzleActuel = () => puzzleCategorie + ":" + puzzleIndex;
+// Clé stable : la position, pas le rang (l'ordre dépend du filtre de difficulté)
+const clePuzzleActuel = () => puzzleCategorie + ":" + (puzzleActuel() ? puzzleActuel().fen.split(" ")[0] : puzzleIndex);
+
+function noterResultatPuzzle(reussi, dejaRate){
+
+    if(!window.ChessProgres) return;
+
+    const r = ChessProgres.noterPuzzle(puzzleCategorie, clePuzzleActuel(), reussi, dejaRate, cotePuzzle(puzzleActuel() || {}, puzzleCategorie));
+
+    if(r && typeof r.delta === "number") deltaClassement = r.delta;
+
+    afficherInfosPuzzle();
+
+}
 
 function marquerReussitePuzzle(){
 
     if(window.ChessSons) ChessSons.jouer("succes");
 
-    if(window.ChessProgres) ChessProgres.noterPuzzle(puzzleCategorie, puzzleIndex, true, puzzleRateCle === clePuzzleActuel());
+    noterResultatPuzzle(true, puzzleRateCle === clePuzzleActuel());
 
     puzzleResolu = true;
 
@@ -3553,7 +3764,7 @@ function marquerEchecPuzzleEtRecharger(messagePersonnalise){
 
     if(window.ChessSons) ChessSons.jouer("erreur");
 
-    if(window.ChessProgres && puzzleRateCle !== clePuzzleActuel()) ChessProgres.noterPuzzle(puzzleCategorie, puzzleIndex, false, false);
+    if(puzzleRateCle !== clePuzzleActuel()) noterResultatPuzzle(false, false);
 
     puzzleRateCle = clePuzzleActuel();
 
@@ -3866,6 +4077,12 @@ function initialiserPuzzles(){
     onglets.forEach(onglet=>{
 
         onglet.addEventListener("click", ()=> changerCategoriePuzzle(onglet.dataset.categorie));
+
+    });
+
+    document.querySelectorAll(".puzzle-difficulte [data-difficulte]").forEach(b=>{
+
+        b.addEventListener("click", ()=> changerDifficultePuzzle(b.dataset.difficulte));
 
     });
 
