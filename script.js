@@ -1434,6 +1434,8 @@ function appliquerLangue(langue){
 
         afficherInfosPuzzle();
 
+        if(puzzleEtatActuel) afficherTraitPuzzle();
+
     }
 
 }
@@ -3459,8 +3461,40 @@ const cotePuzzle = (p, cat) => p.cote || COTE_DEFAUT[cat] || 1000;
 
 const cacheTri = {};
 
+/* -------- « Mes erreurs » : positions tirées de vos parties -------- */
+
+// Instantané de la liste : il ne change qu'en ouvrant la catégorie,
+// pour que l'ordre ne bouge pas pendant qu'on résout.
+let listeErreurs = [];
+
+function rafraichirErreurs(){
+
+    listeErreurs = (window.ChessProgres && ChessProgres.erreurs ? ChessProgres.erreurs() : []).map(e => {
+        return Object.assign({}, e, {
+            theme: "Votre partie du " + new Date(e.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }),
+            theme_en: "Your game of " + new Date(e.date).toLocaleDateString("en-US", { day: "numeric", month: "short" })
+        });
+    });
+
+    majCompteErreurs();
+
+}
+
+function majCompteErreurs(){
+
+    const el = document.getElementById("puzzle-erreurs-compte");
+    if(!el || !window.ChessProgres || !ChessProgres.erreurs) return;
+
+    const dues = ChessProgres.erreurs().filter(e => e.due).length;
+    el.textContent = dues;
+    el.hidden = dues === 0;
+
+}
+
 // Chaque catégorie, du plus facile au plus difficile ; seuils aux tiers
 function puzzlesTries(cat){
+
+    if(cat === "erreurs") return { liste: listeErreurs, seuils: [0, 0] };
 
     if(!cacheTri[cat]){
         const liste = ENSEMBLES_PUZZLES[cat].slice().sort((a, b) => cotePuzzle(a, cat) - cotePuzzle(b, cat));
@@ -3474,6 +3508,8 @@ function puzzlesTries(cat){
 
 function niveauPuzzle(p, cat){
 
+    if(cat === "erreurs") return "moyen";
+
     const [a, b] = puzzlesTries(cat).seuils;
     const c = cotePuzzle(p, cat);
     return c < a ? "facile" : c < b ? "moyen" : "difficile";
@@ -3483,7 +3519,7 @@ function niveauPuzzle(p, cat){
 function puzzlesAffiches(){
 
     const { liste } = puzzlesTries(puzzleCategorie);
-    return puzzleDifficulte === "tous" ? liste : liste.filter(p => niveauPuzzle(p, puzzleCategorie) === puzzleDifficulte);
+    return puzzleDifficulte === "tous" || puzzleCategorie === "erreurs" ? liste : liste.filter(p => niveauPuzzle(p, puzzleCategorie) === puzzleDifficulte);
 
 }
 
@@ -3503,7 +3539,22 @@ function afficherInfosPuzzle(){
     const p = puzzleActuel();
     const niveauEl = document.getElementById("puzzle-niveau");
 
-    if(niveauEl && p){
+    if(niveauEl && p && puzzleCategorie === "erreurs"){
+        const e = (window.ChessProgres ? ChessProgres.erreurs() : []).find(x => x.id === p.id) || p;
+        const etatTxt = e.maitrisee ? (estAnglais ? "Mastered" : "Maîtrisée")
+            : e.due ? (estAnglais ? "To review today" : "À revoir aujourd'hui")
+            : (j => estAnglais ? `Next review in ${j} day${j > 1 ? "s" : ""}` : `Prochaine révision dans ${j} jour${j > 1 ? "s" : ""}`)(Math.max(1, Math.ceil((e.prochaine - Date.now()) / 864e5)));
+        let joue = "";
+        try{
+            const etat = parserFEN(p.fen);
+            const c = coupUCIVersObjet(etat, p.joue);
+            if(c) joue = coupVersSAN(etat, c, estAnglais);
+        }catch(err){ /* coup illisible : on ne l'affiche pas */ }
+        const type = p.type === "gaffe" ? (estAnglais ? "blunder" : "gaffe") : (estAnglais ? "mistake" : "erreur");
+        niveauEl.className = "puzzle-niveau puzzle-niveau--erreur" + (e.maitrisee ? " is-maitrisee" : "");
+        niveauEl.innerHTML = `${etatTxt}` + (joue ? ` · <span>${estAnglais ? "You played" : "Vous aviez joué"} <strong>${joue}</strong> (${type})</span>` : "");
+    }
+    else if(niveauEl && p){
         const n = niveauPuzzle(p, puzzleCategorie);
         const fait = window.ChessProgres && ChessProgres.lire().puzzles.resolus[clePuzzleActuel()];
         niveauEl.className = "puzzle-niveau puzzle-niveau--" + n;
@@ -3644,11 +3695,38 @@ function chargerPuzzle(index){
 
     const ensemble = puzzlesAffiches();
 
+    const vide = document.getElementById("puzzle-erreurs-vide");
+
+    const difficulte = document.querySelector(".puzzle-difficulte");
+
+    if(difficulte) difficulte.hidden = puzzleCategorie === "erreurs";
+
+    if(vide) vide.hidden = !(puzzleCategorie === "erreurs" && ensemble.length === 0);
+
+    document.querySelectorAll("#puzzles .puzzle-controles button").forEach(b => { b.disabled = ensemble.length === 0; });
+
+    if(ensemble.length === 0){
+
+        puzzleIndex = 0;
+        puzzleEtatActuel = parserFEN("8/8/8/8/8/8/8/8 w - - 0 1");
+        puzzleSelection = null;
+        puzzleCoupsPossibles = [];
+        puzzleResolu = true;
+        afficherPositionPuzzle();
+        ["puzzle-theme", "puzzle-niveau", "puzzle-message"].forEach(id => { const el = document.getElementById(id); if(el) el.textContent = ""; });
+        const compteur = document.getElementById("puzzle-compteur");
+        if(compteur) compteur.textContent = "0 / 0";
+        return;
+
+    }
+
     puzzleIndex = ((index % ensemble.length) + ensemble.length) % ensemble.length;
 
     deltaClassement = null;
 
     puzzleEtatActuel = parserFEN(ensemble[puzzleIndex].fen);
+
+    afficherTraitPuzzle();
 
     puzzleSelection = null;
 
@@ -3704,7 +3782,29 @@ function chargerPuzzle(index){
 
 }
 
+// Trait et sens du plateau : vos erreurs avec les noirs se jouent plateau retourné
+function afficherTraitPuzzle(){
+
+    const estAnglais = (typeof langueActuelle !== "undefined") && langueActuelle === "en";
+    const actuel = puzzleActuel();
+    const noirs = !!actuel && actuel.fen.split(" ")[1] === "b";
+    const plateau = document.getElementById("puzzle-plateau");
+    const titre = document.getElementById("puzzle-trait");
+    const piece = document.getElementById("puzzle-trait-piece");
+
+    if(plateau) plateau.classList.toggle("retourne", noirs);
+
+    if(titre){
+        titre.textContent = noirs ? (estAnglais ? "Black to play" : "Les noirs jouent") : (estAnglais ? "White to play" : "Les blancs jouent");
+    }
+
+    if(piece) piece.setAttribute("class", "turn-piece piece " + (noirs ? "piece-noire" : "piece-blanche"));
+
+}
+
 function changerCategoriePuzzle(categorie){
+
+    if(categorie === "erreurs") rafraichirErreurs();
 
     puzzleCategorie = categorie;
 
@@ -3727,6 +3827,14 @@ const clePuzzleActuel = () => puzzleCategorie + ":" + (puzzleActuel() ? puzzleAc
 function noterResultatPuzzle(reussi, dejaRate){
 
     if(!window.ChessProgres) return;
+
+    if(puzzleCategorie === "erreurs"){
+        const p = puzzleActuel();
+        if(p && ChessProgres.noterErreur) ChessProgres.noterErreur(p.id, reussi, dejaRate);
+        majCompteErreurs();
+        afficherInfosPuzzle();
+        return;
+    }
 
     const r = ChessProgres.noterPuzzle(puzzleCategorie, clePuzzleActuel(), reussi, dejaRate, cotePuzzle(puzzleActuel() || {}, puzzleCategorie));
 
@@ -3782,9 +3890,17 @@ function marquerEchecPuzzleEtRecharger(messagePersonnalise){
 
     }
 
+    const garder = puzzleCategorie === "erreurs" && messagePersonnalise;
+
     setTimeout(()=>{
 
         chargerPuzzle(puzzleIndex);
+
+        // Pour vos erreurs, la solution reste affichée
+        if(garder && messageEl){
+            messageEl.textContent = messagePersonnalise;
+            messageEl.className = "puzzle-message erreur";
+        }
 
     }, 900);
 
@@ -3845,6 +3961,14 @@ function gererClicPuzzle(carre){
 }
 
 function jouerCoupPuzzle(coup){
+
+    if(puzzleCategorie === "erreurs"){
+
+        jouerCoupPuzzleErreur(coup);
+
+        return;
+
+    }
 
     if(puzzleCategorie === "tactique"){
 
@@ -4038,7 +4162,106 @@ function jouerCoupPuzzleTactique(coup){
 
 }
 
+// Un coup est accepté s'il est celui du moteur, ou s'il garde presque toutes les chances
+// (perte de probabilité de gain inférieure à 8 points).
+const probaGainPuzzle = cp => 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
+
+function jouerCoupPuzzleErreur(coup){
+
+    const p = puzzleActuel();
+    const etatAvant = puzzleEtatActuel;
+    const estAnglais = (typeof langueActuelle !== "undefined") && langueActuelle === "en";
+    const uciJoue = coup.from + coup.to + (coup.promotion ? coup.promotion.toLowerCase() : "");
+    const messageEl = document.getElementById("puzzle-message");
+    const apres = appliquerCoup(etatAvant, coup);
+
+    puzzleSelection = null;
+    puzzleCoupsPossibles = [];
+    puzzleEtatActuel = apres;
+    afficherPositionPuzzle();
+
+    const solution = () => {
+        try{
+            const c = coupUCIVersObjet(etatAvant, p.best);
+            return c ? coupVersSAN(etatAvant, c, estAnglais) : p.best;
+        }catch(e){ return p.best; }
+    };
+
+    const rater = () => marquerEchecPuzzleEtRecharger(estAnglais
+        ? `Not this one. The best move was ${solution()} — try it.`
+        : `Pas celui-ci. Le meilleur coup était ${solution()} — essayez-le.`);
+
+    if(uciJoue === p.best || (genererCoupsLegaux(apres).length === 0 && estEnEchec(apres, apres.turn))){
+        marquerReussitePuzzle();
+        return;
+    }
+
+    if(genererCoupsLegaux(apres).length === 0){ rater(); return; }
+
+    puzzleEnVerification = true;
+
+    if(messageEl){
+        messageEl.textContent = estAnglais ? "⏳ Checking with Stockfish…" : "⏳ Vérification avec Stockfish…";
+        messageEl.className = "puzzle-message";
+    }
+
+    const coteJoueur = etatAvant.turn === "w" ? (p.cp || 0) : -(p.cp || 0);
+
+    initialiserStockfishWorker().then(worker => {
+
+        let score = null;
+
+        const surMessage = evenement => {
+
+            const ligne = evenement.data;
+            if(typeof ligne !== "string") return;
+
+            if(ligne.startsWith("info") && !/ (lower|upper)bound/.test(ligne)){
+                const cp = ligne.match(/ score cp (-?\d+)/);
+                const mat = ligne.match(/ score mate (-?\d+)/);
+                // Le score est donné pour l'adversaire (c'est à lui de jouer)
+                if(cp) score = -Number(cp[1]);
+                else if(mat) score = Number(mat[1]) > 0 ? -10000 : 10000;
+            }
+
+            if(ligne.startsWith("bestmove")){
+                worker.removeEventListener("message", surMessage);
+                puzzleEnVerification = false;
+                if(puzzleActuel() !== p) return;
+                if(score !== null && probaGainPuzzle(coteJoueur) - probaGainPuzzle(score) < 8){
+                    marquerReussitePuzzle();
+                    if(messageEl) messageEl.textContent = estAnglais
+                        ? `✅ Good move! Stockfish's choice was ${solution()}.`
+                        : `✅ Bon coup ! Le choix de Stockfish était ${solution()}.`;
+                }else{
+                    rater();
+                }
+            }
+
+        };
+
+        worker.addEventListener("message", surMessage);
+        worker.postMessage("position fen " + exporterFEN(apres));
+        worker.postMessage("go depth 12");
+
+    }).catch(() => {
+        puzzleEnVerification = false;
+        rater();
+    });
+
+}
+
 function initialiserPuzzles(){
+
+    document.addEventListener("click", e => {
+        if(e.target.closest("[data-puzzles-erreurs]")) changerCategoriePuzzle("erreurs");
+    });
+
+    document.addEventListener("outil:affiche", e => {
+        if(e.detail === "puzzles") majCompteErreurs();
+    });
+
+    setTimeout(majCompteErreurs, 0);
 
     const plateau = document.getElementById("puzzle-plateau");
 

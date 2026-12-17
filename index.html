@@ -410,6 +410,7 @@
                     <button class="echiquier-onglet puzzle-onglet active" data-categorie="mat1" data-i18n="puzzle-cat-mat1">Mat en 1</button>
                     <button class="echiquier-onglet puzzle-onglet" data-categorie="mat2" data-i18n="puzzle-cat-mat2">Mat en 2</button>
                     <button class="echiquier-onglet puzzle-onglet" data-categorie="tactique" data-i18n="puzzle-cat-tactique">Tactique (Stockfish)</button>
+                    <button class="echiquier-onglet puzzle-onglet" data-categorie="erreurs"><span data-i18n="v11-puzzle-erreurs">Mes erreurs</span> <span class="puzzle-onglet-compte" id="puzzle-erreurs-compte" hidden></span></button>
                 </div>
                 <div class="puzzle-filtres">
                     <div class="segmented puzzle-difficulte" role="group" aria-label="Difficulté" data-i18n-aria="v10-puzzle-difficulte">
@@ -426,9 +427,9 @@
                     </div>
                     <div class="side-col">
                         <div class="turn-card">
-                            <svg class="turn-piece piece piece-blanche" viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-k"/></svg>
+                            <svg class="turn-piece piece piece-blanche" id="puzzle-trait-piece" viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-k"/></svg>
                             <div>
-                                <p class="turn-title" data-i18n="v7-turn-white">Les blancs jouent</p>
+                                <p class="turn-title" id="puzzle-trait">Les blancs jouent</p>
                                 <p class="turn-hint" data-i18n="v7-turn-hint">Faites glisser une pièce, ou cliquez-la puis sa case d'arrivée. Les points montrent les coups possibles.</p>
                             </div>
                         </div>
@@ -439,6 +440,10 @@
                         <p id="puzzle-niveau" class="puzzle-niveau"></p>
                         <div class="puzzle-progress" aria-hidden="true"><span></span></div>
                         <p id="puzzle-message" class="puzzle-message" aria-live="polite"></p>
+                        <div id="puzzle-erreurs-vide" class="puzzle-erreurs-vide" hidden>
+                            <p data-i18n="v11-erreurs-vide">Aucune erreur enregistrée pour l'instant. Jouez une partie contre l'ordinateur, puis cliquez sur « Revoir la partie » : vos erreurs et gaffes arriveront ici, pour les retravailler à intervalles espacés.</p>
+                            <a href="#/jouer/partie" class="btn btn-primary btn-sm"><span data-i18n="v11-erreurs-jouer">Jouer une partie</span> <span aria-hidden="true">↗</span></a>
+                        </div>
                         <div id="puzzle-promotion" class="promotion-selecteur" hidden>
                             <p data-i18n="promotion-label">Promotion :</p>
                             <button data-piece="Q">♛</button>

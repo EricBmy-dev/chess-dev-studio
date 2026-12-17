@@ -1,0 +1,54 @@
+// Mes erreurs (revue → puzzles), badges, sauvegarde de la progression.
+
+const { test, expect, ouvrir, jouer } = require("./aide");
+
+test("une gaffe relevée par la revue devient un puzzle « Mes erreurs »", async ({ page }) => {
+    await ouvrir(page, "/jouer/partie");
+    await page.click('[data-mode="deux"]');
+    await jouer(page, "#partie-plateau", "f2", "f3");
+    await jouer(page, "#partie-plateau", "e7", "e5");
+    await jouer(page, "#partie-plateau", "g2", "g4");
+    await jouer(page, "#partie-plateau", "d8", "h4");
+    await page.click("#partie-revoir");
+    await expect(page.locator(".revue-ajoutees")).toContainText("1 erreur ajoutée", { timeout: 60000 });
+    await page.click("[data-puzzles-erreurs]");
+    await expect(page.locator("#puzzle-compteur")).toHaveText("1 / 1");
+    await expect(page.locator("#puzzle-niveau")).toContainText("Vous aviez joué g4");
+    // Le meilleur coup enregistré est accepté sans attendre le moteur
+    const best = await page.evaluate(() => ChessProgres.lire().erreurs[0].best);
+    await jouer(page, "#puzzle-plateau", best.slice(0, 2), best.slice(2, 4));
+    await expect(page.locator("#puzzle-message")).toContainText("Bien joué");
+    const boite = await page.evaluate(() => ChessProgres.lire().erreurs[0].boite);
+    expect(boite).toBe(1);
+});
+
+test("sans erreur enregistrée, la catégorie explique comment en obtenir", async ({ page }) => {
+    await ouvrir(page, "/jouer/puzzles");
+    await page.click('[data-categorie="erreurs"]');
+    await expect(page.locator("#puzzle-erreurs-vide")).toBeVisible();
+    await expect(page.locator("#puzzle-compteur")).toHaveText("0 / 0");
+});
+
+test("badges et sauvegarde : export puis import de la progression", async ({ page }) => {
+    await ouvrir(page, "/jouer/stats");
+    await page.evaluate(() => ChessProgres.noterPuzzle("mat1", "mat1:test", true, false, 900));
+    await expect(page.locator(".stats-badge.is-ok")).toHaveCount(1);
+    await expect(page.locator(".stats-badge.is-ok")).toContainText("Premier pas");
+
+    const sauvegarde = await page.evaluate(() => {
+        const donnees = {};
+        for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k.startsWith("chessdev-")) donnees[k] = localStorage.getItem(k); }
+        return JSON.stringify({ app: "chess-dev-studio", version: 1, date: new Date().toISOString(), donnees });
+    });
+
+    const [telechargement] = await Promise.all([page.waitForEvent("download"), page.click("#stats-exporter")]);
+    expect(telechargement.suggestedFilename()).toMatch(/^chessdev-sauvegarde-\d{8}\.json$/);
+
+    await page.evaluate(() => localStorage.removeItem("chessdev-progres"));
+    const n = await page.evaluate(t => ChessProgres.importer(t, false), sauvegarde);
+    expect(n).toBeGreaterThan(0);
+    const resolus = await page.evaluate(() => Object.keys(ChessProgres.lire().puzzles.resolus));
+    expect(resolus).toEqual(["mat1:test"]);
+
+    await expect(page.evaluate(() => ChessProgres.importer('{"app":"autre"}', false))).rejects.toThrow();
+});

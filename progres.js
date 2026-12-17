@@ -14,6 +14,12 @@
 
     const CLASSEMENT_DEPART = 1000;
 
+    const JOUR = 24 * 3600 * 1000;
+
+    const INTERVALLES = [1, 3, 7, 14, 30];
+
+    const JAMAIS = 8.64e15;
+
     const en = () => (typeof langueActuelle !== "undefined") && langueActuelle === "en";
 
     const $ = (sel, root = document) => root.querySelector(sel);
@@ -87,6 +93,56 @@
             });
         },
 
+        // Erreurs relevées par la revue de partie : elles deviennent des puzzles,
+        // revus à intervalles croissants (1, 3, 7, 14 puis 30 jours) tant qu'ils ne sont pas maîtrisés.
+        ajouterErreurs(liste){
+            return changer(p => {
+                p.erreurs = Array.isArray(p.erreurs) ? p.erreurs : [];
+                let n = 0;
+                liste.forEach(e => {
+                    const cle = e.fen.split(" ").slice(0, 2).join(" ");
+                    if(p.erreurs.some(x => x.fen.split(" ").slice(0, 2).join(" ") === cle)) return;
+                    p.erreurs.push(Object.assign({ id: Date.now().toString(36) + Math.random().toString(36).slice(2, 6), date: Date.now(), boite: 0, prochaine: 0 }, e));
+                    n++;
+                });
+                // Au-delà de 150, on oublie d'abord les plus anciennes déjà maîtrisées
+                while(p.erreurs.length > 150){
+                    const i = p.erreurs.findIndex(x => x.boite >= INTERVALLES.length);
+                    p.erreurs.splice(i === -1 ? 0 : i, 1);
+                }
+                return n;
+            });
+        },
+
+        noterErreur(id, reussi, dejaRate){
+            return changer(p => {
+                const e = (p.erreurs || []).find(x => x.id === id);
+                if(!e) return null;
+                if(reussi && !dejaRate){
+                    e.boite = Math.min(INTERVALLES.length, (e.boite || 0) + 1);
+                    e.prochaine = e.boite >= INTERVALLES.length ? JAMAIS : Date.now() + INTERVALLES[e.boite - 1] * JOUR;
+                }else if(!reussi){
+                    e.boite = 0;
+                    e.prochaine = 0;
+                }
+                if(reussi) p.erreursResolues = (p.erreursResolues || 0) + 1;
+                return e;
+            });
+        },
+
+        // Les erreurs, celles à revoir d'abord
+        erreurs(){
+            const l = (lireProgres().erreurs || []).slice();
+            const maintenant = Date.now();
+            const due = e => (e.prochaine || 0) <= maintenant && e.boite < INTERVALLES.length;
+            return l.sort((a, b) => (due(b) - due(a)) || ((a.prochaine || 0) - (b.prochaine || 0)) || (b.date - a.date))
+                .map(e => Object.assign({}, e, { due: due(e), maitrisee: e.boite >= INTERVALLES.length }));
+        },
+
+        supprimerErreur(id){
+            changer(p => { p.erreurs = (p.erreurs || []).filter(x => x.id !== id); });
+        },
+
         noterQuiz(score, total){
             changer(p => {
                 p.quiz.parties++;
@@ -138,7 +194,21 @@
             effacer: "Effacer mes stats",
             confirmer: "Effacer toutes vos statistiques sur cet appareil ? Votre partie en cours est conservée.",
             jouer: "Jouer",
-            sansDonnee: "–"
+            sansDonnee: "–",
+            erreurs: "Mes erreurs",
+            aRevoir: "à revoir",
+            erreursSous: (n, m) => n ? `${n} ${n > 1 ? "positions enregistrées" : "position enregistrée"} · ${m} ${m > 1 ? "maîtrisées" : "maîtrisée"}` : "Revoyez une partie : vos erreurs deviendront des puzzles.",
+            retravailler: "Retravailler",
+            badges: "Badges",
+            badgesSous: (n, t) => `${n} sur ${t} débloqués`,
+            verrouille: "à débloquer",
+            sauvegarde: "Sauvegarde",
+            sauvegardeTexte: "Votre progression vit dans ce navigateur. Exportez-la dans un fichier pour la garder ou la transférer sur un autre appareil.",
+            exporter: "Exporter ma progression",
+            importer: "Importer une sauvegarde",
+            importOk: "Sauvegarde importée. Rechargement…",
+            importKo: "Ce fichier n'est pas une sauvegarde Chess-dev Studio valide.",
+            confirmerImport: n => `Remplacer votre progression actuelle par cette sauvegarde (${n}) ?`
         },
         en: {
             serie: "Daily streak",
@@ -175,7 +245,21 @@
             effacer: "Reset my stats",
             confirmer: "Erase all your stats on this device? Your current game is kept.",
             jouer: "Play",
-            sansDonnee: "–"
+            sansDonnee: "–",
+            erreurs: "My mistakes",
+            aRevoir: "to review",
+            erreursSous: (n, m) => n ? `${n} ${n > 1 ? "positions saved" : "position saved"} · ${m} mastered` : "Review a game: your mistakes will become puzzles.",
+            retravailler: "Practise",
+            badges: "Badges",
+            badgesSous: (n, t) => `${n} of ${t} unlocked`,
+            verrouille: "locked",
+            sauvegarde: "Backup",
+            sauvegardeTexte: "Your progress lives in this browser. Export it to a file to keep it safe or move it to another device.",
+            exporter: "Export my progress",
+            importer: "Import a backup",
+            importOk: "Backup imported. Reloading…",
+            importKo: "This file is not a valid Chess-dev Studio backup.",
+            confirmerImport: n => `Replace your current progress with this backup (${n})?`
         }
     };
 
@@ -199,6 +283,114 @@
         try{ return Object.values(ENSEMBLES_PUZZLES).reduce((t, l) => t + l.length, 0); }
         catch(e){ return 0; }
     }
+
+    /* -------- Badges : calculés à partir des données, rien de plus à stocker -------- */
+
+    const BADGES = [
+        { id: "premier-puzzle", icone: "p", fr: ["Premier pas", "Résoudre un puzzle"], en: ["First step", "Solve a puzzle"], test: c => c.resolus >= 1 },
+        { id: "puzzles-25", icone: "n", fr: ["Chasseur de mats", "Résoudre 25 puzzles"], en: ["Mate hunter", "Solve 25 puzzles"], test: c => c.resolus >= 25 },
+        { id: "puzzles-100", icone: "q", fr: ["Tacticien", "Résoudre 100 puzzles"], en: ["Tactician", "Solve 100 puzzles"], test: c => c.resolus >= 100 },
+        { id: "classement-1200", icone: "b", fr: ["En progrès", "Atteindre 1200 au classement"], en: ["On the rise", "Reach a 1200 rating"], test: c => c.classement >= 1200 },
+        { id: "classement-1500", icone: "r", fr: ["Fort joueur", "Atteindre 1500 au classement"], en: ["Strong player", "Reach a 1500 rating"], test: c => c.classement >= 1500 },
+        { id: "serie-3", icone: "p", fr: ["Régulier", "3 jours de suite au puzzle du jour"], en: ["Regular", "3-day daily puzzle streak"], test: c => c.serie >= 3 },
+        { id: "serie-7", icone: "k", fr: ["Semaine parfaite", "7 jours de suite au puzzle du jour"], en: ["Perfect week", "7-day daily puzzle streak"], test: c => c.serie >= 7 },
+        { id: "victoire", icone: "k", fr: ["Première victoire", "Battre l'ordinateur"], en: ["First win", "Beat the computer"], test: c => c.victoireMax >= 1 },
+        { id: "victoire-3", icone: "r", fr: ["Solide", "Battre le niveau 3"], en: ["Solid", "Beat level 3"], test: c => c.victoireMax >= 3 },
+        { id: "victoire-5", icone: "q", fr: ["Maître", "Battre le niveau 5"], en: ["Master", "Beat level 5"], test: c => c.victoireMax >= 5 },
+        { id: "rush-10", icone: "n", fr: ["Rapide", "10 points au Puzzle Rush"], en: ["Quick", "Score 10 in Puzzle Rush"], test: c => c.rush >= 10 },
+        { id: "rush-20", icone: "b", fr: ["Éclair", "20 points au Puzzle Rush"], en: ["Lightning", "Score 20 in Puzzle Rush"], test: c => c.rush >= 20 },
+        { id: "quiz-parfait", icone: "q", fr: ["Incollable", "Sans faute au quiz"], en: ["Know-it-all", "Perfect quiz score"], test: c => c.quizParfait },
+        { id: "parcours", icone: "p", fr: ["Diplômé", "Terminer le parcours débutant"], en: ["Graduate", "Finish the beginner path"], test: c => c.parcours >= 10 },
+        { id: "erreurs-5", icone: "r", fr: ["Autocritique", "Maîtriser 5 de vos erreurs"], en: ["Self-critic", "Master 5 of your mistakes"], test: c => c.erreursMaitrisees >= 5 }
+    ];
+
+    // Les autres modules (finales, répertoire) ajoutent leurs propres badges
+    const ajoutsContexte = [];
+
+    function contexteBadges(){
+
+        const p = lireProgres();
+        const histo = (h => Array.isArray(h) ? h : [])(lire("chessdev-historique", []));
+        const victoires = histo.filter(h => h.mode === "ordi" && h.resultat === "g").map(h => Number(h.niveau) || 0);
+
+        const c = {
+            resolus: Object.keys(p.puzzles.resolus).length,
+            classement: p.puzzles.classement,
+            serie: serie().record,
+            victoireMax: victoires.length ? Math.max(...victoires) : 0,
+            rush: Number(lire("chessdev-rush-record", 0)) || 0,
+            quizParfait: p.quiz.parties > 0 && p.quiz.meilleur >= p.quiz.total && p.quiz.total > 0,
+            parcours: Object.keys(p.parcours || {}).length,
+            erreursMaitrisees: (p.erreurs || []).filter(e => e.boite >= INTERVALLES.length).length
+        };
+
+        ajoutsContexte.forEach(fn => { try{ Object.assign(c, fn(p)); }catch(e){} });
+
+        return c;
+
+    }
+
+    function badgesObtenus(){
+        const c = contexteBadges();
+        return BADGES.map(b => Object.assign({}, b, { ok: !!b.test(c) }));
+    }
+
+    ChessProgres.badges = badgesObtenus;
+    ChessProgres.ajouterBadges = (liste, contexte) => { BADGES.push(...liste); if(contexte) ajoutsContexte.push(contexte); rendre(); };
+
+    /* -------- Sauvegarde : export et import de toutes les données du site -------- */
+
+    const PREFIXE = "chessdev-";
+
+    function exporter(){
+
+        const donnees = {};
+
+        for(let i = 0; i < localStorage.length; i++){
+            const k = localStorage.key(i);
+            if(k && k.startsWith(PREFIXE)) donnees[k] = localStorage.getItem(k);
+        }
+
+        const fichier = { app: "chess-dev-studio", version: 1, date: new Date().toISOString(), donnees };
+        const blob = new Blob([JSON.stringify(fichier, null, 2)], { type: "application/json" });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        const d = new Date();
+        a.href = url;
+        a.download = `chessdev-sauvegarde-${d.getFullYear()}${String(d.getMonth() + 1).padStart(2, "0")}${String(d.getDate()).padStart(2, "0")}.json`;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+
+    }
+
+    // Renvoie le nombre de clés écrites, ou lève une erreur si le fichier n'est pas valide
+    function importer(texte, confirmer = true){
+
+        let f;
+        try{ f = JSON.parse(texte); }catch(e){ throw new Error("json"); }
+
+        if(!f || f.app !== "chess-dev-studio" || typeof f.donnees !== "object" || !f.donnees) throw new Error("format");
+
+        const cles = Object.keys(f.donnees).filter(k => k.startsWith(PREFIXE) && typeof f.donnees[k] === "string");
+        if(!cles.length) throw new Error("vide");
+
+        const quand = f.date ? new Date(f.date).toLocaleDateString(en() ? "en-US" : "fr-FR") : "?";
+        if(confirmer && !window.confirm(T().confirmerImport(quand))) return 0;
+
+        // On remplace tout : les anciennes clés du site sont retirées
+        const anciennes = [];
+        for(let i = 0; i < localStorage.length; i++){ const k = localStorage.key(i); if(k && k.startsWith(PREFIXE)) anciennes.push(k); }
+        anciennes.forEach(k => localStorage.removeItem(k));
+        cles.forEach(k => localStorage.setItem(k, f.donnees[k]));
+
+        return cles.length;
+
+    }
+
+    ChessProgres.exporter = exporter;
+    ChessProgres.importer = importer;
 
     const echapper = v => String(v).replace(/[&<>"]/g, c => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
 
@@ -226,6 +418,12 @@
         const tauxPremier = essaisUniques ? Math.round(p.puzzles.premiers / essaisUniques * 100) : null;
 
         const rien = !histo.length && !p.puzzles.reussites && !p.puzzles.echecs && !p.quiz.parties && !rushParties && !rushRecord && !sr.record;
+
+        const erreurs = p.erreurs || [];
+        const erreursDues = ChessProgres.erreurs().filter(e => e.due).length;
+        const erreursMait = erreurs.filter(e => e.boite >= INTERVALLES.length).length;
+        const badges = badgesObtenus();
+        const nbBadges = badges.filter(b => b.ok).length;
 
         const pct = v => ordi.length ? (v / ordi.length * 100).toFixed(1) : 0;
 
@@ -287,9 +485,52 @@
                     <h2 class="stats-titre">${t.recentes}</h2>
                     ${recentes ? `<ul class="stats-recentes">${recentes}</ul>` : `<p class="stats-sous">${t.aucune}</p>`}
                 </article>
+                <article class="stats-carte stats-carte--erreurs">
+                    <h2 class="stats-titre">${t.erreurs}</h2>
+                    <p class="stats-grand"><strong>${erreursDues}</strong> <span>${t.aRevoir}</span></p>
+                    <p class="stats-sous">${t.erreursSous(erreurs.length, erreursMait)}</p>
+                    ${erreurs.length ? `<a class="text-link" href="#/jouer/puzzles" data-puzzles-erreurs>${t.retravailler} <span aria-hidden="true">↗</span></a>` : ""}
+                </article>
+                <article class="stats-carte stats-carte--badges">
+                    <h2 class="stats-titre">${t.badges}</h2>
+                    <p class="stats-sous">${t.badgesSous(nbBadges, badges.length)}</p>
+                    <ul class="stats-badges">
+                        ${badges.map(b => {
+                            const [nom, desc] = b[en() ? "en" : "fr"];
+                            return `<li class="stats-badge${b.ok ? " is-ok" : ""}"><svg class="stats-badge-icone" viewBox="0 0 45 45" aria-hidden="true"><use href="#pc-${b.icone}"/></svg><span><strong>${nom}</strong><small>${desc}${b.ok ? "" : ` · ${t.verrouille}`}</small></span></li>`;
+                        }).join("")}
+                    </ul>
+                </article>
+                <article class="stats-carte stats-carte--sauvegarde">
+                    <h2 class="stats-titre">${t.sauvegarde}</h2>
+                    <p class="stats-sous">${t.sauvegardeTexte}</p>
+                    <div class="stats-sauvegarde-actions">
+                        <button type="button" class="btn btn-primary btn-sm" id="stats-exporter">${t.exporter}</button>
+                        <label class="echiquier-btn stats-importer">${t.importer}<input type="file" id="stats-importer" accept=".json,application/json" class="sr-only"></label>
+                    </div>
+                    <p class="stats-sous stats-import-message" id="stats-import-message" aria-live="polite" hidden></p>
+                </article>
             </div>
             ${rien ? "" : `<p class="stats-actions"><button type="button" class="echiquier-btn" id="stats-effacer">${t.effacer}</button></p>`}
         `;
+
+        $("#stats-exporter", racine).addEventListener("click", exporter);
+
+        $("#stats-importer", racine).addEventListener("change", e => {
+            const f = e.target.files && e.target.files[0];
+            if(!f) return;
+            const msg = $("#stats-import-message", racine);
+            f.text().then(texte => {
+                let n;
+                try{ n = importer(texte); }
+                catch(err){ msg.hidden = false; msg.textContent = T().importKo; msg.className = "stats-sous stats-import-message is-ko"; return; }
+                if(!n) return;
+                msg.hidden = false;
+                msg.textContent = T().importOk;
+                msg.className = "stats-sous stats-import-message is-ok";
+                setTimeout(() => location.reload(), 700);
+            });
+        });
 
         const effacer = $("#stats-effacer", racine);
 

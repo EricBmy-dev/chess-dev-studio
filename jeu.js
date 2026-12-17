@@ -1281,6 +1281,7 @@
         revue.evals = [];
         revue.fini = false;
         revue.encours = true;
+        revue.ajoutees = 0;
 
         const gen = ++revue.gen;
 
@@ -1293,6 +1294,7 @@
             if(i >= partie.positions.length){
                 revue.fini = true;
                 revue.encours = false;
+                garderErreurs();
                 rendrePartie();
                 return;
             }
@@ -1315,6 +1317,33 @@
 
         revue.erreur = false;
         suivante(0);
+
+    }
+
+    // Les erreurs et gaffes du joueur deviennent des puzzles « Mes erreurs »
+    function garderErreurs(){
+
+        if(!window.ChessProgres || !ChessProgres.ajouterErreurs) return;
+
+        const liste = [];
+
+        for(let i = 1; i < partie.positions.length; i++){
+            const q = classer(i);
+            const avant = revue.evals[i - 1];
+            if(!q || (q.type !== "gaffe" && q.type !== "erreur") || !avant || !avant.best) continue;
+            if(!humain(q.joueur)) continue;
+            const etat = partie.positions[i - 1].etat;
+            liste.push({
+                fen: exporterFEN(etat),
+                best: versUCI(avant.best.coup),
+                joue: versUCI(partie.positions[i].coup),
+                type: q.type,
+                perte: Math.round(q.perte),
+                cp: cpBlancs(avant)
+            });
+        }
+
+        revue.ajoutees = liste.length ? ChessProgres.ajouterErreurs(liste) : 0;
 
     }
 
@@ -1354,6 +1383,8 @@
         gaffes: "Blunders",
         moments: "Key moments",
         aucun: "No major mistakes: a clean game!",
+        ajoutees: n => `${n} ${n > 1 ? "mistakes" : "mistake"} added to your puzzles.`,
+        retravailler: "Practise my mistakes",
         eval: "Evaluation"
     } : {
         titre: "Revue de la partie",
@@ -1370,6 +1401,8 @@
         gaffes: "Gaffes",
         moments: "Moments clés",
         aucun: "Aucune grosse erreur : partie propre !",
+        ajoutees: n => `${n} ${n > 1 ? "erreurs ajoutées" : "erreur ajoutée"} à vos puzzles.`,
+        retravailler: "Retravailler mes erreurs",
         eval: "Évaluation"
     };
 
@@ -1471,7 +1504,8 @@
                     const num = Math.ceil(i / 2) + (i % 2 ? ". " : "… ");
                     return `<li><button type="button" class="revue-moment${revue.index === i ? " is-current" : ""}" data-ply="${i}"><span class="revue-sym revue-sym--${c.type}">${SYMBOLES[c.type]}</span> ${num}${sans[i - 1]} <small>${noms[c.joueur]}</small></button></li>`;
                 }).join("") + "</ul>"
-                : `<p class="revue-aucun">${r.aucun}</p>`);
+                : `<p class="revue-aucun">${r.aucun}</p>`) +
+                (revue.ajoutees ? `<p class="revue-ajoutees">${r.ajoutees(revue.ajoutees)} <a class="text-link" href="#/jouer/puzzles" data-puzzles-erreurs>${r.retravailler} <span aria-hidden="true">↗</span></a></p>` : "");
 
         }else{
 

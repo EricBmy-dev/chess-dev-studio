@@ -5713,3 +5713,134 @@ body.dark-mode .puzzle-delta.is-down{ color:#ff8a7a; }
     text-decoration:underline;
     text-underline-offset:.2em;
 }
+
+/* =====================================================
+   V11 · Mes erreurs, badges, sauvegarde
+===================================================== */
+
+.stats-grille{ grid-auto-flow:row dense; }
+
+.stats-carte--erreurs{ background:var(--sand); }
+
+.stats-carte--badges{
+    grid-column:span 3;
+    grid-row:span 2;
+}
+
+.stats-badges{
+    display:grid;
+    grid-template-columns:repeat(auto-fill, minmax(12.5rem, 1fr));
+    gap:.5rem;
+    margin:.3rem 0 0;
+    padding:0;
+    list-style:none;
+}
+
+.stats-badge{
+    display:flex;
+    align-items:center;
+    gap:.6rem;
+    padding:.45rem .6rem;
+    border:2px dashed #bdb7aa;
+    border-radius:10px;
+    font-size:.85rem;
+    line-height:1.25;
+    color:#5f5b52;
+}
+
+.stats-badge strong{ display:block; color:#0f0f0f; }
+
+.stats-badge small{ display:block; font-size:.78rem; }
+
+.stats-badge-icone{
+    flex:none;
+    width:2.1rem;
+    height:2.1rem;
+    padding:.2rem;
+    border-radius:50%;
+    background:#ece8df;
+    fill:#fff;
+    stroke:#9b968b;
+    opacity:.6;
+}
+
+.stats-badge.is-ok{
+    border:2px solid var(--ink);
+    background:var(--yellow);
+    color:#0f0f0f;
+}
+
+.stats-badge.is-ok .stats-badge-icone{
+    background:var(--white);
+    stroke:var(--ink);
+    opacity:1;
+}
+
+.stats-sauvegarde-actions{
+    display:flex;
+    flex-wrap:wrap;
+    gap:.5rem;
+    margin-top:.2rem;
+}
+
+.stats-importer{
+    position:relative;
+    cursor:pointer;
+}
+
+.stats-importer:focus-within{
+    outline:3px solid var(--blue);
+    outline-offset:2px;
+}
+
+.stats-import-message.is-ok{ color:#1d7a37; font-weight:700; opacity:1; }
+.stats-import-message.is-ko{ color:#b8321f; font-weight:700; opacity:1; }
+
+/* Puzzles : « Mes erreurs » */
+
+.puzzle-onglet-compte{
+    display:inline-grid;
+    place-items:center;
+    min-width:1.35rem;
+    height:1.35rem;
+    margin-left:.15rem;
+    padding:0 .35rem;
+    border-radius:99px;
+    background:var(--terra);
+    color:#fff;
+    font-size:.72rem;
+    font-weight:800;
+    line-height:1;
+}
+
+.puzzle-onglet-compte[hidden]{ display:none; }
+
+.puzzle-niveau--erreur{ color:inherit; }
+
+.puzzle-niveau--erreur.is-maitrisee{ color:#1d7a37; }
+
+.puzzle-erreurs-vide{
+    display:grid;
+    gap:.7rem;
+    justify-items:start;
+    padding:1rem 1.1rem;
+    border:2px dashed currentColor;
+    border-radius:var(--radius-sm);
+}
+
+.puzzle-erreurs-vide p{ margin:0; }
+
+.puzzle-erreurs-vide[hidden]{ display:none; }
+
+.revue-ajoutees{
+    margin:.8rem 0 0;
+    font-size:.9rem;
+}
+
+@media (max-width: 1024px){
+    .stats-carte--badges{ grid-column:span 2; grid-row:auto; }
+}
+
+@media (max-width: 640px){
+    .stats-carte--badges{ grid-column:auto; }
+}
