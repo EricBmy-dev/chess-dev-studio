@@ -1583,11 +1583,6 @@ body.dark-mode .stat-num sup{
     width:clamp(60px, 8vw, 130px);
     right:28%;
     top:40%;
-    --sticker-fill:var(--yellow);
-    --pc-detail:var(--ink);
-    stroke:var(--ink);
-    transform:rotate(-10deg);
-    filter:drop-shadow(5px 5px 0 var(--ink));
 }
 
 .play-floaters .floater--c{
