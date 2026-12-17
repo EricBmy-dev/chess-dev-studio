@@ -35,6 +35,19 @@
     --sq-last:rgba(255,214,10,.55);
     --sq-select:#ffd60a;
 
+    /* Retours juste / faux (remplacés en mode daltonien) */
+    --ok:#1d7a37;
+    --ok-vif:#15a34a;
+    --ok-bg:#c9f2b4;
+    --ok-encre:#18410a;
+    --ko:#b8321f;
+    --ko-vif:#e0503a;
+    --ko-bg:#ffd9d2;
+    --ko-encre:#6b1a06;
+    --ko-clair:#ff8a65;
+    --case-echec:rgba(230,57,30,.55);
+    --fleche-partie:#f26b1d;
+
     /* Typographie */
     --f-text:"Archivo", system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
     --f-display:"Archivo", "Arial Narrow", Impact, sans-serif;
@@ -1152,7 +1165,7 @@ body.topbar-hidden .subnav{
 
 .daily-status.is-ok{ color:var(--yellow); }
 
-.daily-status.is-ko{ color:#ff8a65; }
+.daily-status.is-ko{ color:var(--ko-clair); }
 
 .home-daily .btn-row{ margin-top:.4rem; }
 
@@ -2100,13 +2113,13 @@ body.dark-mode .puzzle-message{
 }
 
 .puzzle-message.succes{
-    background:#d8f5c8;
-    color:#18410a;
+    background:var(--ok-bg);
+    color:var(--ok-encre);
 }
 
 .puzzle-message.erreur{
-    background:#ffd9cf;
-    color:#6b1a06;
+    background:var(--ko-bg);
+    color:var(--ko-encre);
 }
 
 .puzzle-controles{
@@ -2205,8 +2218,8 @@ body.dark-mode .opening-moves{
     margin-top:.8rem;
     padding:.8rem 1rem;
     border-radius:12px;
-    background:#ffd9cf;
-    color:#6b1a06;
+    background:var(--ko-bg);
+    color:var(--ko-encre);
     font-weight:600;
 }
 
@@ -2337,8 +2350,8 @@ body.dark-mode .historique-item{
 }
 
 .historique-supprimer:hover{
-    background:#ffd9cf;
-    color:#6b1a06;
+    background:var(--ko-bg);
+    color:var(--ko-encre);
 }
 
 /* Quiz */
@@ -4306,7 +4319,7 @@ body.dark-mode .home-daily{
 
 /* ---------- Échiquiers : états communs ---------- */
 .echiquier-case.case-echec{
-    box-shadow:inset 0 0 0 100vmax rgba(230,57,30,.55);
+    box-shadow:inset 0 0 0 100vmax var(--case-echec);
 }
 
 .echiquier-case:focus-visible{
@@ -4393,7 +4406,7 @@ body.dark-mode .echiquier-onglet[aria-pressed="true"]{
 }
 
 .turn-card.is-win{
-    background:#c9f2b4;
+    background:var(--ok-bg);
 }
 
 .turn-card.is-loss{
@@ -4774,10 +4787,10 @@ html.drag-piece *{
     stroke-linecap:round;
 }
 
-.fleche--moteur line{ stroke:#15a34a; }
-.fleche--moteur polygon{ fill:#15a34a; }
-.fleche--partie line{ stroke:#f26b1d; }
-.fleche--partie polygon{ fill:#f26b1d; }
+.fleche--moteur line{ stroke:var(--ok-vif); }
+.fleche--moteur polygon{ fill:var(--ok-vif); }
+.fleche--partie line{ stroke:var(--fleche-partie); }
+.fleche--partie polygon{ fill:var(--fleche-partie); }
 
 .fleche{
     opacity:.82;
@@ -4800,7 +4813,7 @@ html.drag-piece *{
     border-radius:99px;
 }
 
-.pastille--moteur{ background:#15a34a; }
+.pastille--moteur{ background:var(--ok-vif); }
 .pastille--partie{ background:#f26b1d; }
 
 /* =====================================================
@@ -5296,9 +5309,9 @@ body.dark-mode .revue-sym--gaffe{ color:#ff7a7a; }
     flex-shrink:0;
 }
 
-.stats-vnd .v, .stats-legende .v{ background:#2fa84f; }
+.stats-vnd .v, .stats-legende .v{ background:var(--ok-vif); }
 .stats-vnd .n, .stats-legende .n{ background:#a9a59b; }
-.stats-vnd .d, .stats-legende .d{ background:#e0503a; }
+.stats-vnd .d, .stats-legende .d{ background:var(--ko-vif); }
 
 .stats-legende{
     display:flex;
@@ -5375,8 +5388,8 @@ body.dark-mode .revue-sym--gaffe{ color:#ff7a7a; }
     font-weight:800;
 }
 
-.stats-recentes .is-win .stats-res{ color:#1d7a37; }
-.stats-recentes .is-loss .stats-res{ color:#b8321f; }
+.stats-recentes .is-win .stats-res{ color:var(--ok); }
+.stats-recentes .is-loss .stats-res{ color:var(--ko); }
 .stats-recentes .is-draw .stats-res{ color:#5f5b52; }
 
 .stats-actions{
@@ -5426,8 +5439,8 @@ body.dark-mode .revue-sym--gaffe{ color:#ff7a7a; }
     font-variant-numeric:tabular-nums;
 }
 
-.puzzle-delta.is-up{ color:#1d7a37; }
-.puzzle-delta.is-down{ color:#b8321f; }
+.puzzle-delta.is-up{ color:var(--ok); }
+.puzzle-delta.is-down{ color:var(--ko); }
 body.dark-mode .puzzle-delta.is-up{ color:#6fdc8c; }
 body.dark-mode .puzzle-delta.is-down{ color:#ff8a7a; }
 
@@ -5449,14 +5462,14 @@ body.dark-mode .puzzle-delta.is-down{ color:#ff8a7a; }
     border-radius:50%;
 }
 
-.puzzle-niveau--facile::before{ background:#2fa84f; }
+.puzzle-niveau--facile::before{ background:var(--ok-vif); }
 .puzzle-niveau--moyen::before{ background:#f2b01e; }
-.puzzle-niveau--difficile::before{ background:#e0503a; }
+.puzzle-niveau--difficile::before{ background:var(--ko-vif); }
 
 .puzzle-fait{
     padding:.05rem .5rem;
     border-radius:99px;
-    background:#c9f2b4;
+    background:var(--ok-bg);
     color:#0f0f0f;
     font-size:.78rem;
 }
@@ -5633,14 +5646,14 @@ body.dark-mode .puzzle-delta.is-down{ color:#ff8a7a; }
 }
 
 .parcours-choix-btn.is-ok{
-    border-color:#1d7a37;
-    background:#c9f2b4;
+    border-color:var(--ok);
+    background:var(--ok-bg);
     color:#0f0f0f;
 }
 
 .parcours-choix-btn.is-ko{
-    border-color:#b8321f;
-    background:#ffd9d2;
+    border-color:var(--ko);
+    background:var(--ko-bg);
     color:#0f0f0f;
     text-decoration:line-through;
 }
@@ -5656,8 +5669,8 @@ body.dark-mode .puzzle-delta.is-down{ color:#ff8a7a; }
     font-weight:600;
 }
 
-.parcours-retour.is-ok{ background:#c9f2b4; color:#0f0f0f; }
-.parcours-retour.is-ko{ background:#ffd9d2; color:#0f0f0f; }
+.parcours-retour.is-ok{ background:var(--ok-bg); color:#0f0f0f; }
+.parcours-retour.is-ko{ background:var(--ko-bg); color:#0f0f0f; }
 
 .parcours-fin{
     margin:0;
@@ -5793,8 +5806,8 @@ body.dark-mode .puzzle-delta.is-down{ color:#ff8a7a; }
     outline-offset:2px;
 }
 
-.stats-import-message.is-ok{ color:#1d7a37; font-weight:700; opacity:1; }
-.stats-import-message.is-ko{ color:#b8321f; font-weight:700; opacity:1; }
+.stats-import-message.is-ok{ color:var(--ok); font-weight:700; opacity:1; }
+.stats-import-message.is-ko{ color:var(--ko); font-weight:700; opacity:1; }
 
 /* Puzzles : « Mes erreurs » */
 
@@ -5817,7 +5830,7 @@ body.dark-mode .puzzle-delta.is-down{ color:#ff8a7a; }
 
 .puzzle-niveau--erreur{ color:inherit; }
 
-.puzzle-niveau--erreur.is-maitrisee{ color:#1d7a37; }
+.puzzle-niveau--erreur.is-maitrisee{ color:var(--ok); }
 
 .puzzle-erreurs-vide{
     display:grid;
@@ -6060,9 +6073,9 @@ body.dark-mode .finale-conseil{ background:rgba(255,255,255,.06); }
     opacity:.75;
 }
 
-.rep-statut--aRevoir{ color:#b8321f; opacity:1; }
+.rep-statut--aRevoir{ color:var(--ko); opacity:1; }
 .rep-statut--nouvelle{ color:var(--blue); opacity:1; }
-.rep-statut--maitrisee{ color:#1d7a37; opacity:1; }
+.rep-statut--maitrisee{ color:var(--ok); opacity:1; }
 
 .rep-camp{
     grid-row:span 2;
@@ -6163,11 +6176,11 @@ body.dark-mode .finale-conseil{ background:rgba(255,255,255,.06); }
 
 .analyse-pv{ overflow-wrap:anywhere; }
 
-.fleche--secondaire line{ stroke:#15a34a; }
-.fleche--secondaire polygon{ fill:#15a34a; }
+.fleche--secondaire line{ stroke:var(--ok-vif); }
+.fleche--secondaire polygon{ fill:var(--ok-vif); }
 .fleche--secondaire{ opacity:.38; }
 
-.pastille--secondaire{ background:#15a34a; opacity:.4; }
+.pastille--secondaire{ background:var(--ok-vif); opacity:.4; }
 
 /* Annotations au clic droit (flèches et cases) */
 
@@ -6193,3 +6206,95 @@ body.dark-mode .finale-conseil{ background:rgba(255,255,255,.06); }
 .annot--bleu polygon{ fill:#2135ff; }
 .annot--jaune line, .annot-cercle.annot--jaune{ stroke:#e6a700; }
 .annot--jaune polygon{ fill:#e6a700; }
+
+/* =====================================================
+   V12 — Réglages (personnalisation)
+===================================================== */
+
+/* Thèmes d'échiquier (sur body pour passer devant le mode sombre) */
+html[data-plateau="bois"] body{ --sq-light:#f0d9b5; --sq-dark:#b58863; }
+html[data-plateau="vert"] body{ --sq-light:#eeeed2; --sq-dark:#769656; }
+html[data-plateau="gris"] body{ --sq-light:#e8e8e8; --sq-dark:#8f8f8f; }
+html[data-plateau="bois"] body.dark-mode{ --sq-light:#d8c09a; --sq-dark:#8f6744; }
+html[data-plateau="vert"] body.dark-mode{ --sq-light:#d4d4b8; --sq-dark:#5d7a44; }
+html[data-plateau="gris"] body.dark-mode{ --sq-light:#c9c9c9; --sq-dark:#6b6b6b; }
+
+/* Pièces contrastées : contour plus épais, aplats purs */
+html[data-pieces="contraste"] .piece{ stroke-width:2.3; stroke:#000; }
+html[data-pieces="contraste"] .piece-blanche{ fill:#fff; --pc-detail:#000; }
+html[data-pieces="contraste"] .piece-noire{ fill:#000; --pc-detail:#fff; }
+
+/* Coordonnées masquées */
+html[data-coords="off"] .echiquier-case[data-square^="a"]::before,
+html[data-coords="off"] .echiquier-case[data-square$="1"]:not(.coup-possible)::after{ content:none; }
+
+/* Mode daltonien : bleu (juste) / orange (faux) */
+html[data-daltonien="on"] body{
+    --ok:#0a5bb5;
+    --ok-vif:#1f78d1;
+    --ok-bg:#cfe3ff;
+    --ok-encre:#08305e;
+    --ko:#a34a00;
+    --ko-vif:#e07b00;
+    --ko-bg:#ffe1bf;
+    --ko-encre:#5a2a00;
+    --ko-clair:#ffb35c;
+    --case-echec:rgba(224,123,0,.6);
+    --fleche-partie:#e07b00;
+}
+
+/* Animations réduites à la demande */
+html[data-animations="off"] *,
+html[data-animations="off"] *::before,
+html[data-animations="off"] *::after{
+    animation-duration:.001ms !important;
+    animation-iteration-count:1 !important;
+    transition-duration:.001ms !important;
+    scroll-behavior:auto !important;
+}
+
+/* Boîte de dialogue */
+.reglages{
+    width:min(30rem, calc(100vw - 2rem));
+    max-height:calc(100dvh - 2rem);
+    padding:0;
+    border:2px solid var(--ink);
+    border-radius:var(--radius-sm);
+    background:var(--surface);
+    color:var(--surface-fg);
+    box-shadow:var(--shadow-hard);
+}
+.reglages::backdrop{ background:rgba(15,15,15,.45); }
+.reglages-corps{ display:grid; gap:1.1rem; padding:1.4rem 1.4rem 1.2rem; }
+.reglages-tete{ display:flex; align-items:center; justify-content:space-between; gap:1rem; }
+.reglages-tete h2{ margin:0; font-family:var(--f-display); font-size:1.5rem; font-weight:900; text-transform:uppercase; letter-spacing:-.01em; }
+.reglages fieldset{ margin:0; padding:0; border:0; display:grid; gap:.5rem; }
+.reglages legend{ padding:0; margin-bottom:.5rem; font-size:.72rem; font-weight:800; letter-spacing:.12em; text-transform:uppercase; opacity:.7; }
+.reglages-themes{ display:grid; grid-template-columns:repeat(4, 1fr); gap:.5rem; }
+.reglages-theme{ position:relative; display:grid; gap:.3rem; justify-items:center; font-size:.78rem; font-weight:700; cursor:pointer; }
+.reglages-theme input{ position:absolute; opacity:0; pointer-events:none; }
+.reglages-apercu{ display:grid; grid-template-columns:1fr 1fr; width:100%; aspect-ratio:1; border-radius:10px; overflow:hidden; border:2px solid var(--line); }
+.reglages-apercu i:nth-child(1), .reglages-apercu i:nth-child(4){ background:var(--c1); }
+.reglages-apercu i:nth-child(2), .reglages-apercu i:nth-child(3){ background:var(--c2); }
+.reglages-theme input:checked + .reglages-apercu{ border-color:var(--fg); box-shadow:0 0 0 3px var(--yellow); }
+.reglages-theme input:focus-visible + .reglages-apercu{ outline:3px solid var(--blue); outline-offset:2px; }
+.reglages-ligne{ display:flex; align-items:center; justify-content:space-between; gap:1rem; font-weight:600; }
+.reglages-ligne small{ display:block; font-weight:500; opacity:.65; font-size:.8rem; }
+.reglages-ligne select{ font:inherit; padding:.35rem .6rem; border:2px solid var(--line); border-radius:10px; background:var(--bg); color:var(--fg); }
+.reglages-ligne input[type="checkbox"]{ width:1.25rem; height:1.25rem; accent-color:var(--blue); flex-shrink:0; }
+.reglages-ligne input[type="range"]{ width:9rem; accent-color:var(--blue); }
+.reglages-pied{ display:flex; justify-content:space-between; gap:.6rem; flex-wrap:wrap; padding-top:.4rem; border-top:1px solid var(--line); }
+.icon-reglages{ width:20px; height:20px; }
+
+.reglages .btn-ghost{ color:var(--surface-fg); }
+.brand-mark{ flex-shrink:0; }
+
+/* Barre du haut à 5 boutons : on resserre sur petit écran */
+@media (max-width:420px){
+    .topbar-actions{ gap:.3rem; }
+    .topbar .chip-btn,
+    .topbar .icon-btn{ min-width:38px; height:38px; }
+    .topbar .chip-btn{ padding:0 .55rem; }
+    .brand{ font-size:1.2rem; gap:.35rem; }
+    .brand-mark{ width:24px; height:24px; }
+}

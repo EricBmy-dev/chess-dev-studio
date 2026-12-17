@@ -100,7 +100,7 @@ const ChessApp = (() => {
 
     const mqDesktop = window.matchMedia("(min-width: 900px)");
 
-    const motionOn = () => hasGsap && !reduceMotion.matches;
+    const motionOn = () => hasGsap && !reduceMotion.matches && document.documentElement.dataset.animations !== "off";
 
     const estAnglais = () => (typeof langueActuelle !== "undefined") && langueActuelle === "en";
 

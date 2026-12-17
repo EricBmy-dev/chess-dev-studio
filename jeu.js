@@ -94,7 +94,7 @@
 
     const $$ = (sel, root = document) => Array.from(root.querySelectorAll(sel));
 
-    const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const reduceMotion = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches || document.documentElement.dataset.animations === "off";
 
     const estMat = etat => estEnEchec(etat, etat.turn) && genererCoupsLegaux(etat).length === 0;
 
@@ -2375,6 +2375,7 @@
 
         actif: lire(CLE_SONS, false) === true,
         ctx: null,
+        volume: 0.7, // 0 à 1, réglé depuis le panneau Réglages
 
         contexte(){
             if(!this.ctx){
@@ -2400,7 +2401,7 @@
             filtre.type = "bandpass";
             filtre.frequency.value = freq;
             filtre.Q.value = q;
-            g.gain.value = gain;
+            g.gain.value = gain * this.volume;
             src.connect(filtre).connect(g).connect(ctx.destination);
             src.start(t);
         },
@@ -2412,7 +2413,7 @@
             o.type = type;
             o.frequency.value = freq;
             g.gain.setValueAtTime(0.0001, t);
-            g.gain.exponentialRampToValueAtTime(gain, t + 0.01);
+            g.gain.exponentialRampToValueAtTime(Math.max(0.0001, gain * this.volume), t + 0.01);
             g.gain.exponentialRampToValueAtTime(0.0001, t + duree);
             o.connect(g).connect(ctx.destination);
             o.start(t);
@@ -2421,7 +2422,7 @@
 
         jouer(type){
 
-            if(!this.actif) return;
+            if(!this.actif || this.volume <= 0) return;
 
             const ctx = this.contexte();
 

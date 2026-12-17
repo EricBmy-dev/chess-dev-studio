@@ -35,7 +35,8 @@ Un **parcours débutant** de dix leçons interactives (chacune se termine par un
 - **Aucune requête externe** : polices, bibliothèques et moteur sont fournis avec le site.
 - **Clavier et lecteurs d'écran** : chaque échiquier se parcourt aux flèches, et les coups sont annoncés.
 - **Thème clair et sombre**, **français et anglais**.
-- **Animations** avec GSAP. Elles sont réduites quand le système demande moins de mouvement.
+- **Réglages** (bouton en haut à droite) : couleurs de l'échiquier (bleu, bois, vert, gris), pièces contrastées, coordonnées, mode daltonien (bleu et orange au lieu de vert et rouge), volume des sons et animations réduites.
+- **Animations** avec GSAP. Elles sont réduites quand le système demande moins de mouvement, ou depuis les réglages.
 - **Pièces « stickers »** de l'accueil et de l'espace Jouer : on peut les décoller, les lancer, et elles retombent.
 - **Données locales** : partie en cours, statistiques, classement et progression restent dans le navigateur (`localStorage`). Rien n'est envoyé. « Mes stats » permet d'exporter le tout dans un fichier JSON et de le réimporter sur un autre appareil.
 
@@ -60,6 +61,7 @@ script.js      Moteur d'échecs (règles, FEN, SAN), plateaux, puzzles, quiz, te
 jeu.js         Partie (ordinateur ou à deux), revue, Rush, accessibilité clavier
 progres.js     Statistiques, badges, sauvegarde, erreurs à revoir, parcours d'apprentissage
 entrainement.js  Finales contre Stockfish, répertoire d'ouvertures
+reglages.js    Réglages d'affichage, de confort et de son
 app.js         Routeur, animations, puzzle du jour, série, stickers
 sw.js          Service worker (cache hors ligne)
 404.html       Renvoie les adresses inconnues vers la page 404 du site

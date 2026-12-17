@@ -56,6 +56,18 @@
         "description": "Jouez, entraînez-vous et apprenez les échecs : puzzles, analyse Stockfish, ouvertures, histoire, règles et champions."
     }
     </script>
+    <script>
+        /* Réglages appliqués avant l'affichage (évite un flash de l'ancien thème) */
+        try{
+            const r = JSON.parse(localStorage.getItem("chessdev-reglages") || "{}");
+            const h = document.documentElement;
+            if(r.plateau && r.plateau !== "bleu") h.dataset.plateau = r.plateau;
+            if(r.pieces === "contraste") h.dataset.pieces = "contraste";
+            if(r.coords === false) h.dataset.coords = "off";
+            if(r.daltonien) h.dataset.daltonien = "on";
+            if(r.animations === false) h.dataset.animations = "off";
+        }catch(e){}
+    </script>
 </head>
 
 <body data-universe="home" data-route="/">
@@ -127,7 +139,7 @@
         </nav>
 
         <div class="topbar-actions">
-            <button id="lang-toggle" class="chip-btn" type="button" aria-label="Switch to English">EN</button>
+            <button id="lang-toggle" class="chip-btn" type="button" aria-label="EN, switch to English">EN</button>
             <button id="theme-toggle" class="icon-btn" type="button" aria-label="Passer en mode sombre">
                 <svg class="icon-theme" viewBox="0 0 24 24" aria-hidden="true">
                     <circle cx="12" cy="12" r="9" fill="none" stroke="currentColor" stroke-width="2"/>
@@ -140,6 +152,9 @@
                     <path class="son-on" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                     <path class="son-off" d="M16 9.5l5 5M21 9.5l-5 5" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"/>
                 </svg>
+            </button>
+            <button id="reglages-ouvrir" class="icon-btn" type="button" aria-haspopup="dialog" aria-controls="reglages" aria-label="Réglages" title="Réglages" data-i18n-aria="v12-reglages">
+                <svg class="icon-reglages" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h9M17 7h3M4 17h3M11 17h9" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"/><circle cx="15" cy="7" r="2.3" fill="none" stroke="currentColor" stroke-width="2.2"/><circle cx="9" cy="17" r="2.3" fill="none" stroke="currentColor" stroke-width="2.2"/></svg>
             </button>
             <button id="installer-app" class="icon-btn js-installer" type="button" aria-label="Installer l'application" title="Installer l'application" data-i18n-aria="v10-installer" hidden>
                 <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 4v11m0 0-4.5-4.5M12 15l4.5-4.5M5 19.5h14" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/></svg>
@@ -1315,12 +1330,48 @@
     <!-- =====================================================
          SCRIPTS
     ====================================================== -->
-    <script src="vendor/gsap.min.js"></script>
-    <script src="vendor/ScrollTrigger.min.js"></script>
-    <script src="script.js"></script>
-    <script src="jeu.js"></script>
-    <script src="app.js"></script>
-    <script src="progres.js"></script>
-    <script src="entrainement.js"></script>
+    <dialog id="reglages" class="reglages" aria-labelledby="reglages-titre">
+        <form method="dialog" class="reglages-corps">
+            <div class="reglages-tete">
+                <h2 id="reglages-titre" data-i18n="v12-reglages">Réglages</h2>
+                <button class="icon-btn" value="fermer" aria-label="Fermer" data-i18n-aria="v12-fermer">✕</button>
+            </div>
+            <fieldset>
+                <legend data-i18n="v12-legende-plateau">Échiquier</legend>
+                <div class="reglages-themes">
+                    <label class="reglages-theme"><input type="radio" name="reglage-plateau" value="bleu" checked><span class="reglages-apercu" style="--c1:#f1eee4;--c2:#8e98ff" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span data-i18n="v12-theme-bleu">Bleu</span></label>
+                    <label class="reglages-theme"><input type="radio" name="reglage-plateau" value="bois"><span class="reglages-apercu" style="--c1:#f0d9b5;--c2:#b58863" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span data-i18n="v12-theme-bois">Bois</span></label>
+                    <label class="reglages-theme"><input type="radio" name="reglage-plateau" value="vert"><span class="reglages-apercu" style="--c1:#eeeed2;--c2:#769656" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span data-i18n="v12-theme-vert">Vert</span></label>
+                    <label class="reglages-theme"><input type="radio" name="reglage-plateau" value="gris"><span class="reglages-apercu" style="--c1:#e8e8e8;--c2:#8f8f8f" aria-hidden="true"><i></i><i></i><i></i><i></i></span><span data-i18n="v12-theme-gris">Gris</span></label>
+                </div>
+                <label class="reglages-ligne"><span data-i18n="v12-pieces">Pièces</span>
+                    <select id="reglage-pieces">
+                        <option value="classique" data-i18n="v12-pieces-classique">Classiques</option>
+                        <option value="contraste" data-i18n="v12-pieces-contraste">Contrastées</option>
+                    </select>
+                </label>
+                <label class="reglages-ligne"><span data-i18n="v12-coords">Afficher les coordonnées</span><input type="checkbox" id="reglage-coords" checked></label>
+            </fieldset>
+            <fieldset>
+                <legend data-i18n="v12-legende-confort">Confort</legend>
+                <label class="reglages-ligne"><span><span data-i18n="v12-daltonien">Mode daltonien</span><small data-i18n="v12-daltonien-aide">Bleu et orange au lieu de vert et rouge</small></span><input type="checkbox" id="reglage-daltonien"></label>
+                <label class="reglages-ligne"><span><span data-i18n="v12-animations">Réduire les animations</span><small data-i18n="v12-animations-aide">Complet au prochain chargement de la page</small></span><input type="checkbox" id="reglage-animations"></label>
+                <label class="reglages-ligne"><span data-i18n="v12-volume">Volume des sons</span><input type="range" id="reglage-volume" min="0" max="100" step="5" value="70"></label>
+            </fieldset>
+            <div class="reglages-pied">
+                <button type="button" class="btn btn-ghost btn-sm" id="reglages-defaut" data-i18n="v12-defaut">Valeurs par défaut</button>
+                <button class="btn btn-primary btn-sm" value="fermer" data-i18n="v12-ok">Terminé</button>
+            </div>
+        </form>
+    </dialog>
+
+    <script src="vendor/gsap.min.js" defer></script>
+    <script src="vendor/ScrollTrigger.min.js" defer></script>
+    <script src="script.js" defer></script>
+    <script src="jeu.js" defer></script>
+    <script src="app.js" defer></script>
+    <script src="progres.js" defer></script>
+    <script src="entrainement.js" defer></script>
+    <script src="reglages.js" defer></script>
 </body>
 </html>

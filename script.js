@@ -1381,7 +1381,7 @@ function appliquerLangue(langue){
 
         boutonLangue.setAttribute(
             "aria-label",
-            langue === "fr" ? "Switch to English" : "Passer en français"
+            langue === "fr" ? "EN, switch to English" : "FR, passer en français"
         );
 
     }
