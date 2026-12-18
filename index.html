@@ -609,6 +609,14 @@
                         <p class="duel-intro" data-i18n="v13-duel-intro">Connexion directe de navigateur à navigateur, sans serveur : vous vous échangez deux codes, puis la partie commence. Vous jouez les Blancs, votre ami les Noirs.</p>
                         <div class="duel-etapes" id="duel-etapes">
                             <label class="duel-option"><input type="checkbox" id="duel-internet"> <span data-i18n="v13-duel-internet">Jouer à travers Internet (contacte un serveur STUN public de Google pour trouver votre adresse)</span></label>
+                            <label class="duel-option"><span data-i18n="v14-duel-cadence">Cadence</span>
+                                <select id="duel-cadence" class="rep-champ duel-cadence">
+                                    <option value="0" data-i18n="v14-duel-libre">Sans pendule</option>
+                                    <option value="180+2">3 + 2</option>
+                                    <option value="300+0">5 + 0</option>
+                                    <option value="600+0">10 + 0</option>
+                                    <option value="900+10">15 + 10</option>
+                                </select></label>
                             <div class="control-row control-row--wrap">
                                 <button type="button" class="btn btn-primary btn-sm" id="duel-creer" data-i18n="v13-duel-creer">Inviter un ami</button>
                             </div>
@@ -630,12 +638,25 @@
                             </details>
                         </div>
                         <p id="duel-message" class="puzzle-message" aria-live="polite"></p>
+                        <details class="duel-diag" id="duel-diag">
+                            <summary data-i18n="v14-duel-diag">Diagnostic de connexion</summary>
+                            <ul id="duel-diag-liste" class="duel-diag-liste"></ul>
+                        </details>
                         <div class="board-layout" id="duel-jeu" hidden>
                             <div class="board-col">
                                 <div id="duel-plateau" class="echiquier-plateau jouable" role="group" aria-label="Échiquier de la partie à distance" data-i18n-aria="v13-duel-board"></div>
                             </div>
                             <div class="side-col">
+                                <div class="duel-horloges" id="duel-horloges" hidden>
+                                    <span class="duel-horloge" id="duel-h-eux"></span>
+                                    <span class="duel-horloge" id="duel-h-moi"></span>
+                                </div>
                                 <p class="turn-hint" id="duel-etat" aria-live="polite"></p>
+                                <div class="duel-demande" id="duel-demande" role="alert" hidden>
+                                    <p id="duel-demande-texte"></p>
+                                    <button type="button" class="echiquier-btn" id="duel-demande-oui" data-i18n="v14-duel-accepter">Accepter</button>
+                                    <button type="button" class="echiquier-btn" id="duel-demande-non" data-i18n="v14-duel-refuser">Refuser</button>
+                                </div>
                                 <div id="duel-promotion" class="promotion-selecteur" hidden>
                                     <p data-i18n="promotion-label">Promotion :</p>
                                     <button data-piece="Q">♛</button>
@@ -644,6 +665,8 @@
                                     <button data-piece="N">♞</button>
                                 </div>
                                 <div class="control-row control-row--wrap">
+                                    <button type="button" class="echiquier-btn" id="duel-nulle" data-i18n="v14-duel-nulle">Proposer nulle</button>
+                                    <button type="button" class="echiquier-btn" id="duel-reprise" data-i18n="v14-duel-reprise">Demander une reprise</button>
                                     <button type="button" class="echiquier-btn" id="duel-abandon" data-i18n="v8-partie-abandon">Abandonner</button>
                                     <button type="button" class="echiquier-btn" id="duel-quitter" data-i18n="v13-duel-quitter">Quitter</button>
                                 </div>

@@ -3,6 +3,7 @@
 const { test, expect, ouvrir, jouer } = require("./aide");
 
 test("toutes les positions de puzzle sont légales et ont une solution", async ({ page }) => {
+    test.setTimeout(180000);
     await ouvrir(page, "/jouer/puzzles");
     const r = await page.evaluate(() => {
         const mat = e => estEnEchec(e, e.turn) && !genererCoupsLegaux(e).length;

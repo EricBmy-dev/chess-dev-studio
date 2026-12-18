@@ -13,7 +13,7 @@ Le site a trois espaces : l'accueil, **Jouer** et **Apprendre**.
 
 | Outil | Description |
 |---|---|
-| **Partie** | Contre l'ordinateur (5 niveaux, moteur Stockfish) à deux sur le même écran ou à distance contre un ami (connexion directe entre navigateurs), niveau Auto qui s'adapte à vos résultats, avec pendule, indice, nom de l'ouverture en direct, export PGN et revue de la partie (courbe d'évaluation, erreurs et gaffes). Toutes les règles sont gérées : roque, prise en passant, promotion, nulle. |
+| **Partie** | Contre l'ordinateur (5 niveaux, moteur Stockfish) à deux sur le même écran ou à distance contre un ami (connexion directe entre navigateurs, pendule au choix, nulle et reprise de coup), niveau Auto qui s'adapte à vos résultats, avec pendule, indice, nom de l'ouverture en direct, export PGN et revue de la partie (courbe d'évaluation, erreurs et gaffes). Toutes les règles sont gérées : roque, prise en passant, promotion, nulle. |
 | **Puzzles** | Plus de 1 000 puzzles (mats en 1 et en 2, tactiques, tous vérifiés par Stockfish), filtrables par difficulté et par motif (mat du couloir, fourchette, clouage…), avec un classement du joueur façon Elo. La catégorie **Mes erreurs** reprend les erreurs relevées par la revue de vos parties, à revoir à intervalles espacés. Plus le puzzle du jour avec sa série de jours consécutifs et un bouton de partage. |
 | **Rush** | 3 minutes, 3 vies, le plus de puzzles possible. Le record est conservé. |
 | **Analyse** | Chargement d'une partie (PGN ou FEN) et analyse par Stockfish : les trois meilleures lignes, avec leurs flèches. Lien de partage qui rouvre la position et les coups, export PGN standard, flèches et cercles au clic droit. |
@@ -114,3 +114,10 @@ git config core.hooksPath outils/hooks
 - [Stockfish.js](https://github.com/nmrugg/stockfish.js) (dossier `stockfish/`) est sous licence GPLv3 et reste soumis à ses propres conditions.
 - [GSAP](https://gsap.com/) (dossier `vendor/`) est soumis à sa propre licence.
 - Les polices Archivo et Fraunces sont sous licence SIL Open Font License.
+
+## Tester la partie à distance entre deux appareils
+
+1. Ouvrez le site sur les deux appareils, dans **Jouer → Partie → Jouer à distance**.
+2. Sur le même Wi-Fi : laissez la case « Internet » décochée. Sur des réseaux différents : cochez-la **des deux côtés** avant d'inviter.
+3. L'hôte choisit la cadence, clique « Inviter un ami » et envoie le lien ; l'invité ouvre le lien et renvoie le code de réponse affiché.
+4. En cas d'échec, ouvrez « Diagnostic de connexion » : il indique les adresses trouvées, l'état du réseau et le conseil adapté (case Internet, pare-feu ou VPN, Wi-Fi invité isolé).

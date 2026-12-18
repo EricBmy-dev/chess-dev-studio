@@ -37,7 +37,14 @@
             "v13-duel-board": "Remote game board",
             "v13-duel-lien": "Invitation link",
             "v13-duel-reponse": "Reply code",
-            "v13-duel-code-inv": "Invitation code"
+            "v13-duel-code-inv": "Invitation code",
+            "v14-duel-cadence": "Time control",
+            "v14-duel-libre": "No clock",
+            "v14-duel-diag": "Connection diagnostic",
+            "v14-duel-accepter": "Accept",
+            "v14-duel-refuser": "Decline",
+            "v14-duel-nulle": "Offer a draw",
+            "v14-duel-reprise": "Ask for a takeback"
         });
     }
 
@@ -59,7 +66,27 @@
         nulle: "Draw.",
         abandonVous: "You resigned.",
         abandonEux: "Your friend resigned: you win!",
-        quitte: "Your friend left the game."
+        quitte: "Your friend left the game.",
+        tempsVous: "You ran out of time.",
+        tempsEux: "Your friend ran out of time: you win!",
+        nulleDemande: "Your friend offers a draw.",
+        nulleEnvoyee: "Draw offer sent.",
+        nulleRefus: "Your friend declined the draw.",
+        nulleOk: "Draw agreed.",
+        repriseDemande: "Your friend asks to take back a move.",
+        repriseEnvoyee: "Takeback request sent.",
+        repriseRefus: "Your friend declined the takeback.",
+        repriseOk: "Move taken back.",
+        diag: {
+            internet: o => `Internet option: ${o ? "ticked" : "not ticked"}`,
+            cand: (h, s, m) => `Addresses found: ${h} local, ${s} public${m ? " (hidden by the browser)" : ""}`,
+            etatIce: e => `Network state: ${e}`,
+            etatConn: e => `Connection state: ${e}`,
+            conseilInternet: "Tip: tick “Play across the Internet” on BOTH sides before inviting, if you are not on the same Wi-Fi.",
+            conseilStun: "No public address found: a firewall, VPN or school/work network is probably blocking the STUN server. Try another network or a phone hotspot.",
+            conseilMdns: "Your browser hides local addresses: that is fine on the same network only if both devices can see each other (no guest Wi-Fi isolation).",
+            conseilOk: "Everything looks normal: if it still fails, regenerate the invitation and use the newest codes."
+        }
     } : {
         prepare: "Préparation de l'invitation…",
         attente: "En attente du code de réponse de votre ami…",
@@ -78,7 +105,27 @@
         nulle: "Partie nulle.",
         abandonVous: "Vous avez abandonné.",
         abandonEux: "Votre ami abandonne : vous gagnez !",
-        quitte: "Votre ami a quitté la partie."
+        quitte: "Votre ami a quitté la partie.",
+        tempsVous: "Vous avez dépassé le temps.",
+        tempsEux: "Votre ami a dépassé le temps : vous gagnez !",
+        nulleDemande: "Votre ami propose la nulle.",
+        nulleEnvoyee: "Proposition de nulle envoyée.",
+        nulleRefus: "Votre ami refuse la nulle.",
+        nulleOk: "Nulle acceptée.",
+        repriseDemande: "Votre ami demande à reprendre son coup.",
+        repriseEnvoyee: "Demande de reprise envoyée.",
+        repriseRefus: "Votre ami refuse la reprise.",
+        repriseOk: "Coup repris.",
+        diag: {
+            internet: o => `Option Internet : ${o ? "cochée" : "non cochée"}`,
+            cand: (h, s, m) => `Adresses trouvées : ${h} locale(s), ${s} publique(s)${m ? " (masquées par le navigateur)" : ""}`,
+            etatIce: e => `État du réseau : ${e}`,
+            etatConn: e => `État de la connexion : ${e}`,
+            conseilInternet: "Conseil : cochez « Jouer à travers Internet » des DEUX côtés avant d'inviter si vous n'êtes pas sur le même Wi-Fi.",
+            conseilStun: "Aucune adresse publique trouvée : un pare-feu, un VPN ou un réseau d'école/entreprise bloque sans doute le serveur STUN. Essayez un autre réseau ou le partage de connexion d'un téléphone.",
+            conseilMdns: "Votre navigateur masque les adresses locales : sur un même réseau, cela ne marche que si les deux appareils se voient (pas d'isolation du Wi-Fi invité).",
+            conseilOk: "Tout semble normal : si cela échoue encore, régénérez l'invitation et utilisez les codes les plus récents."
+        }
     };
 
     /* -------- Codes d'invitation : JSON compressé puis base64 « URL » -------- */
@@ -107,7 +154,7 @@
 
     /* -------- État de la partie -------- */
 
-    const d = { pc: null, canal: null, couleur: "w", etat: null, sel: null, coups: [], dernier: null, vus: [], fini: false, ouvert: false };
+    const d = { pc: null, canal: null, couleur: "w", etat: null, sel: null, coups: [], dernier: null, vus: [], fini: false, ouvert: false, pile: [], tps: null, cadence: "0", demande: null, grace: null };
 
     const message = (texte, type) => {
         const m = $("#duel-message");
@@ -128,12 +175,38 @@
         const ice = $("#duel-internet") && $("#duel-internet").checked ? [{ urls: "stun:stun.l.google.com:19302" }] : [];
         fermerConnexion();
         d.pc = new RTCPeerConnection({ iceServers: ice });
+        d.pc.oniceconnectionstatechange = majDiag;
+        d.pc.onicegatheringstatechange = majDiag;
         d.pc.onconnectionstatechange = () => {
+            majDiag();
             const s = d.pc && d.pc.connectionState;
             if(s === "failed"){ message(TX().echec, "ko"); }
             else if((s === "disconnected" || s === "closed") && d.ouvert && !d.fini){ finir(TX().coupe, true); }
         };
         return d.pc;
+    }
+
+    function majDiag(){
+        const ul = $("#duel-diag-liste");
+        if(!ul || !d.pc) return;
+        const sdp = (d.pc.localDescription && d.pc.localDescription.sdp) || "";
+        const lignes = sdp.split("\n").filter(l => l.startsWith("a=candidate"));
+        const hotes = lignes.filter(l => / typ host/.test(l));
+        const pubs = lignes.filter(l => / typ (srflx|relay)/.test(l)).length;
+        const mdns = hotes.some(l => /\.local /.test(l));
+        const internet = !!($("#duel-internet") && $("#duel-internet").checked);
+        const t = TX().diag;
+        const items = [t.internet(internet), t.cand(hotes.length, pubs, mdns), t.etatIce(d.pc.iceConnectionState), t.etatConn(d.pc.connectionState)];
+        const echec = d.pc.connectionState === "failed" || d.pc.iceConnectionState === "failed";
+        if(echec || d.pc.connectionState === "connecting"){
+            if(!internet && !pubs) items.push(t.conseilInternet);
+            else if(internet && !pubs) items.push(t.conseilStun);
+            else if(mdns) items.push(t.conseilMdns);
+            else if(echec) items.push(t.conseilOk);
+        }
+        ul.innerHTML = items.map(x => "<li></li>").join("");
+        [...ul.children].forEach((li, i) => { li.textContent = items[i]; });
+        if(echec){ const det = $("#duel-diag"); if(det) det.open = true; }
     }
 
     function attendreCandidats(pc){
@@ -156,7 +229,9 @@
             brancherCanal(pc.createDataChannel("echecs"));
             await pc.setLocalDescription(await pc.createOffer());
             await attendreCandidats(pc);
-            const code = await encoder({ t: "offre", s: pc.localDescription.sdp });
+            d.cadence = $("#duel-cadence") ? $("#duel-cadence").value : "0";
+            const code = await encoder({ t: "offre", s: pc.localDescription.sdp, c: d.cadence });
+            majDiag();
             const lien = location.origin + location.pathname + "#/jouer/partie?duel=" + code;
             $("#duel-lien").value = lien;
             $("#duel-hote").hidden = false;
@@ -190,11 +265,13 @@
             if(o.t !== "offre") throw new Error("type");
             const pc = nouveauPair();
             d.couleur = "b";
+            d.cadence = o.c || "0";
             pc.ondatachannel = e => brancherCanal(e.channel);
             await pc.setRemoteDescription({ type: "offer", sdp: o.s });
             await pc.setLocalDescription(await pc.createAnswer());
             await attendreCandidats(pc);
             $("#duel-code").value = await encoder({ t: "reponse", s: pc.localDescription.sdp });
+            majDiag();
             $("#duel-invite").hidden = false;
             $("#duel-hote").hidden = true;
             message(TX().reponseGen, "ok");
@@ -219,6 +296,13 @@
             if(m.t === "coup") coupRecu(m.uci);
             else if(m.t === "abandon") finir(TX().abandonEux, false, true);
             else if(m.t === "quitte" && !d.fini) finir(TX().quitte, true);
+            else if(m.t === "temps" && !d.fini) finir(TX().tempsEux, false, true);
+            else if(m.t === "nulle" && !d.fini) demander("nulle", TX().nulleDemande);
+            else if(m.t === "reprise" && !d.fini) demander("reprise", TX().repriseDemande);
+            else if(m.t === "nulle-oui" && !d.fini) finir(TX().nulleOk, false, false);
+            else if(m.t === "reprise-oui" && !d.fini){ reculer(d.etat.turn === d.couleur ? 2 : 1); message(TX().repriseOk, "ok"); }
+            else if(m.t === "nulle-non"){ message(TX().nulleRefus, "ko"); }
+            else if(m.t === "reprise-non"){ message(TX().repriseRefus, "ko"); }
         };
         canal.onclose = () => { if(d.ouvert && !d.fini) finir(TX().coupe, true); };
     }
@@ -229,6 +313,9 @@
         d.etat = parserFEN("rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1");
         d.sel = null; d.coups = []; d.dernier = null; d.fini = false; d.ouvert = true;
         d.vus = [cleRep(d.etat)];
+        d.pile = []; d.demande = null;
+        initPendule();
+        $("#duel-demande").hidden = true;
         $("#duel-etapes").hidden = true;
         $("#duel-jeu").hidden = false;
         const plateau = $("#duel-plateau");
@@ -251,6 +338,9 @@
     }
 
     function appliquer(coup){
+        d.pile.push({ etat: d.etat, vus: d.vus.slice(), dernier: d.dernier });
+        const mover = d.etat.turn;
+        if(d.tps){ tick(); d.tps[mover] += d.tps.inc; d.tps.dep = Date.now(); }
         d.etat = appliquerCoup(d.etat, coup);
         d.vus.push(cleRep(d.etat));
         d.dernier = { from: coup.from, to: coup.to };
@@ -287,6 +377,8 @@
     function finir(texte, silencieux, victoire, deja){
         if(d.fini && !deja) return;
         d.fini = true;
+        arreterPendule();
+        const zd = $("#duel-demande"); if(zd) zd.hidden = true;
         message(texte, victoire ? "ok" : "ko");
         const etat = $("#duel-etat");
         if(etat) etat.textContent = texte;
@@ -299,11 +391,15 @@
         ChessEntrainement.peindre($("#duel-plateau"), d.etat, { sel: d.sel, coups: d.coups, dernier: d.dernier, statique: d.fini });
         if(!d.fini) $("#duel-etat").textContent = d.etat.turn === d.couleur ? TX().vous : TX().eux;
         $("#duel-abandon").disabled = d.fini;
+        $("#duel-nulle").disabled = d.fini;
+        $("#duel-reprise").disabled = d.fini || d.pile.length < (d.etat.turn === d.couleur ? 2 : 1);
+        afficherPendule();
     }
 
     function quitter(){
         if(d.canal && d.canal.readyState === "open" && !d.fini) envoyer({ t: "quitte" });
         d.ouvert = false; d.fini = true;
+        arreterPendule();
         fermerConnexion();
         d.etat = null; d.couleur = "w";
         $("#duel-jeu").hidden = true;
@@ -317,6 +413,92 @@
         if(d.fini) return;
         envoyer({ t: "abandon" });
         finir(TX().abandonVous);
+    }
+
+    /* -------- Pendule (chaque navigateur décompte localement) -------- */
+
+    const fmt = s => { s = Math.max(0, Math.ceil(s)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
+
+    function initPendule(){
+        arreterPendule();
+        const [base, inc] = String(d.cadence || "0").split("+").map(Number);
+        const zone = $("#duel-horloges");
+        if(!base){ d.tps = null; if(zone) zone.hidden = true; return; }
+        d.tps = { w: base, b: base, inc: inc || 0, dep: Date.now(), id: setInterval(surTick, 250) };
+        if(zone) zone.hidden = false;
+    }
+
+    function arreterPendule(){
+        if(d.tps && d.tps.id) clearInterval(d.tps.id);
+        if(d.tps) d.tps.id = null;
+        if(d.grace){ clearTimeout(d.grace); d.grace = null; }
+    }
+
+    // Retire le temps écoulé au camp qui a le trait
+    function tick(){
+        if(!d.tps || !d.etat) return;
+        const maintenant = Date.now();
+        d.tps[d.etat.turn] -= (maintenant - d.tps.dep) / 1000;
+        d.tps.dep = maintenant;
+    }
+
+    function surTick(){
+        if(d.fini || !d.etat || !d.tps) return;
+        tick();
+        afficherPendule();
+        const cote = d.etat.turn;
+        if(d.tps[cote] > 0) return;
+        if(cote === d.couleur){
+            envoyer({ t: "temps" });
+            finir(TX().tempsVous, false, false);
+        }else if(!d.grace){
+            // l'ami annoncera lui-même son dépassement ; sinon on le constate après 3 s
+            d.grace = setTimeout(() => { if(!d.fini) finir(TX().tempsEux, false, true); }, 3000);
+        }
+    }
+
+    function afficherPendule(){
+        if(!d.tps) return;
+        const moi = $("#duel-h-moi"), eux = $("#duel-h-eux"), autre = d.couleur === "w" ? "b" : "w";
+        if(moi){ moi.textContent = fmt(d.tps[d.couleur]); moi.classList.toggle("actif", !d.fini && d.etat.turn === d.couleur); moi.classList.toggle("bas", d.tps[d.couleur] < 20); }
+        if(eux){ eux.textContent = fmt(d.tps[autre]); eux.classList.toggle("actif", !d.fini && d.etat.turn === autre); eux.classList.toggle("bas", d.tps[autre] < 20); }
+    }
+
+    /* -------- Nulle et reprise -------- */
+
+    function demander(type, texte){
+        d.demande = type;
+        $("#duel-demande-texte").textContent = texte;
+        $("#duel-demande").hidden = false;
+    }
+
+    function repondre(oui){
+        const type = d.demande;
+        d.demande = null;
+        $("#duel-demande").hidden = true;
+        if(!type) return;
+        envoyer({ t: type + (oui ? "-oui" : "-non") });
+        if(!oui) return;
+        if(type === "nulle") finir(TX().nulleOk, false, false);
+        else{ reculer(d.etat.turn === d.couleur ? 1 : 2); message(TX().repriseOk, "ok"); }
+    }
+
+    // Annule n demi-coups
+    function reculer(n){
+        if(d.pile.length < n) return;
+        let p;
+        for(let i = 0; i < n; i++) p = d.pile.pop();
+        d.etat = p.etat; d.vus = p.vus; d.dernier = p.dernier;
+        d.sel = null; d.coups = [];
+        if(d.tps) d.tps.dep = Date.now();
+        rendre();
+    }
+
+    function proposer(type){
+        if(d.fini || !d.etat) return;
+        if(type === "reprise" && $("#duel-reprise").disabled) return;
+        envoyer({ t: type });
+        message(type === "nulle" ? TX().nulleEnvoyee : TX().repriseEnvoyee);
     }
 
     function copier(id){
@@ -337,13 +519,18 @@
         $("#duel-connecter").addEventListener("click", connecter);
         $("#duel-rejoindre").addEventListener("click", () => rejoindre($("#duel-code-invitation").value));
         $("#duel-abandon").addEventListener("click", abandonner);
+        $("#duel-nulle").addEventListener("click", () => proposer("nulle"));
+        $("#duel-reprise").addEventListener("click", () => proposer("reprise"));
+        $("#duel-demande-oui").addEventListener("click", () => repondre(true));
+        $("#duel-demande-non").addEventListener("click", () => repondre(false));
+        const ci = $("#duel-internet"); if(ci) ci.addEventListener("change", majDiag);
         $("#duel-quitter").addEventListener("click", quitter);
         $$("[data-duel-copier]").forEach(b => b.addEventListener("click", () => copier(b.dataset.duelCopier)));
         document.addEventListener("langue:change", () => { if(d.etat) rendre(); });
         if(window.duelEnAttente){ const c = window.duelEnAttente; window.duelEnAttente = null; rejoindre(c); }
     }
 
-    window.ChessDuel = { rejoindre, encoder, decoder };
+    window.ChessDuel = { rejoindre, encoder, decoder, fmt };
 
     if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
     else init();
