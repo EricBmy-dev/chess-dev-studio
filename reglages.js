@@ -209,3 +209,39 @@
     else init();
 
 })();
+
+/* ---------- Échiquiers : flèches du clavier et pièce annoncée sur chaque case ---------- */
+(function(){
+    "use strict";
+
+    // Les plateaux qui gèrent déjà les flèches (Partie, Rush) appellent preventDefault : on ne double pas.
+    document.addEventListener("keydown", e => {
+        if(e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey) return;
+        const c = e.target.closest && e.target.closest(".echiquier-case");
+        const plateau = c && c.closest(".echiquier-plateau");
+        if(!plateau) return;
+        const sens = plateau.classList.contains("retourne") ? -1 : 1;
+        let df = 0, dr = 0;
+        switch(e.key){
+            case "ArrowLeft":  df = -sens; break;
+            case "ArrowRight": df = sens;  break;
+            case "ArrowUp":    dr = sens;  break;
+            case "ArrowDown":  dr = -sens; break;
+            default: return;
+        }
+        const f = "abcdefgh".indexOf(c.dataset.square[0]) + df;
+        const r = Number(c.dataset.square[1]) + dr;
+        if(f < 0 || f > 7 || r < 1 || r > 8) return;
+        const cible = plateau.querySelector('[data-square="' + "abcdefgh"[f] + r + '"]');
+        if(cible){ e.preventDefault(); cible.focus(); }
+    });
+
+    // Le nom de la case contient la pièce qui s'y trouve : « e4, pion blanc »
+    document.addEventListener("focusin", e => {
+        const c = e.target.closest && e.target.closest(".echiquier-case");
+        if(!c || !c.dataset.square) return;
+        const p = c.querySelector("svg.piece[aria-label]");
+        c.setAttribute("aria-label", c.dataset.square + (p ? ", " + p.getAttribute("aria-label") : ""));
+    });
+
+})();
