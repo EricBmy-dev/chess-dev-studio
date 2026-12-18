@@ -239,6 +239,17 @@
                     <ol class="daily-week" id="daily-week"></ol>
                     <span class="daily-streak-best" id="daily-streak-best"></span>
                 </div>
+                <details class="defi" id="defi">
+                    <summary data-i18n="v14-defi-titre">Classement entre amis</summary>
+                    <p class="defi-intro" data-i18n="v14-defi-intro">Chacun résout le même puzzle du jour. Envoyez votre lien : quand un ami l'ouvre, votre score rejoint son classement (gardé sur son appareil, sans serveur).</p>
+                    <div class="duel-copie">
+                        <input type="text" id="defi-nom" class="rep-champ" maxlength="20" autocomplete="nickname" data-i18n-aria="v14-defi-nom" aria-label="Votre nom" data-i18n-placeholder="v14-defi-nom" placeholder="Votre nom">
+                        <button type="button" class="echiquier-btn" id="defi-copier" data-i18n="v14-defi-copier">Copier mon lien de défi</button>
+                    </div>
+                    <p id="defi-message" class="puzzle-message" aria-live="polite"></p>
+                    <p class="defi-titre" id="defi-classement-titre"></p>
+                    <ol class="defi-classement" id="defi-classement" aria-labelledby="defi-classement-titre"></ol>
+                </details>
                 <div class="btn-row">
                     <button type="button" class="echiquier-btn" id="daily-reset" data-i18n="puzzle-reset">Recommencer</button>
                     <button type="button" class="echiquier-btn" id="daily-solution" data-i18n="v7-daily-solution" hidden>Voir la solution</button>
@@ -1462,6 +1473,24 @@
                     <a href="#/apprendre/ressources" data-i18n="nav-ressources">Ressources</a>
                 </div>
             </nav>
+            <nav class="footer-fiches" aria-label="Fiches ouvertures et champions">
+                <p class="eyebrow">Fiches</p>
+                <a href="apprendre/champions/carlsen/">Magnus Carlsen</a>
+                <a href="apprendre/champions/kasparov/">Garry Kasparov</a>
+                <a href="apprendre/champions/fischer/">Bobby Fischer</a>
+                <a href="apprendre/ouvertures/italienne/">Italienne (Giuoco Piano)</a>
+                <a href="apprendre/ouvertures/espagnole/">Espagnole (Ruy López)</a>
+                <a href="apprendre/ouvertures/gambit-dame/">Gambit dame refusé</a>
+                <a href="apprendre/ouvertures/londres/">Système de Londres</a>
+                <a href="apprendre/ouvertures/anglaise/">Anglaise (Sicilienne inversée)</a>
+                <a href="apprendre/ouvertures/sicilienne/">Sicilienne Najdorf</a>
+                <a href="apprendre/ouvertures/francaise/">Française classique</a>
+                <a href="apprendre/ouvertures/caro-kann/">Caro-Kann classique</a>
+                <a href="apprendre/ouvertures/scandinave/">Scandinave</a>
+                <a href="apprendre/ouvertures/slave/">Défense slave</a>
+                <a href="apprendre/ouvertures/nimzo/">Nimzo-indienne</a>
+                <a href="apprendre/ouvertures/est-indienne/">Est-indienne</a>
+            </nav>
         </div>
         <div class="footer-meta">
             <p data-i18n="footer-p">© 2026 • Créé avec passion pour partager l'histoire, la stratégie et la culture des échecs.</p>
@@ -1561,6 +1590,7 @@
     <script src="entrainement.js" defer></script>
     <script src="vision.js" defer></script>
     <script src="placement.js" defer></script>
+    <script src="defi.js" defer></script>
     <script src="duel.js" defer></script>
     <script src="reglages.js" defer></script>
 </body>

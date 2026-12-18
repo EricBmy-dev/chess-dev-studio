@@ -32,6 +32,8 @@ Un **parcours débutant** de quinze leçons interactives (dont une série tactiq
 
 - **Hors ligne** : le site est une application web installable (PWA). Les polices et le moteur Stockfish sont conservés en cache, donc le site, y compris la partie contre l'ordinateur, fonctionne sans connexion.
 - **Installation** : un bouton « Installer l'application » apparaît quand le navigateur le permet.
+- **Fiches indexables** : une page de contenu par ouverture du répertoire (12) et par champion (3) sous `apprendre/ouvertures/…` et `apprendre/champions/…`, avec plan du site (`sitemap.xml`) et `robots.txt`, toutes générées par `node outils/pages-partage.mjs` (python-chess est utilisé pour le lien vers l'analyse).
+- **Défi entre amis** : chacun résout le puzzle du jour et envoie un lien ; l'ouvrir ajoute le score au classement du jour, gardé sur l'appareil, sans serveur.
 - **Aperçus de partage par page** : les liens comme `/jouer/puzzles/` ou `/apprendre/parcours/` ont leur propre titre, description et image (générés par `node outils/pages-partage.mjs`), puis renvoient vers la bonne page du site.
 - **Aucune requête externe** : polices, bibliothèques et moteur sont fournis avec le site.
 - **Clavier et lecteurs d'écran** : chaque échiquier se parcourt aux flèches, et les coups sont annoncés.
@@ -64,6 +66,7 @@ jeu.js         Partie (ordinateur ou à deux), revue, Rush, accessibilité clavi
 duel.js        Partie à distance entre deux navigateurs (WebRTC, sans serveur)
 placement.js   Test de placement : cinq mats en 1, niveau et parcours conseillé
 vision.js      Exercices de vision de l'échiquier
+defi.js        Classement du puzzle du jour entre amis (liens de score)
 puzzles-plus.js  Puzzles supplémentaires générés et vérifiés par Stockfish
 progres.js     Statistiques, badges, sauvegarde, erreurs à revoir, parcours d'apprentissage
 entrainement.js  Finales contre Stockfish, répertoire d'ouvertures

@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://ericbmy-dev.github.io/chess-dev-studio/sitemap.xml

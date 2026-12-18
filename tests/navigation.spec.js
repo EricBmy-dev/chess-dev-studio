@@ -90,3 +90,25 @@ test("analyse : le PGN exporté est en notation anglaise, avec la FEN de départ
     expect(texte).toContain('[FEN "4k3/8/8/8/8/8/4P3/4K3 w - - 0 1"]');
     expect(texte).toContain("1. e4 Kd7 *");
 });
+
+test("les fiches d'ouvertures et de champions sont de vraies pages indexables", async ({ request }) => {
+    const ouv = await (await request.get("/apprendre/ouvertures/italienne/")).text();
+    expect(ouv).toContain("Le plan :");
+    expect(ouv).toContain("1. e4 e5 2. Nf3 Nc6");
+    expect(ouv).toContain('rel="canonical"');
+    expect(ouv).not.toContain("noindex");
+    expect(ouv).toContain("#/jouer/analyse?coups=e2e4,e7e5");
+    const champ = await (await request.get("/apprendre/champions/carlsen/")).text();
+    expect(champ).toContain("2882");
+    expect(champ).toContain("application/ld+json");
+    const plan = await (await request.get("/sitemap.xml")).text();
+    expect(plan).toContain("/apprendre/ouvertures/sicilienne/");
+    expect(plan).toContain("/apprendre/champions/fischer/");
+    expect(await (await request.get("/robots.txt")).text()).toContain("Sitemap:");
+});
+
+test("le pied de page relie les fiches", async ({ page }) => {
+    await ouvrir(page, "/");
+    await expect(page.locator('.footer-fiches a[href="apprendre/ouvertures/londres/"]')).toHaveCount(1);
+    await expect(page.locator(".footer-fiches a")).toHaveCount(15);
+});

@@ -147,3 +147,37 @@ test("répertoire : le plan s'affiche, puis l'idée de chaque coup", async ({ pa
     await jouer(page, "#repertoire-plateau", "e2", "e4");
     await expect(page.locator("#repertoire-explication")).toContainText(/e4 · .*centre/);
 });
+
+test("défi entre amis : le lien d'un ami s'ajoute au classement du jour", async ({ page, browser }) => {
+    const jour = await page.evaluate(() => { const d = new Date(); return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0"); });
+    await page.addInitScript(j => {
+        if(sessionStorage.getItem("seed-defi")) return;
+        sessionStorage.setItem("seed-defi", "1");
+        localStorage.setItem("chessdev-daily", JSON.stringify({ record: 1, jours: { [j]: { ok: true, essais: 0, solution: false } } }));
+    }, jour);
+    await ouvrir(page, "/");
+    await page.locator("#defi summary").click();
+    await page.fill("#defi-nom", "Alice");
+    await page.dispatchEvent("#defi-nom", "change");
+    const lien = await page.evaluate(() => ChessDefi.lien());
+    expect(lien).toContain("?defi=");
+
+    // Un ami (autre navigateur) ouvre le lien : Alice apparaît dans son classement
+    const contexte = await browser.newContext();
+    const ami = await contexte.newPage();
+    await ami.addInitScript(j => {
+        if(sessionStorage.getItem("seed-defi")) return;
+        sessionStorage.setItem("seed-defi", "1");
+        localStorage.setItem("chessdev-daily", JSON.stringify({ record: 1, jours: { [j]: { ok: true, essais: 2, solution: false } } }));
+    }, jour);
+    await ami.goto(lien.replace(/^https?:\/\/[^/]+/, ""));
+    await ami.waitForFunction(() => window.ChessDefi);
+    await expect(ami.locator("#defi-message")).toContainText("Alice");
+    const lignes = ami.locator("#defi-classement li");
+    await expect(lignes).toHaveCount(2);
+    await expect(lignes.first()).toContainText("Alice");
+    await expect(lignes.first()).toContainText("premier coup");
+    await expect(lignes.nth(1)).toContainText("3 essais");
+    expect(await ami.evaluate(() => location.search)).toBe("");
+    await contexte.close();
+});

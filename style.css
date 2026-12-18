@@ -6424,3 +6424,15 @@ body.dark-mode .vision-vue .echiquier-btn[aria-pressed="true"]{ background:var(-
 .analyse-moment--gaffe{ border-color:var(--ko-vif, #e0245e); }
 .analyse-moment--erreur{ border-color:#f08c00; }
 .analyse-moments-vide{ font-size:.9rem; }
+
+.footer-fiches{ grid-column:1 / -1; display:flex; flex-wrap:wrap; gap:.3rem 1.1rem; align-items:baseline; font-size:.9rem; }
+.footer-fiches .eyebrow{ margin:0 .4rem 0 0; }
+.footer-fiches a{ color:inherit; opacity:.85; }
+
+/* V14 — Classement entre amis */
+.defi{ margin:.8rem 0; font-size:.95rem; }
+.defi summary{ cursor:pointer; font-weight:700; }
+.defi-intro{ margin:.4rem 0; }
+.defi-titre{ margin:.6rem 0 .2rem; font-weight:700; }
+.defi-classement{ margin:0; padding-left:1.3rem; display:grid; gap:.2rem; }
+.defi-classement .is-moi{ background:var(--yellow); color:var(--ink); border-radius:8px; padding:0 .4rem; margin-left:-.4rem; }
