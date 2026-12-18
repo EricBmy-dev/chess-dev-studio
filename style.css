@@ -6407,3 +6407,20 @@ body.dark-mode .vision-vue .echiquier-btn[aria-pressed="true"]{ background:var(-
 .placement-liens{ display:flex; flex-wrap:wrap; gap:.4rem 1rem; }
 .placement-resultat{ margin-bottom:.8rem; }
 .revision-rappel{ margin:.4rem 0 .8rem; padding:.45rem .8rem; border:2px solid var(--ink); border-radius:999px; background:var(--yellow); color:var(--ink); font-weight:700; display:inline-flex; gap:.6rem; flex-wrap:wrap; }
+
+.repertoire-explication{ margin:.4rem 0; padding:.6rem .8rem; border-left:4px solid var(--ink); background:var(--white); color:var(--ink); border-radius:0 10px 10px 0; font-size:.95rem; }
+
+/* V14 — Analyse de toute la partie */
+.analyse-partie-resultat{ margin-top:.6rem; }
+.analyse-courbe{ width:100%; height:6rem; display:block; border:2px solid var(--ink); border-radius:12px; background:var(--white); cursor:pointer; }
+.analyse-courbe .courbe-zero{ stroke:var(--ink); stroke-opacity:.35; stroke-width:.3; vector-effect:non-scaling-stroke; }
+.analyse-courbe .courbe-ligne{ fill:none; stroke:var(--ink); stroke-width:2; vector-effect:non-scaling-stroke; }
+.analyse-courbe .courbe-aire{ fill:var(--yellow); fill-opacity:.55; }
+.analyse-courbe .courbe-marqueur{ stroke:var(--blue); stroke-width:2; vector-effect:non-scaling-stroke; }
+.analyse-courbe .courbe-point--gaffe{ fill:var(--ko-vif, #e0245e); }
+.analyse-courbe .courbe-point--erreur{ fill:#f08c00; }
+.analyse-courbe .courbe-point--imprecision{ fill:#8a8a8a; r:1; }
+.analyse-moments{ list-style:none; margin:.5rem 0 0; padding:0; display:flex; flex-wrap:wrap; gap:.4rem; }
+.analyse-moment--gaffe{ border-color:var(--ko-vif, #e0245e); }
+.analyse-moment--erreur{ border-color:#f08c00; }
+.analyse-moments-vide{ font-size:.9rem; }

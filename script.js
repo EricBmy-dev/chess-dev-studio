@@ -1275,6 +1275,9 @@ const traductionsEN = {
     "analyse-pgn-bouton": "Load game",
     "analyse-position-depart": "Starting position",
     "analyse-stockfish-bouton": "Analyze with Stockfish",
+    "v14-analyse-partie": "Analyse the whole game",
+    "v14-analyse-courbe": "Evaluation curve: up means White is better",
+    "v14-analyse-moments": "Key moments",
 
     "analyse-astuce": "You can also play directly on the board: drag a piece, or click it then its destination square. The orange arrow shows the next move played in the game; after an analysis, the green one shows the engine's choice.",
     "promotion-label": "Promote to:",
@@ -2635,6 +2638,15 @@ function texteEvalBlancs(score, trait){
 
 let flechesSecondaires = null;    // { fen, coups: [{from, to}] }
 
+// Le marqueur de la courbe suit la position affichée
+{
+    const originale = mettreAJourAnalyse;
+    mettreAJourAnalyse = function(){
+        originale();
+        if(typeof dessinerCourbeAnalyse === "function" && typeof CourbeAnalyse !== "undefined") dessinerCourbeAnalyse();
+    };
+}
+
 function analyserPositionActuelle(){
 
     const resultatEl = document.getElementById("analyse-stockfish-resultat");
@@ -2759,6 +2771,151 @@ function analyserPositionActuelle(){
 
 }
 
+/* -------- Analyse de toute la partie : courbe d'évaluation et moments clés -------- */
+
+const CourbeAnalyse = { cle: "", evals: [], gen: 0, encours: false };
+
+const cleAnalyse = () => AnalyseEtat.positions.map(p => p.fen).join("|");
+const probaGainAnalyse = cp => 50 + 50 * (2 / (1 + Math.exp(-0.00368208 * cp)) - 1);
+
+// Centipions du point de vue des blancs (un mat compte pour ±10 000)
+function cpBlancsAnalyse(score, trait){
+    if(!score) return 0;
+    const signe = trait === "w" ? 1 : -1;
+    if(score.mate !== null && score.mate !== undefined && score.mate !== 0) return signe * (score.mate > 0 ? 10000 - score.mate * 10 : -10000 - score.mate * 10);
+    return signe * score.cp;
+}
+
+function qualiteAnalyse(i){
+    const e = CourbeAnalyse.evals;
+    if(i < 1 || e[i] === undefined || e[i - 1] === undefined) return null;
+    const joueur = AnalyseEtat.positions[i - 1].etat.turn;
+    const perte = joueur === "w"
+        ? probaGainAnalyse(e[i - 1]) - probaGainAnalyse(e[i])
+        : probaGainAnalyse(e[i]) - probaGainAnalyse(e[i - 1]);
+    return perte >= 30 ? { type: "gaffe", perte } : perte >= 20 ? { type: "erreur", perte } : perte >= 10 ? { type: "imprecision", perte } : null;
+}
+
+function dessinerCourbeAnalyse(){
+
+    const zone = document.getElementById("analyse-partie-resultat");
+    const svg = document.getElementById("analyse-courbe");
+    const liste = document.getElementById("analyse-moments");
+    if(!zone || !svg || !liste) return;
+
+    const n = AnalyseEtat.positions.length;
+    const evals = CourbeAnalyse.evals;
+    const valides = cleAnalyse() === CourbeAnalyse.cle && evals.length > 0;
+    zone.hidden = !valides;
+    if(!valides) return;
+
+    const anglais = (typeof langueActuelle !== "undefined") && langueActuelle === "en";
+    const x = i => n > 1 ? (i / (n - 1)) * 100 : 50;
+    const y = cp => 20 - Math.max(-1, Math.min(1, cp / 600)) * 18;
+    const pts = [];
+    for(let i = 0; i < n; i++) if(evals[i] !== undefined) pts.push([x(i), y(evals[i])]);
+
+    let html = `<line x1="0" y1="20" x2="100" y2="20" class="courbe-zero"/>`;
+    if(pts.length > 1){
+        html += `<path class="courbe-aire" d="M${pts[0][0]},20 ${pts.map(p => "L" + p[0].toFixed(2) + "," + p[1].toFixed(2)).join(" ")} L${pts[pts.length - 1][0]},20 Z"/>`;
+        html += `<polyline class="courbe-ligne" points="${pts.map(p => p[0].toFixed(2) + "," + p[1].toFixed(2)).join(" ")}"/>`;
+    }
+
+    const moments = [];
+    for(let i = 1; i < n; i++){
+        const q = qualiteAnalyse(i);
+        if(!q || evals[i] === undefined) continue;
+        html += `<circle class="courbe-point courbe-point--${q.type}" cx="${x(i).toFixed(2)}" cy="${y(evals[i]).toFixed(2)}" r="1.6"/>`;
+        if(q.type !== "imprecision") moments.push({ i, q });
+    }
+    html += `<line class="courbe-marqueur" x1="${x(AnalyseEtat.index).toFixed(2)}" y1="0" x2="${x(AnalyseEtat.index).toFixed(2)}" y2="40"/>`;
+    svg.innerHTML = html;
+
+    const noms = { gaffe: anglais ? "Blunder" : "Gaffe", erreur: anglais ? "Mistake" : "Erreur" };
+    liste.innerHTML = moments.length
+        ? moments.map(m => {
+            const p = AnalyseEtat.positions[m.i];
+            const num = Math.ceil(m.i / 2) + (m.i % 2 ? "." : "...");
+            return `<li><button type="button" class="echiquier-btn analyse-moment analyse-moment--${m.q.type}" data-analyse-aller="${m.i}">${noms[m.q.type]} · ${num} ${p.san}</button></li>`;
+        }).join("")
+        : `<li class="analyse-moments-vide">${anglais ? "No mistake or blunder found." : "Aucune erreur ni gaffe relevée."}</li>`;
+
+}
+
+function lancerAnalysePartie(){
+
+    const positions = AnalyseEtat.positions.slice();
+    const statut = document.getElementById("analyse-partie-statut");
+    const bouton = document.getElementById("analyse-partie-bouton");
+    if(!statut || !bouton || positions.length < 2 || !window.ChessEntrainement || !ChessEntrainement.chercher) return;
+    if(CourbeAnalyse.encours) return;
+
+    const anglais = (typeof langueActuelle !== "undefined") && langueActuelle === "en";
+    const gen = ++CourbeAnalyse.gen;
+    CourbeAnalyse.cle = cleAnalyse();
+    CourbeAnalyse.evals = [];
+    CourbeAnalyse.encours = true;
+    bouton.disabled = true;
+
+    const suivante = i => {
+        if(gen !== CourbeAnalyse.gen || CourbeAnalyse.cle !== cleAnalyse()){ CourbeAnalyse.encours = false; bouton.disabled = false; statut.textContent = ""; return; }
+        if(i >= positions.length){
+            CourbeAnalyse.encours = false;
+            bouton.disabled = false;
+            statut.textContent = anglais ? "Analysis complete." : "Analyse terminée.";
+            dessinerCourbeAnalyse();
+            return;
+        }
+        statut.textContent = anglais ? `Analysing position ${i + 1} of ${positions.length}…` : `Analyse de la position ${i + 1} sur ${positions.length}…`;
+        const etat = positions[i].etat;
+        if(genererCoupsLegaux(etat).length === 0){
+            CourbeAnalyse.evals[i] = estEnEchec(etat, etat.turn) ? (etat.turn === "w" ? -10000 : 10000) : 0;
+            dessinerCourbeAnalyse();
+            suivante(i + 1);
+            return;
+        }
+        ChessEntrainement.chercher(positions[i].fen, { depth: 11 }).then(r => {
+            if(!r){ CourbeAnalyse.encours = false; bouton.disabled = false; statut.textContent = ""; return; }
+            CourbeAnalyse.evals[i] = cpBlancsAnalyse(r.score, etat.turn);
+            dessinerCourbeAnalyse();
+            suivante(i + 1);
+        }).catch(() => {
+            CourbeAnalyse.encours = false;
+            bouton.disabled = false;
+            statut.textContent = anglais ? "The engine could not be loaded." : "Le moteur n'a pas pu se charger.";
+        });
+    };
+
+    suivante(0);
+
+}
+
+function initialiserCourbeAnalyse(){
+
+    const bouton = document.getElementById("analyse-partie-bouton");
+    const svg = document.getElementById("analyse-courbe");
+    const liste = document.getElementById("analyse-moments");
+    if(!bouton) return;
+
+    bouton.addEventListener("click", lancerAnalysePartie);
+
+    if(svg) svg.addEventListener("click", e => {
+        const r = svg.getBoundingClientRect();
+        const n = AnalyseEtat.positions.length;
+        if(!r.width || n < 2) return;
+        AnalyseEtat.index = Math.max(0, Math.min(n - 1, Math.round(((e.clientX - r.left) / r.width) * (n - 1))));
+        mettreAJourAnalyse();
+    });
+
+    if(liste) liste.addEventListener("click", e => {
+        const b = e.target.closest("[data-analyse-aller]");
+        if(!b) return;
+        AnalyseEtat.index = Number(b.dataset.analyseAller);
+        mettreAJourAnalyse();
+    });
+
+}
+
 /* -------- Lien de partage : position de départ et coups dans l'adresse -------- */
 
 const FEN_DEPART = "rnbqkbnr/pppppppp/8/8/8/8/PPPPPPPP/RNBQKBNR w KQkq - 0 1";
@@ -2872,6 +3029,8 @@ function initialiserAnalyse(){
     const boutonSuivant = document.getElementById("analyse-suivant");
 
     const boutonStockfish = document.getElementById("analyse-stockfish-bouton");
+
+    initialiserCourbeAnalyse();
 
     if(boutonFen){
 

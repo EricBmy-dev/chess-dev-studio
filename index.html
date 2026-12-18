@@ -739,6 +739,12 @@
                             <p class="echiquier-notation" id="analyse-coup-actuel"></p>
                             <div id="analyse-stockfish-resultat" class="analyse-stockfish-resultat" aria-live="polite"></div>
                             <button id="analyse-stockfish-bouton" class="btn btn-accent btn-block" data-i18n="analyse-stockfish-bouton">Analyser avec Stockfish</button>
+                            <button id="analyse-partie-bouton" class="btn btn-primary btn-block" data-i18n="v14-analyse-partie">Analyser toute la partie</button>
+                            <p id="analyse-partie-statut" class="hint" aria-live="polite"></p>
+                            <div id="analyse-partie-resultat" class="analyse-partie-resultat" hidden>
+                                <svg id="analyse-courbe" class="analyse-courbe" viewBox="0 0 100 40" preserveAspectRatio="none" role="img" aria-label="Courbe d'évaluation : en haut, avantage aux blancs" data-i18n-aria="v14-analyse-courbe"></svg>
+                                <ul id="analyse-moments" class="analyse-moments" aria-label="Moments clés" data-i18n-aria="v14-analyse-moments"></ul>
+                            </div>
                         </div>
                         <div id="analyse-promotion" class="promotion-selecteur" hidden>
                             <p data-i18n="promotion-label">Promotion :</p>
@@ -860,6 +866,7 @@
                             <div class="repertoire-jauge" aria-hidden="true"><span id="repertoire-progres"></span></div>
                             <p class="echiquier-notation opening-moves" id="repertoire-coups"></p>
                             <p id="repertoire-message" class="puzzle-message" aria-live="polite"></p>
+                            <p id="repertoire-explication" class="repertoire-explication" aria-live="polite" hidden></p>
                             <div class="control-row">
                                 <button type="button" class="echiquier-btn" id="repertoire-montrer" data-i18n="v11-rep-indice">Montrer le coup</button>
                                 <button type="button" class="echiquier-btn" id="repertoire-quitter" data-i18n="v11-rep-quitter">Retour à la liste</button>

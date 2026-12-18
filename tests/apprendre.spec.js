@@ -138,3 +138,12 @@ test("l'accueil rappelle les positions à réviser aujourd'hui", async ({ page }
     await expect(page.locator("#revision-rappel")).toBeVisible();
     await expect(page.locator("#revision-rappel")).toContainText("1 position à réviser");
 });
+
+test("répertoire : le plan s'affiche, puis l'idée de chaque coup", async ({ page }) => {
+    await ouvrir(page, "/jouer/ouvertures");
+    await page.click('[data-ouv-mode="entrainer"]');
+    await page.click('[data-ligne="italienne"]');
+    await expect(page.locator("#repertoire-explication")).toContainText("Plan");
+    await jouer(page, "#repertoire-plateau", "e2", "e4");
+    await expect(page.locator("#repertoire-explication")).toContainText(/e4 · .*centre/);
+});

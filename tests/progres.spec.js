@@ -63,3 +63,18 @@ test("niveau Auto : l'Elo estimé suit les résultats et choisit le niveau", asy
     await expect(page.locator("#partie-niveau-nom")).toContainText("1700");
     await expect(page.locator('[data-niveau="auto"]')).toHaveAttribute("aria-pressed", "true");
 });
+
+test("analyse : la courbe de toute la partie signale la gaffe et un clic rejoint le coup", async ({ page }) => {
+    test.setTimeout(120000);
+    await ouvrir(page, "/jouer/analyse");
+    await page.evaluate(() => { document.querySelectorAll("#analyse details").forEach(d => { d.open = true; }); });
+    await page.fill("#analyse-pgn-input", "1. f3 e5 2. g4 Qh4#");
+    await page.click("#analyse-pgn-charger");
+    await page.click("#analyse-partie-bouton");
+    await expect(page.locator("#analyse-partie-statut")).toContainText("terminée", { timeout: 90000 });
+    await expect(page.locator("#analyse-courbe")).toBeVisible();
+    const gaffe = page.locator(".analyse-moment--gaffe, .analyse-moment--erreur").first();
+    await expect(gaffe).toBeVisible();
+    await gaffe.click();
+    await expect(page.locator("#analyse-compteur")).not.toHaveText(/^0 /);
+});

@@ -647,6 +647,56 @@
 
     const INTERVALLES = [1, 3, 7, 14, 30];
 
+    /* -------- Leçon : le plan de l'ouverture, puis l'idée de chaque coup -------- */
+
+    const PLANS = {
+        italienne: ["Développer vite, viser f7 avec le fou, préparer d4 pour ouvrir le centre.", "Develop quickly, aim the bishop at f7 and prepare d4 to open the centre."],
+        espagnole: ["Mettre la pression sur le cavalier c6 qui défend e5, puis soutenir le centre avec Re1 et c3-d4.", "Pressure the c6 knight that guards e5, then support the centre with Re1 and c3-d4."],
+        "gambit-dame": ["Offrir un pion pour dominer le centre ; si les noirs le prennent, on le reprend ou on gagne du temps.", "Offer a pawn to dominate the centre; if Black takes it, it can be won back with time to spare."],
+        londres: ["Un système solide : fou en f4, pions en d4-e3-c3, développement tranquille sans théorie lourde.", "A solid system: bishop on f4, pawns on d4-e3-c3, quiet development with little theory."],
+        anglaise: ["Contrôler d5 depuis le flanc, en jouant une Sicilienne avec un tempo de plus.", "Control d5 from the flank, like a Sicilian with an extra tempo."],
+        sicilienne: ["Échanger le pion c contre le pion d des blancs pour créer un déséquilibre et jouer b5-Fb7 ou e5.", "Trade the c-pawn for White's d-pawn to unbalance the game, then play for ...b5 or ...e5."],
+        francaise: ["Une structure solide : ripostez en d5, puis attaquez la chaîne de pions blancs avec c5 ou f6.", "A solid structure: hit back with ...d5, then attack White's pawn chain with ...c5 or ...f6."],
+        "caro-kann": ["Préparer d5 sans enfermer le fou des cases blanches, qui sort avant e6.", "Prepare ...d5 without locking in the light-squared bishop, which comes out before ...e6."],
+        scandinave: ["Défier le pion e4 tout de suite, quitte à sortir la dame tôt et à la déplacer ensuite.", "Challenge e4 right away, accepting an early queen that will have to move again."],
+        slave: ["Soutenir d5 avec c6 pour garder la structure et sortir le fou avant de fermer e6.", "Support d5 with ...c6 to keep the structure and develop the bishop before closing with ...e6."],
+        nimzo: ["Clouer le cavalier c3 pour empêcher e4, puis jouer d5 ou c5 selon la réponse.", "Pin the c3 knight to stop e4, then play ...d5 or ...c5 depending on White's setup."],
+        "est-indienne": ["Laisser le centre aux blancs, fianchetto du fou en g7, puis le contre-attaquer avec e5 ou c5.", "Let White take the centre, fianchetto the bishop on g7, then strike back with ...e5 or ...c5."]
+    };
+
+    // Idée générale d'un coup, déduite de sa nature (pas de commentaire écrit à la main par coup)
+    function expliquerCoup(avant, coup){
+
+        const A = en();
+        const type = coup.piece[1];
+        const blanc = coup.piece[0] === "w";
+        const rangDepart = blanc ? "1" : "8";
+        const surRangDepart = coup.from[1] === rangDepart;
+        const centre = ["d4", "e4", "d5", "e5"].includes(coup.to);
+        const soutien = ["c3", "c4", "c5", "c6", "d3", "d6", "e3", "e6", "f4", "f5"].includes(coup.to);
+
+        if(coup.roque) return A ? "Castling: the king gets safe and the rook enters the game." : "Roque : le roi se met à l'abri et la tour entre dans la partie.";
+        if(coup.capture && type === "P") return A ? "A pawn capture that changes the structure, often to open a file or win the centre." : "Une prise de pion qui change la structure, souvent pour ouvrir une colonne ou gagner le centre.";
+        if(coup.capture) return A ? "An exchange: removing an enemy piece to simplify or open the position." : "Un échange : on retire une pièce adverse pour simplifier ou ouvrir la position.";
+        if(type === "P"){
+            if(centre) return A ? "The pawn takes the centre: it controls key squares and frees the pieces." : "Le pion s'installe au centre : il contrôle des cases clés et libère les pièces.";
+            if(soutien) return A ? "A supporting pawn move: it protects the centre and prepares development." : "Un pion de soutien : il protège le centre et prépare le développement.";
+            return A ? "A pawn move on the wing: it gains space or prepares a piece." : "Un coup de pion sur l'aile : il gagne de l'espace ou prépare une pièce.";
+        }
+        if(type === "N") return surRangDepart
+            ? (A ? "Developing the knight towards the centre, where it controls more squares." : "Développement du cavalier vers le centre, où il contrôle plus de cases.")
+            : (A ? "The knight relocates to a better square." : "Le cavalier se replace sur une meilleure case.");
+        if(type === "B") return surRangDepart
+            ? (A ? "Developing the bishop onto an open diagonal." : "Développement du fou sur une diagonale ouverte.")
+            : (A ? "The bishop changes diagonal to target something new." : "Le fou change de diagonale pour viser une nouvelle cible.");
+        if(type === "R") return A ? "The rook joins a central or half-open file." : "La tour rejoint une colonne centrale ou semi-ouverte.";
+        if(type === "Q") return A ? "The queen steps out to a useful square." : "La dame se place sur une case utile.";
+        return A ? "The king steps aside to stay safe." : "Le roi se déplace pour rester à l'abri.";
+
+    }
+
+    const expliquerPli = pli => `${coupVersSAN(pli.etat, pli.coup, en())} · ${expliquerCoup(pli.etat, pli.coup)}`;
+
     /* -------- Lignes personnelles (ajoutées par le joueur) -------- */
 
     const CLE_PERSO = "chessdev-repertoire-perso";
@@ -758,7 +808,7 @@
         aucuneDue: "Aucune ligne à revoir : tout est à jour !"
     };
 
-    const rep = { ligne: null, i: 0, etat: null, sel: null, coups: [], dernier: null, erreurs: 0, fleche: null, message: "", ok: null, fini: false, gen: 0 };
+    const rep = { ligne: null, i: 0, etat: null, sel: null, coups: [], dernier: null, erreurs: 0, fleche: null, message: "", expl: "", ok: null, fini: false, gen: 0 };
 
     const etatsLignes = () => lire(CLE_REP, {});
 
@@ -791,6 +841,7 @@
         rep.erreurs = 0;
         rep.fleche = null;
         rep.message = TR().aVous;
+        rep.expl = PLANS[l.id] ? (en() ? "Plan: " : "Plan : ") + PLANS[l.id][en() ? 1 : 0] : "";
         rep.ok = null;
         rep.fini = false;
 
@@ -816,6 +867,7 @@
         setTimeout(() => {
             if(gen !== rep.gen) return;
             const { coup } = plis[rep.i];
+            rep.expl = expliquerPli(plis[rep.i]);
             rep.etat = appliquerCoup(rep.etat, coup);
             rep.dernier = coup;
             rep.i++;
@@ -842,6 +894,7 @@
             return;
         }
 
+        rep.expl = expliquerPli(attendu);
         rep.etat = appliquerCoup(rep.etat, coup);
         rep.dernier = coup;
         rep.i++;
@@ -957,6 +1010,8 @@
         const msg = $("#repertoire-message");
         msg.textContent = rep.message;
         msg.className = "puzzle-message" + (rep.ok === true ? " succes" : rep.ok === false ? " erreur" : "");
+        const expl = $("#repertoire-explication");
+        if(expl){ expl.textContent = rep.expl; expl.hidden = !rep.expl; }
 
         $("#repertoire-montrer").hidden = rep.fini;
         $("#repertoire-fin").hidden = !rep.fini;
@@ -985,6 +1040,7 @@
         rep.ok = null;
         rep.fleche = { from: attendu.coup.from, to: attendu.coup.to };
         rep.message = TR().montre(coupVersSAN(attendu.etat, attendu.coup, en()));
+        rep.expl = expliquerCoup(attendu.etat, attendu.coup);
         rendreRepertoire();
     }
 
@@ -1091,6 +1147,6 @@
     if(document.readyState === "loading") document.addEventListener("DOMContentLoaded", init);
     else init();
 
-    window.ChessEntrainement = { construire, peindre, gererClic, materielInsuffisant, proposerLigne, ajouterLignePerso, lireCoupsTexte, FINALES, LIGNES, fin, rep, ouvrirFinale, ouvrirLigne, preparerLigne, chercher };
+    window.ChessEntrainement = { construire, peindre, gererClic, materielInsuffisant, proposerLigne, ajouterLignePerso, expliquerCoup, PLANS, lireCoupsTexte, FINALES, LIGNES, fin, rep, ouvrirFinale, ouvrirLigne, preparerLigne, chercher };
 
 })();
