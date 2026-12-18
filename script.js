@@ -1282,6 +1282,7 @@ const traductionsEN = {
     "puzzle-title": "Tactical puzzles",
     "puzzle-intro": "Over 1,000 puzzles, from easiest to hardest. Pick a category, a level and a theme (fork, back-rank mate…), then play the move by dragging the piece or clicking. Your rating changes with every first attempt, and your own mistakes come back to be practised.",
     "puzzle-cat-mat1": "Mate in 1",
+    "v14-revision-cta": "Review now ↗",
     "puzzle-cat-mat2": "Mate in 2",
     "puzzle-cat-tactique": "Tactic (Stockfish)",
 
@@ -3609,8 +3610,8 @@ function rafraichirErreurs(){
 
     listeErreurs = (window.ChessProgres && ChessProgres.erreurs ? ChessProgres.erreurs() : []).map(e => {
         return Object.assign({}, e, {
-            theme: "Votre partie du " + new Date(e.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }),
-            theme_en: "Your game of " + new Date(e.date).toLocaleDateString("en-US", { day: "numeric", month: "short" })
+            theme: (e.type === "puzzle" ? "Puzzle manqué le " : "Votre partie du ") + new Date(e.date).toLocaleDateString("fr-FR", { day: "numeric", month: "short" }),
+            theme_en: (e.type === "puzzle" ? "Puzzle missed on " : "Your game of ") + new Date(e.date).toLocaleDateString("en-US", { day: "numeric", month: "short" })
         });
     });
 
@@ -3626,6 +3627,47 @@ function majCompteErreurs(){
     const dues = ChessProgres.erreurs().filter(e => e.due).length;
     el.textContent = dues;
     el.hidden = dues === 0;
+    majRappelRevision(dues);
+
+}
+
+// Rappel sur l'accueil : positions à réviser aujourd'hui (révision espacée)
+function majRappelRevision(dues){
+
+    const bloc = document.getElementById("revision-rappel");
+    if(!bloc) return;
+
+    if(typeof dues !== "number") dues = window.ChessProgres && ChessProgres.erreurs ? ChessProgres.erreurs().filter(e => e.due).length : 0;
+
+    const anglais = (typeof langueActuelle !== "undefined") && langueActuelle === "en";
+    const texte = bloc.querySelector("[data-revision-texte]");
+
+    bloc.hidden = dues === 0;
+    if(texte) texte.textContent = anglais
+        ? `${dues} position${dues > 1 ? "s" : ""} to review today`
+        : `${dues} position${dues > 1 ? "s" : ""} à réviser aujourd'hui`;
+
+}
+
+document.addEventListener("DOMContentLoaded", () => majRappelRevision());
+document.addEventListener("langue:change", () => majRappelRevision());
+
+// Un puzzle « mat en 1 » manqué rejoint la révision espacée (la solution est le coup qui mate)
+function garderPuzzleManque(){
+
+    const p = puzzleActuel();
+    if(puzzleCategorie !== "mat1" || !p || !window.ChessProgres || !ChessProgres.ajouterErreurs) return;
+
+    try{
+        const etat = parserFEN(p.fen);
+        const mat = genererCoupsLegaux(etat).find(c => {
+            const apres = appliquerCoup(etat, c);
+            return estEnEchec(apres, apres.turn) && genererCoupsLegaux(apres).length === 0;
+        });
+        if(!mat) return;
+        ChessProgres.ajouterErreurs([{ fen: p.fen, best: mat.from + mat.to + (mat.promotion ? mat.promotion.toLowerCase() : ""), joue: "", type: "puzzle", perte: 0, cp: 0 }]);
+        rafraichirErreurs();
+    }catch(e){ /* position illisible : on n'enregistre rien */ }
 
 }
 
@@ -4095,6 +4137,8 @@ function noterResultatPuzzle(reussi, dejaRate){
     const r = ChessProgres.noterPuzzle(puzzleCategorie, clePuzzleActuel(), reussi, dejaRate, cotePuzzle(puzzleActuel() || {}, puzzleCategorie));
 
     if(r && typeof r.delta === "number") deltaClassement = r.delta;
+
+    if(!reussi && !dejaRate) garderPuzzleManque();
 
     afficherInfosPuzzle();
 

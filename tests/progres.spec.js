@@ -11,7 +11,7 @@ test("une gaffe relevée par la revue devient un puzzle « Mes erreurs »", asyn
     await jouer(page, "#partie-plateau", "d8", "h4");
     await page.click("#partie-revoir");
     await expect(page.locator(".revue-ajoutees")).toContainText("1 erreur ajoutée", { timeout: 60000 });
-    await page.click("[data-puzzles-erreurs]");
+    await page.click(".revue-ajoutees [data-puzzles-erreurs]");
     await expect(page.locator("#puzzle-compteur")).toHaveText("1 / 1");
     await expect(page.locator("#puzzle-niveau")).toContainText("Vous aviez joué g4");
     // Le meilleur coup enregistré est accepté sans attendre le moteur

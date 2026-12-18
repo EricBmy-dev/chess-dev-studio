@@ -62,6 +62,7 @@ style.css      Styles (thèmes clair et sombre, responsive)
 script.js      Moteur d'échecs (règles, FEN, SAN), plateaux, puzzles, quiz, textes anglais
 jeu.js         Partie (ordinateur ou à deux), revue, Rush, accessibilité clavier
 duel.js        Partie à distance entre deux navigateurs (WebRTC, sans serveur)
+placement.js   Test de placement : cinq mats en 1, niveau et parcours conseillé
 vision.js      Exercices de vision de l'échiquier
 puzzles-plus.js  Puzzles supplémentaires générés et vérifiés par Stockfish
 progres.js     Statistiques, badges, sauvegarde, erreurs à revoir, parcours d'apprentissage

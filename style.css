@@ -6395,3 +6395,15 @@ body.dark-mode .vision-vue .echiquier-btn[aria-pressed="true"]{ background:var(-
 .duel-diag{ margin:.6rem 0; font-size:.9rem; }
 .duel-diag summary{ cursor:pointer; font-weight:700; }
 .duel-diag-liste{ margin:.4rem 0 0; padding-left:1.1rem; display:grid; gap:.25rem; }
+
+/* V14 — Test de placement et rappel de révision */
+.placement{ margin:0 0 2rem; padding:1.2rem 1.4rem; border:2px solid var(--ink); border-radius:var(--radius); background:var(--white); color:var(--ink); box-shadow:var(--shadow-hard); max-width:34rem; }
+.placement-titre{ margin:0 0 .3rem; }
+.placement-intro{ margin:0 0 .8rem; }
+.placement-jeu{ display:grid; gap:.6rem; max-width:22rem; margin-top:.8rem; }
+.placement-question{ font-weight:700; margin:0; }
+.placement-retour{ min-height:1.4em; margin:0; font-weight:700; }
+.placement-niveau{ font-size:1.2rem; margin:0 0 .3rem; }
+.placement-liens{ display:flex; flex-wrap:wrap; gap:.4rem 1rem; }
+.placement-resultat{ margin-bottom:.8rem; }
+.revision-rappel{ margin:.4rem 0 .8rem; padding:.45rem .8rem; border:2px solid var(--ink); border-radius:999px; background:var(--yellow); color:var(--ink); font-weight:700; display:inline-flex; gap:.6rem; flex-wrap:wrap; }

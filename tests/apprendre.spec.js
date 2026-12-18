@@ -102,3 +102,39 @@ test("répertoire : on ajoute sa propre ligne, elle s'entraîne et se supprime",
     await page.click(".rep-suppr");
     await expect(page.locator(".rep-perso")).toHaveCount(0);
 });
+
+test("le test de placement donne un niveau et un parcours conseillé", async ({ page }) => {
+    await ouvrir(page, "/apprendre/parcours");
+    await page.click("#placement-commencer");
+    for(let i = 0; i < 5; i++){
+        await expect(page.locator("#placement-question")).toContainText(new RegExp(`Position ${i + 1} sur`));
+        const coup = await page.evaluate(() => {
+            const etat = parserFEN(ChessPlacement.courante());
+            return genererCoupsLegaux(etat).map(c => {
+                const a = appliquerCoup(etat, c);
+                return estEnEchec(a, a.turn) && genererCoupsLegaux(a).length === 0 ? c : null;
+            }).find(Boolean);
+        });
+        await page.click(`#placement-plateau [data-square="${coup.from}"]`);
+        await page.click(`#placement-plateau [data-square="${coup.to}"]`);
+        const promo = page.locator('#placement-promotion [data-piece="Q"]');
+        if(await promo.isVisible()) await promo.click();
+        await expect(page.locator("#placement-retour")).toContainText(/mat/i);
+    }
+    await expect(page.locator("#placement-resultat")).toContainText("Avancé", { timeout: 8000 });
+    await expect(page.locator("#placement-resultat")).toContainText("5 / 5");
+    expect(await page.evaluate(() => JSON.parse(localStorage.getItem("chessdev-niveau")).niveau)).toBe("avance");
+});
+
+test("l'accueil rappelle les positions à réviser aujourd'hui", async ({ page }) => {
+    await page.addInitScript(() => {
+        if(sessionStorage.getItem("seed")) return;
+        sessionStorage.setItem("seed", "1");
+        localStorage.setItem("chessdev-progres", JSON.stringify({ erreurs: [
+            { id: "a", fen: "6k1/5ppp/8/8/8/8/5PPP/R5K1 w - - 0 1", best: "a1a8", joue: "", type: "puzzle", date: Date.now(), boite: 0, prochaine: 0 }
+        ] }));
+    });
+    await ouvrir(page, "/");
+    await expect(page.locator("#revision-rappel")).toBeVisible();
+    await expect(page.locator("#revision-rappel")).toContainText("1 position à réviser");
+});

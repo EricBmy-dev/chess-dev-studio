@@ -233,6 +233,7 @@
                 <p class="tag daily-theme" id="daily-theme"></p>
                 <p class="daily-hint">Les blancs jouent et matent en un coup. Faites glisser une pièce blanche, ou cliquez-la puis sa case d'arrivée.</p>
                 <p class="daily-status" id="daily-status" aria-live="polite"></p>
+                <p class="revision-rappel" id="revision-rappel" hidden><span data-revision-texte></span> <a class="text-link" href="#/jouer/puzzles" data-puzzles-erreurs data-i18n="v14-revision-cta">Réviser maintenant ↗</a></p>
                 <div class="daily-streak" id="daily-streak">
                     <span class="daily-streak-count" id="daily-streak-count"></span>
                     <ol class="daily-week" id="daily-week"></ol>
@@ -1080,6 +1081,24 @@
                 <p class="chapter-lead" data-i18n="v10-parcours-intro">Quinze leçons de deux minutes, de l'échiquier aux tactiques (fourchette, clouage, enfilade…). Chacune se termine par un exercice sur l'échiquier ou une question. Votre progression est gardée sur cet appareil.</p>
             </header>
             <div class="chapter-body parcours">
+                <section class="placement" id="placement" aria-labelledby="placement-titre">
+                    <h3 id="placement-titre" class="placement-titre" data-i18n="v14-place-titre">Test de placement</h3>
+                    <p class="placement-intro" data-i18n="v14-place-intro">Cinq mats en un coup, du plus simple au plus difficile, pour savoir par où commencer. Deux minutes, sans pression.</p>
+                    <div id="placement-resultat" class="placement-resultat" aria-live="polite" hidden></div>
+                    <button type="button" class="btn btn-primary btn-sm" id="placement-commencer" data-i18n="v14-place-commencer">Commencer le test</button>
+                    <div class="placement-jeu" id="placement-jeu" hidden>
+                        <p class="placement-question" id="placement-question" aria-live="polite"></p>
+                        <div id="placement-plateau" class="echiquier-plateau jouable" role="group" aria-label="Échiquier du test de placement" data-i18n-aria="v14-place-board"></div>
+                        <div id="placement-promotion" class="promotion-selecteur" hidden>
+                            <p data-i18n="promotion-label">Promotion :</p>
+                            <button data-piece="Q">♛</button>
+                            <button data-piece="R">♜</button>
+                            <button data-piece="B">♝</button>
+                            <button data-piece="N">♞</button>
+                        </div>
+                        <p class="placement-retour" id="placement-retour" aria-live="polite"></p>
+                    </div>
+                </section>
                 <div class="parcours-suivi">
                     <p class="parcours-progression" id="parcours-progression"></p>
                     <div class="parcours-jauge" aria-hidden="true"><span id="parcours-barre"></span></div>
@@ -1534,6 +1553,7 @@
     <script src="progres.js" defer></script>
     <script src="entrainement.js" defer></script>
     <script src="vision.js" defer></script>
+    <script src="placement.js" defer></script>
     <script src="duel.js" defer></script>
     <script src="reglages.js" defer></script>
 </body>
