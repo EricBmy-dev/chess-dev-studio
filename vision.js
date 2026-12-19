@@ -167,6 +167,12 @@
         }
     }
 
+    // Question suivante après un court délai, annulée si l'exercice change entre-temps
+    function plusTard(ms){
+        const gen = etat.gen = (etat.gen || 0) + 1;
+        setTimeout(() => { if(gen === etat.gen && etat.actif) nouvelleQuestion(); }, ms);
+    }
+
     function repondreCouleur(claireReponse){
         if(!etat.actif || etat.mode !== "couleur") return;
         const bon = claire(etat.cible) === claireReponse;
@@ -186,7 +192,7 @@
                 if(window.ChessSons) ChessSons.jouer("coup");
                 $("#vision-retour").textContent = "✓"; $("#vision-retour").className = "vision-retour is-ok";
                 $("#vision-score").textContent = TXT().score(etat.score);
-                setTimeout(nouvelleQuestion, 120);
+                plusTard(120);
             }else{
                 flash(sq, "vision-mauvais");
                 if(window.ChessSons) ChessSons.jouer("erreur");
@@ -204,7 +210,7 @@
                 $("#vision-score").textContent = TXT().score(etat.score);
                 $("#vision-retour").textContent = etat.sauts === etat.optimal ? "✓✓" : "✓";
                 $("#vision-retour").className = "vision-retour is-ok";
-                setTimeout(nouvelleQuestion, 350);
+                plusTard(350);
             }else{
                 $("#vision-retour").textContent = TXT().sauts(etat.sauts);
                 $("#vision-retour").className = "vision-retour";
@@ -229,6 +235,7 @@
     }
 
     function demarrer(){
+        etat.gen = (etat.gen || 0) + 1;
         etat.actif = true; etat.score = 0; etat.cible = null;
         etat.fin = Date.now() + DUREE[etat.mode] * 1000;
         $("#vision-demarrer").hidden = true;
@@ -242,6 +249,7 @@
     }
 
     function changerMode(mode){
+        etat.gen = (etat.gen || 0) + 1;
         if(etat.actif){ etat.actif = false; clearInterval(etat.tick); }
         etat.mode = mode;
         $$("[data-vision-mode]").forEach(b => b.setAttribute("aria-pressed", String(b.dataset.visionMode === mode)));

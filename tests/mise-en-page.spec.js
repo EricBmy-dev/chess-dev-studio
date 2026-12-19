@@ -34,3 +34,27 @@ test("les flèches déplacent le focus sur l'échiquier et la pièce est annonc�
     await page.keyboard.press("ArrowRight");
     await expect(page.locator('#analyse-plateau [data-square="f3"]')).toBeFocused();
 });
+
+for(const [w, h] of [[1280, 720], [1366, 768], [1536, 864]]){
+    test(`Apprendre à ${w}×${h} : le texte du hero ne passe pas sous l'échiquier et la leçon reste large`, async ({ page }) => {
+        await page.setViewportSize({ width: w, height: h });
+        // État final, sans les animations d'entrée
+        await page.emulateMedia({ reducedMotion: "reduce" });
+        await ouvrir(page, "/apprendre");
+        const hero = await page.evaluate(() => {
+            const a = document.querySelector(".learn-hero-lead").getBoundingClientRect();
+            const b = document.querySelector(".learn-hero-board").getBoundingClientRect();
+            return a.top >= b.bottom || a.right <= b.left || a.left >= b.right;
+        });
+        expect(hero, "le texte d'introduction chevauche l'échiquier").toBe(true);
+
+        await ouvrir(page, "/apprendre/parcours");
+        const lecon = await page.evaluate(() => {
+            const l = document.querySelector("#parcours-lecon").getBoundingClientRect();
+            const s = document.querySelector(".parcours-suivi").getBoundingClientRect();
+            return { large: l.width / document.querySelector("#parcours").getBoundingClientRect().width, aDroite: l.left > s.left };
+        });
+        expect(lecon.large, "la carte de leçon est trop étroite").toBeGreaterThan(0.6);
+        expect(lecon.aDroite, "la leçon doit être à droite du suivi").toBe(true);
+    });
+}
