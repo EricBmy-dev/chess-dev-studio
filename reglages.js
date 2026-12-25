@@ -178,7 +178,7 @@
             if(document.querySelector("dialog[open]")) return;
             const touche = e.key.length === 1 ? e.key.toLowerCase() : e.key;
             if(touche === "?"){ e.preventDefault(); ouvrir(aide); }
-            else if(touche === "t"){ const b = document.getElementById("theme-toggle"); if(b) b.click(); }
+            else if(touche === "t"){ const b = document.querySelector('#theme-toggle [aria-pressed="false"]'); if(b) b.click(); }
             else if(touche === "l"){ const b = document.getElementById("lang-toggle"); if(b) b.click(); }
             else if(touche === "s"){ const b = document.getElementById("son-toggle"); if(b) b.click(); }
             else if(touche === "r"){ bouton.click(); }

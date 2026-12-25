@@ -251,15 +251,21 @@ function majBoutonTheme(){
 
     const estAnglais = (typeof langueActuelle !== "undefined") && langueActuelle === "en";
 
-    const libelle = sombre
-        ? (estAnglais ? "Switch to light mode" : "Passer en mode clair")
-        : (estAnglais ? "Switch to dark mode" : "Passer en mode sombre");
+    App.themeButton.setAttribute("aria-label", estAnglais ? "Theme" : "Thème");
 
-    App.themeButton.setAttribute("aria-label", libelle);
+    App.themeButton.querySelectorAll("[data-theme-choix]").forEach(bouton => {
 
-    App.themeButton.setAttribute("title", libelle);
+        const choixSombre = bouton.dataset.themeChoix === "dark";
 
-    App.themeButton.setAttribute("aria-pressed", sombre ? "true" : "false");
+        const libelle = choixSombre
+            ? (estAnglais ? "Dark mode" : "Mode sombre")
+            : (estAnglais ? "Light mode" : "Mode clair");
+
+        bouton.setAttribute("aria-label", libelle);
+        bouton.setAttribute("title", libelle);
+        bouton.setAttribute("aria-pressed", String(choixSombre === sombre));
+
+    });
 
 }
 
@@ -340,13 +346,14 @@ function initialiserTheme(){
 
     if(App.themeButton){
 
-        App.themeButton.addEventListener(
+        App.themeButton.addEventListener("click", e => {
 
-            "click",
+            const bouton = e.target.closest("[data-theme-choix]");
 
-            changerTheme
+            // Rien à faire si le thème choisi est déjà celui affiché
+            if(bouton && bouton.getAttribute("aria-pressed") !== "true") changerTheme();
 
-        );
+        });
 
     }
 
